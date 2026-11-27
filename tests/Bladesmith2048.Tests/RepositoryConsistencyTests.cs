@@ -138,6 +138,22 @@ public class RepositoryConsistencyTests
     }
 
     [Fact]
+    public void 系统目录_只允许_ISystem_实现()
+    {
+        // scripts/system/<domain>/ 只放 GFramework 系统；值类型与领域模型放 scripts/model/<domain>/
+        var offenders = TemplateAssembly.GetTypes()
+            .Where(static t => t.Namespace is not null &&
+                               t.Namespace.StartsWith("Bladesmith2048.scripts.system", StringComparison.Ordinal))
+            .Where(static t => t is { IsClass: true, IsAbstract: false, IsPublic: true })
+            .Where(static t => !typeof(global::GFramework.Core.Abstractions.Systems.ISystem).IsAssignableFrom(t))
+            .Select(static t => t.FullName!)
+            .ToArray();
+
+        Assert.True(offenders.Length == 0,
+            $"scripts/system 下只允许 ISystem 实现，以下类型应移到 scripts/model 或 scripts/entities：{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}");
+    }
+
+    [Fact]
     public void 命名空间_必须与目录一致()
     {
         var root = FindRepoRoot();
@@ -164,6 +180,7 @@ public class RepositoryConsistencyTests
                     continue; // GlobalUsings.cs 没有命名空间
                 }
 
+                // 关键字目录用 @ 转义（如 event/ → namespace ...@event），比较前去掉转义符
                 var actual = declaration["namespace ".Length..].TrimEnd(';').Trim();
                 var relativeDir = Path.GetRelativePath(root, Path.GetDirectoryName(path)!);
                 var segments = relativeDir.Split(Path.DirectorySeparatorChar);

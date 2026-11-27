@@ -1,0 +1,9 @@
+id: settings.volume
+name: settings volume
+aliases: ""
+description: 调一路音量（master/bgm/sfx，0..1）
+usage: settings volume <master|bgm|sfx> <0..1>
+category: settings
+handler: settings.volume
+dev_only: true
+order: 32

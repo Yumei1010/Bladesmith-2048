@@ -1,0 +1,19 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>Bladesmith2048.GodotTests</RootNamespace>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>preview</LangVersion>
+        <EnableDynamicLoading>true</EnableDynamicLoading>
+        <!-- 独立原生测试宿主：不参与生产程序集与普通 xUnit 测试的编译范围 -->
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- 引用生产程序集：原生用例直接构造生产组件，不启动 GameArchitecture / 菜单 / 完整游戏场景 -->
+        <ProjectReference Include="..\..\Bladesmith2048.csproj" />
+    </ItemGroup>
+
+</Project>

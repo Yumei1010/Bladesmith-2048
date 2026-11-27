@@ -1,0 +1,100 @@
+using GFramework.Core.Abstractions.Controller;
+using GFramework.Game.Abstractions.Enums;
+using GFramework.Game.Abstractions.UI;
+using GFramework.Godot.SourceGenerators.Abstractions.UI;
+using Bladesmith2048.scripts.core.ui;
+using Bladesmith2048.scripts.cqrs.chessboard.events;
+using Bladesmith2048.scripts.cqrs.chessboard.query.result;
+using Bladesmith2048.scripts.enums.ui;
+using Bladesmith2048.scripts.ui.chessboard.tile;
+
+namespace Bladesmith2048.scripts.ui.page.test_chessboard_page;
+
+/// <summary>
+///     2048 棋盘页面：把输入翻译成命令，把事件翻成方块渲染。
+/// </summary>
+/// <remarks>
+///     页面不持有棋盘状态：读数走 <c>GetChessboardQuery</c>，变化靠 <see cref="ChessboardChangedEvent" />。
+/// </remarks>
+[Log]
+[ContextAware]
+[AutoUiPage(nameof(UiKey.Chessboard), nameof(UiLayer.Page))]
+public partial class TestChessboardPage : Control, IController, IUiPageBehaviorProvider, ISimpleUiPage
+{
+    /// <summary>拖拽超过这个距离（像素）才算一次滑动，避免误触。</summary>
+    private const float SwipeThreshold = 48f;
+
+    /// <summary>方块模板场景。</summary>
+    private const string TileScenePath = "res://scenes/ui/chessboard/tile/tile.tscn";
+
+    public override void _Ready()
+    {
+        __InjectGetNodes_Generated();
+
+        // 状态就绪前不接输入：_Ready 里先关掉，ReadyAsync 渲染完再开
+        SetProcessInput(false);
+
+        // 窗口尺寸变了要把格子坐标重算一遍，否则方块会错位
+        Resized += OnResized;
+
+        RegisterEvents();
+
+        _ = ReadyAsync();
+    }
+
+    /// <summary>格子像素坐标：直接问 Grid 的格子节点，不写死布局数字。</summary>
+    private void LayoutPositions()
+    {
+        var cells = Board.Cells;
+        if (_positions.Length != cells.Length)
+            _positions = new Vector2[cells.Length];
+
+        for (var index = 0; index < cells.Length; index++)
+            _positions[index] = cells[index].GlobalPosition - TileLayer.GlobalPosition;
+    }
+
+    /// <summary>窗口变化时重算坐标，并把现有方块贴回格子。</summary>
+    private void OnResized()
+    {
+        LayoutPositions();
+        for (var index = 0; index < _tiles.Length; index++)
+            if (_tiles[index] is { } tile)
+                tile.Position = _positions[index];
+    }
+
+    /// <summary>按视图重建方块。</summary>
+    private void Render(ChessboardView view)
+    {
+        foreach (var tile in _tiles)
+            tile?.QueueFree();
+
+        // 场景里的格子节点数是固定的：尺寸一变就得先做动态网格，否则宁可报错也不越界
+        if (Board.Cells.Length != view.CellCount)
+        {
+            _tiles = [];
+            _log.Error($"棋盘格子 {Board.Cells.Length} 个与视图 {view.Rows}×{view.Cols} 不匹配，跳过渲染");
+            return;
+        }
+
+        _tiles = new Tile?[view.CellCount];
+
+        for (var index = 0; index < view.CellCount; index++)
+        {
+            var value = view.Cells[index];
+            if (value > 0)
+                CreateTile(index, value);
+        }
+    }
+
+    private void CreateTile(int index, int value)
+    {
+        var tile = _tileScene!.Instantiate<Tile>();
+        TileLayer.AddChild(tile);
+
+        tile.Size = Board.Cells[index].Size;
+        tile.Position = _positions[index];
+        tile.SetValue(value);
+
+        _tiles[index] = tile;
+    }
+}

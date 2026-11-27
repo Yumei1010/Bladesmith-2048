@@ -6,11 +6,11 @@ namespace Bladesmith2048.scripts.framework.godot;
 ///     把异步步骤贴回 Godot 主线程执行。
 /// </summary>
 /// <remarks>
-///     节点只能在主线程访问，而 <c>await</c> 一个真正的 <c>async Task</c> 之后，
-///     续体可能落在线程池（.NET 7+ 的异步方法默认 <c>RunContinuationsAsynchronously</c>，
-///     且 Godot 没有装同步上下文把续体投回主线程）。
+///     节点只能在主线程访问；<c>await</c> 之后的续体落点由同步上下文与实现细节决定，
+///     不能假定它自然回到主线程，也不能假定 TaskCompletionSource 的续体默认异步。
 ///     纯逻辑组件（如 <see cref="component.action_queue.ActionQueue" />）不该依赖 Godot，
-///     因此由这一侧提供调度器，把每个步骤显式送回主线程。
+///     因此由这一侧提供调度器，把每个步骤显式送回主线程，并在结果设置时再次投递，
+///     保证等待方的续体在主线程继续。
 /// </remarks>
 public static class MainThread
 {

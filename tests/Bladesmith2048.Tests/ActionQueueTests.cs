@@ -18,13 +18,13 @@ public class ActionQueueTests
         var queue = new ActionQueue();
         var order = new List<string>();
 
-        queue.Enqueue(async () =>
+        _ = queue.Enqueue(async () =>
         {
             order.Add("A-start");
             await Task.Delay(30);
             order.Add("A-end");
         });
-        queue.Enqueue(async () =>
+        _ = queue.Enqueue(async () =>
         {
             order.Add("B-start");
             await Task.Delay(5);
@@ -44,14 +44,14 @@ public class ActionQueueTests
         var queue = new ActionQueue();
         var order = new List<string>();
 
-        queue.Enqueue(async () =>
+        _ = queue.Enqueue(async () =>
         {
             order.Add("A");
             await Task.Delay(20);
         });
 
         // A 运行中排入 B，B 应等 A 完成
-        queue.Enqueue(async () =>
+        _ = queue.Enqueue(async () =>
         {
             order.Add("B");
             await Task.Delay(5);
@@ -68,11 +68,11 @@ public class ActionQueueTests
         var queue = new ActionQueue();
         var first = true;
 
-        queue.Enqueue(async () => { await Task.Delay(10); first = false; });
+        _ = queue.Enqueue(async () => { await Task.Delay(10); first = false; });
         await queue.WaitUntilIdleAsync();
 
         var order = new List<string>();
-        queue.Enqueue(() => { order.Add("C"); return Task.CompletedTask; });
+        _ = queue.Enqueue(() => { order.Add("C"); return Task.CompletedTask; });
         await queue.WaitUntilIdleAsync();
 
         Assert.Equal(new[] { "C" }, order);
@@ -85,10 +85,10 @@ public class ActionQueueTests
         var queue = new ActionQueue();
         var executed = new List<string>();
 
-        queue.Enqueue(async () => { executed.Add("A"); await Task.Delay(50); });
+        _ = queue.Enqueue(async () => { executed.Add("A"); await Task.Delay(50); });
         // A 运行中排入 B、C，然后清空（B、C 应被丢弃）
-        queue.Enqueue(async () => { executed.Add("B"); await Task.Delay(1); });
-        queue.Enqueue(async () => { executed.Add("C"); await Task.Delay(1); });
+        _ = queue.Enqueue(async () => { executed.Add("B"); await Task.Delay(1); });
+        _ = queue.Enqueue(async () => { executed.Add("C"); await Task.Delay(1); });
         queue.Clear();
 
         await queue.WaitUntilIdleAsync();
@@ -103,7 +103,7 @@ public class ActionQueueTests
         var queue = new ActionQueue();
         Assert.True(queue.IsEmpty);
 
-        queue.Enqueue(() => Task.CompletedTask);
+        _ = queue.Enqueue(() => Task.CompletedTask);
         await queue.WaitUntilIdleAsync();
 
         Assert.True(queue.IsEmpty);
@@ -119,9 +119,9 @@ public class ActionQueueTests
         queue.OnStepFailed += notified.Add;
 
         var gate = new TaskCompletionSource();
-        queue.Enqueue(() => gate.Task);            // 第 1 步：挂起，保证后续步骤都在本轮入队
-        queue.Enqueue(() => throw new InvalidOperationException("步骤失败"));
-        queue.Enqueue(() => Task.CompletedTask);   // 失败后应被丢弃
+        _ = queue.Enqueue(() => gate.Task);            // 第 1 步：挂起，保证后续步骤都在本轮入队
+        _ = queue.Enqueue(() => throw new InvalidOperationException("步骤失败"));
+        _ = queue.Enqueue(() => Task.CompletedTask);   // 失败后应被丢弃
 
         var waitTask = queue.WaitUntilIdleAsync();
         gate.SetResult();
@@ -140,11 +140,11 @@ public class ActionQueueTests
         var queue = new ActionQueue();
         var executed = new List<string>();
 
-        queue.Enqueue(async () =>
+        _ = queue.Enqueue(async () =>
         {
             await Task.Delay(1);
             executed.Add("A");
-            queue.Enqueue(async () =>
+            _ = queue.Enqueue(async () =>
             {
                 await Task.Delay(1);
                 executed.Add("B");   // 等待期间入队，也应被等到
@@ -163,8 +163,8 @@ public class ActionQueueTests
         var queue = new ActionQueue();
         var counter = 0;
 
-        await Task.WhenAll(Enumerable.Range(0, 50).Select(_ => Task.Run(() =>
-            queue.Enqueue(() =>
+        await Task.WhenAll(Enumerable.Range(0, 50).Select(index => Task.Run(() =>
+            _ = queue.Enqueue(() =>
             {
                 Interlocked.Increment(ref counter);
                 return Task.CompletedTask;

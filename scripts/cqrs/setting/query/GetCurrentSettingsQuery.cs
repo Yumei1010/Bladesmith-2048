@@ -1,20 +1,15 @@
-﻿using GFramework.Core.Query;
+using GFramework.Core.Command;
+using GFramework.Core.Query;
 using GFramework.Game.Abstractions.Setting;
-using GFramework.Game.Abstractions.Setting.Data;
 using Bladesmith2048.scripts.cqrs.setting.query.result;
 
 namespace Bladesmith2048.scripts.cqrs.setting.query;
 
-public sealed class GetCurrentSettingsQuery : AbstractQuery<SettingsView>
+/// <summary>
+///     查询当前设置快照（音频音量、图形、语言）。
+/// </summary>
+public sealed class GetCurrentSettingsQuery : AbstractAsyncQuery<SettingsView>
 {
-    protected override SettingsView OnDo()
-    {
-        var model = this.GetModel<ISettingsModel>()!;
-        return new SettingsView
-        {
-            Audio = model.GetData<AudioSettings>(),
-            Graphics = model.GetData<GraphicsSettings>(),
-            Localization = model.GetData<LocalizationSettings>()
-        };
-    }
+    protected override Task<SettingsView> OnDoAsync() =>
+        Task.FromResult(SettingsView.From(this.GetModel<ISettingsModel>()!));
 }

@@ -1,31 +1,28 @@
-
 namespace Bladesmith2048.scripts.component.tween_tree;
 
 /// <summary>
 ///     并行节点：所有子节点同时开始执行。
 ///     第一个子节点正常嵌入，后续子节点用 <c>Parallel()</c> 标记并行后嵌入。
 /// </summary>
-/// <remarks>
-///     场景树示例（淡入 + 放大同时进行）：
-///     <code>
-///     TweenParallelNode
-///     ├── TweenPropertyNode (modulate → 不透明)
-///     └── TweenPropertyNode (scale → 放大)
-///     </code>
-/// </remarks>
+/// <remarks>空组合按配置错误处理（构建即失败，不静默当作无动画）。</remarks>
 public partial class TweenParallelNode : TweenNode
 {
-    /// <inheritdoc />
-    public override Tween BuildTween()
+    /// <summary>构建并行片段；创建的 Tween 记入本次播放的构建作用域。</summary>
+    protected internal override Tween BuildTween(List<Tween> scope)
     {
-        var tween = CreateTween();
+        var children = ChildNodes;
+        if (children.Count == 0)
+            throw new InvalidOperationException($"Tween parallel '{Name}' has no child fragments.");
 
+        var tween = CreateTween();
+        scope.Add(tween);
         var first = true;
-        foreach (var child in ChildNodes)
+        foreach (var child in children)
         {
             if (!first)
                 tween.Parallel(); // 后续子节点与上一步并行
-            tween.TweenSubtween(child.BuildTween());
+
+            tween.TweenSubtween(child.BuildTween(scope));
             first = false;
         }
 

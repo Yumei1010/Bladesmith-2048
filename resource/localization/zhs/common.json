@@ -6,5 +6,9 @@
   "option_panel.title": "选项",
   "option_panel.done": "完成",
   "option_panel.undo": "恢复默认",
-  "option_panel.cancel": "取消"
+  "option_panel.cancel": "取消",
+  "option_panel.tab_audio": "音频",
+  "option_panel.tab_game": "游戏",
+  "title_menu.continue": "继续游戏",
+  "title_menu.collection": "图鉴"
 }

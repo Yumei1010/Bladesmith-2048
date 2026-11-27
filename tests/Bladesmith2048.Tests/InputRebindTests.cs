@@ -78,12 +78,16 @@ public class InputRebindTests
     {
         var service = CreateService(out _);
 
-        Assert.Equal("jump", service.FindConflict("key:32", "fire"));
-        Assert.Equal("fire", service.FindConflict("key:74", "jump"));
+        var space = InputBindingDescriptorFactory.ForKey(32);
+        var j = InputBindingDescriptorFactory.ForKey(74);
+        var firstConflict = Assert.Single(service.FindConflicts(space, "fire"));
+        Assert.Equal("jump", firstConflict.ActionName);
+        var secondConflict = Assert.Single(service.FindConflicts(j, "jump"));
+        Assert.Equal("fire", secondConflict.ActionName);
         // 排除自身后不应报告冲突
-        Assert.Null(service.FindConflict("key:32", "jump"));
+        Assert.Empty(service.FindConflicts(space, "jump").ToList());
         // 未被占用的绑定无冲突
-        Assert.Null(service.FindConflict("key:999"));
+        Assert.Empty(service.FindConflicts(InputBindingDescriptorFactory.ForKey(999)).ToList());
     }
 
     [Fact]
@@ -146,8 +150,8 @@ public class InputRebindTests
     {
         var service = CreateService(out _);
 
-        var json = InputBindingSnapshotFile.Serialize(service.ExportSnapshot());
-        var restored = InputBindingSnapshotFile.Deserialize(json);
+        var json = InputBindingSnapshotCodec.Serialize(service.ExportSnapshot());
+        var restored = InputBindingSnapshotCodec.Deserialize(json).Snapshot;
 
         Assert.NotNull(restored);
         Assert.Equal(2, restored!.Actions.Count);
@@ -169,7 +173,7 @@ public class InputRebindTests
                 [InputBindingDescriptorFactory.ForGamepadAxis(0, -1f, "左摇杆 ←")]),
         ]);
 
-        var restored = InputBindingSnapshotFile.Deserialize(InputBindingSnapshotFile.Serialize(snapshot));
+        var restored = InputBindingSnapshotCodec.Deserialize(InputBindingSnapshotCodec.Serialize(snapshot)).Snapshot;
 
         var binding = restored!.Actions[0].Bindings[0];
         Assert.Equal("joy-axis:0:-1", binding.Code);
@@ -180,22 +184,23 @@ public class InputRebindTests
     [Fact]
     public void 快照_非法输入返回空而不抛异常()
     {
-        Assert.Null(InputBindingSnapshotFile.Deserialize(""));
-        Assert.Null(InputBindingSnapshotFile.Deserialize("   "));
-        Assert.Null(InputBindingSnapshotFile.Deserialize("{ 这不是合法 JSON"));
+        Assert.False(InputBindingSnapshotCodec.Deserialize("").Succeeded);
+        Assert.False(InputBindingSnapshotCodec.Deserialize("   ").Succeeded);
+        Assert.False(InputBindingSnapshotCodec.Deserialize("{ 这不是合法 JSON").Succeeded);
     }
 
     [Fact]
     public void 快照_导入后可被服务读取()
     {
-        var service = CreateService(out _);
+        var service = CreateService(out var store);
         var imported = new InputBindingSnapshot(
         [
             new InputActionBinding("jump",
                 [InputBindingDescriptorFactory.ForGamepadButton(0, "A"), InputBindingDescriptorFactory.ForKey(32, "Space")]),
         ]);
 
-        service.ImportSnapshot(imported);
+        // 快照整体导入属于框架存储职责；服务只做定向提交（旧的全局 ImportSnapshot 已从服务层移除）
+        store.ImportSnapshot(imported);
 
         var gamepad = service.GetPrimaryBinding("jump", InputDeviceKind.Gamepad);
         Assert.Equal("joy-button:0", gamepad!.Code);

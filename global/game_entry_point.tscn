@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/title_menu/title_menu.tscn" id="4_uititle"]
 [ext_resource type="Script" uid="uid://cowpnmhamgtd3" path="res://scripts/core/resource/UiPageConfig.cs" id="5_uicfg"]
 [ext_resource type="PackedScene" path="res://scenes/ui/panel/option_panel/option_panel.tscn" id="6_uioption"]
+[ext_resource type="PackedScene" uid="uid://cuviy5yk21gyj" path="res://scenes/ui/page/test_chessboard_page/test_chessboard_page.tscn" id="7_uichess"]
+[ext_resource type="PackedScene" uid="uid://cjyyokvhkuih5" path="res://scenes/ui/page/main_page/main_page.tscn" id="8_uimain"]
 
 [sub_resource type="Resource" id="Resource_main_scene"]
 script = ExtResource("3_scfg")
@@ -25,7 +27,19 @@ UiKey = 1
 Scene = ExtResource("6_uioption")
 metadata/_custom_type_script = "uid://cowpnmhamgtd3"
 
+[sub_resource type="Resource" id="Resource_chessboard"]
+script = ExtResource("5_uicfg")
+UiKey = 2
+Scene = ExtResource("7_uichess")
+metadata/_custom_type_script = "uid://cowpnmhamgtd3"
+
+[sub_resource type="Resource" id="Resource_main_page"]
+script = ExtResource("5_uicfg")
+UiKey = 3
+Scene = ExtResource("8_uimain")
+metadata/_custom_type_script = "uid://cowpnmhamgtd3"
+
 [node name="GameEntryPoint" type="Node" unique_id=729277825]
 script = ExtResource("1_a14y6")
-UiPageConfigs = Array[Object]([SubResource("Resource_title_menu"), SubResource("Resource_option_panel")])
+UiPageConfigs = Array[Object]([SubResource("Resource_title_menu"), SubResource("Resource_option_panel"), SubResource("Resource_chessboard"), SubResource("Resource_main_page")])
 GameSceneConfigs = Array[Object]([SubResource("Resource_main_scene")])

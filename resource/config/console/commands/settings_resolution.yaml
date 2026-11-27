@@ -1,0 +1,9 @@
+id: settings.resolution
+name: settings resolution
+aliases: "res"
+description: 改窗口分辨率
+usage: settings resolution <宽> <高>
+category: settings
+handler: settings.resolution
+dev_only: true
+order: 33

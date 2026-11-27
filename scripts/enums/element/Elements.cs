@@ -1,10 +1,13 @@
 namespace Bladesmith2048.scripts.enums.element;
 
 /// <summary>
-///     矿石可能含有的元素。
+///     材料里的元素：铁是矿石基底，其余八种为合金元素。
 /// </summary>
 public enum Elements
 {
+    /// <summary>铁（矿石基底）。</summary>
+    Fe,
+
     /// <summary>钛。</summary>
     Ti,
 

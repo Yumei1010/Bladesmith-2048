@@ -1,0 +1,9 @@
+id: builtin.help
+name: help
+aliases: "?"
+description: 显示命令列表，或查看某个命令的用法
+usage: help [command]
+category: builtin
+handler: builtin.help
+dev_only: true
+order: 0

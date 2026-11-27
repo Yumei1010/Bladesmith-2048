@@ -1,0 +1,9 @@
+id: chessboard.new
+name: new
+aliases: "restart"
+description: 开一局新棋
+usage: new
+category: chessboard
+handler: chessboard.new
+dev_only: true
+order: 20

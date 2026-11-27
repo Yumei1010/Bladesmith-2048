@@ -1,0 +1,9 @@
+id: ore_magnetite_s
+ore: Magnetite
+tier: 2
+iron: 10
+mustHave: V
+mustHaveAmount: 5
+companions: "Cr,C"
+companionMax: 2
+spawnWeight: 25

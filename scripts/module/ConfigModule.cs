@@ -4,6 +4,7 @@ using GFramework.Game.Config;
 using GFramework.Game.Config.Generated;
 using GFramework.Godot.Config;
 using Bladesmith2048.scripts.framework.config;
+using Bladesmith2048.scripts.model.chessboard;
 
 namespace Bladesmith2048.scripts.module;
 
@@ -43,5 +44,8 @@ public sealed class ConfigModule : IArchitectureModule
 
         architecture.RegisterUtility(registry);
         architecture.RegisterUtility(new ConfigRuntime(registry));
+
+        // 配方目录由配置派生，跟着 ConfigModule 一起注册（Utility 先于 System 初始化）
+        architecture.RegisterUtility(new TileRecipeCatalog(registry));
     }
 }

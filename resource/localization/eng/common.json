@@ -6,5 +6,9 @@
   "option_panel.title": "Options",
   "option_panel.done": "Done",
   "option_panel.undo": "Reset",
-  "option_panel.cancel": "Cancel"
+  "option_panel.cancel": "Cancel",
+  "option_panel.tab_audio": "Audio",
+  "option_panel.tab_game": "Game",
+  "title_menu.continue": "Continue",
+  "title_menu.collection": "Collection"
 }

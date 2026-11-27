@@ -1,0 +1,9 @@
+id: settings.show
+name: settings show
+aliases: ""
+description: 查看当前设置（音量/分辨率/全屏/语言）
+usage: settings show
+category: settings
+handler: settings.show
+dev_only: true
+order: 31

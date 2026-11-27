@@ -1,0 +1,9 @@
+id: chessboard.rules.list
+name: rules list
+aliases: "rules ls"
+description: 列出所有可用的棋盘规则配置
+usage: rules list
+category: chessboard
+handler: chessboard.rules.list
+dev_only: true
+order: 10

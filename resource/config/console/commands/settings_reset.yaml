@@ -1,0 +1,9 @@
+id: settings.reset
+name: settings reset
+aliases: ""
+description: 恢复默认设置并立即应用
+usage: settings reset
+category: settings
+handler: settings.reset
+dev_only: true
+order: 36

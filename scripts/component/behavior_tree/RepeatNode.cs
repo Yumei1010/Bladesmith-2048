@@ -1,4 +1,5 @@
-﻿using Bladesmith2048.scripts.enums.behavior_tree;
+﻿using Bladesmith2048.scripts.component.behavior_tree.core;
+using Bladesmith2048.scripts.enums.behavior_tree;
 
 namespace Bladesmith2048.scripts.component.behavior_tree;
 
@@ -6,59 +7,29 @@ namespace Bladesmith2048.scripts.component.behavior_tree;
 ///     重复节点：反复执行唯一子节点，直到达到指定次数。
 /// </summary>
 /// <remarks>
-///     <see cref="Times" /> 大于 0 时重复该次数；小于等于 0 时无限重复。
-///     子节点失败会立即中止并重置计数；子节点执行中则原样透传执行中。
-///     典型用法：`RepeatNode(3) → 挥砍动作` —— 连续挥砍三次。
+///     <para><see cref="Times" /> 大于 0 时重复该次数；小于等于 0 时无限重复。
+///     子节点失败会立即使本次重复失败且不计数；执行中则原样透传。</para>
+///     <para>节点是配置投影：构建时构建成 <see cref="RepeatTask" />，要求恰好一个行为子节点
+///     （构建时确定拒绝，多余或缺失的子节点不被静默容忍）；执行状态由任务拥有。</para>
 /// </remarks>
 [Log]
 public partial class RepeatNode : BehaviorNode
 {
-    /// <summary>
-    ///     重复次数；小于等于 0 表示无限重复。
-    /// </summary>
+    /// <summary>重复次数；小于等于 0 表示无限重复。</summary>
     [Export]
     public int Times { get; set; } = 3;
 
-    private int _completed;
-
-    /// <summary>
-    ///     重置已完成计数（下次执行时从头开始计）。
-    /// </summary>
-    public void ResetRepeat()
+    /// <summary>构建重复任务：要求恰好一个行为子节点。</summary>
+    /// <exception cref="InvalidOperationException">行为子节点数量不是 1。</exception>
+    protected internal override BehaviorTask BuildTaskCore()
     {
-        _completed = 0;
-    }
+        var children = BehaviorChildren;
+        if (children.Count != 1)
+            throw new InvalidOperationException(
+                $"Repeat node '{Name}' requires exactly one behavior child, but has {children.Count}.");
 
-    /// <inheritdoc />
-    public override NodeStatus Execute(BehaviorContext context)
-    {
-        var child = ChildNodes.FirstOrDefault();
-        if (child is null)
-        {
-            _log.Warn($"重复节点 [{Name}] 缺少子节点，返回失败");
-            return NodeStatus.Failure;
-        }
-
-        var status = child.Execute(context);
-        if (status == NodeStatus.Running)
-        {
-            return NodeStatus.Running;
-        }
-
-        if (status == NodeStatus.Failure)
-        {
-            _completed = 0;
-            return NodeStatus.Failure;
-        }
-
-        _completed++;
-        if (Times > 0 && _completed >= Times)
-        {
-            _completed = 0;
-            return NodeStatus.Success;
-        }
-
-        // 还需继续重复：本轮返回执行中，下一帧再次执行子节点
-        return NodeStatus.Running;
+        var task = new RepeatTask(Times);
+        task.Add(children[0].GetOrCreateTask());
+        return task;
     }
 }

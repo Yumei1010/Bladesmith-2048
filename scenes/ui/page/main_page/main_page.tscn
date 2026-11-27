@@ -1,0 +1,138 @@
+[gd_scene format=3 uid="uid://cjyyokvhkuih5"]
+
+[ext_resource type="Shader" uid="uid://o7yrwpldsfvy" path="res://assets/shaders/blueprint_grid.gdshader" id="1_lhjof"]
+[ext_resource type="Script" uid="uid://btjg7t7ottqra" path="res://scripts/ui/page/main_page/MainPage.cs" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b6jxqsmsnukl7" path="res://assets/texture/ui/menu/title_menu/knife_0.png" id="2_fc43p"]
+[ext_resource type="PackedScene" uid="uid://cr02wn6mmoiep" path="res://scenes/ui/menu/title_menu/title_menu.tscn" id="4_3thft"]
+[ext_resource type="PackedScene" uid="uid://cnp1mhp57tc0p" path="res://scenes/ui/menu/collection_menu/collection_menu.tscn" id="5_b7ieq"]
+[ext_resource type="PackedScene" uid="uid://duo76mplsxghf" path="res://scenes/ui/menu/saved_menu/saved_menu.tscn" id="6_fgcqg"]
+[ext_resource type="PackedScene" uid="uid://dm1735t6vlvo" path="res://scenes/ui/menu/option_menu/option_menu.tscn" id="7_b34te"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3thft"]
+shader = ExtResource("1_lhjof")
+shader_parameter/base_color = Color(0, 0, 0, 0)
+shader_parameter/grid_color = Color(1, 1, 1, 1)
+shader_parameter/cell_size = 16.0
+shader_parameter/line_width = 1.0
+shader_parameter/grid_opacity = 0.1
+shader_parameter/major_cell_size = 256.0
+shader_parameter/major_line_width = 1.0
+shader_parameter/major_opacity = 0.2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m3ssu"]
+bg_color = Color(0.22395211, 0.4608031, 0.8650218, 1)
+
+[node name="MainPage" type="Control" unique_id=1143219914]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+metadata/_edit_lock_ = true
+
+[node name="WorldLayer" type="CanvasLayer" parent="." unique_id=620375232]
+unique_name_in_owner = true
+layer = 0
+follow_viewport_enabled = true
+
+[node name="BackgroundPanel" type="Panel" parent="WorldLayer" unique_id=715196648]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_3thft")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -7200.0
+offset_top = -4050.0
+offset_right = 7200.0
+offset_bottom = 4050.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_m3ssu")
+metadata/_edit_lock_ = true
+
+[node name="KnifeTextureRect" type="TextureRect" parent="WorldLayer" unique_id=972146158]
+offset_left = 560.0
+offset_top = 464.0
+offset_right = 1042.0
+offset_bottom = 532.0
+scale = Vector2(2, 2)
+texture = ExtResource("2_fc43p")
+
+[node name="TitleMenuNode" type="Node2D" parent="WorldLayer" unique_id=654061475]
+unique_name_in_owner = true
+position = Vector2(960, 540)
+
+[node name="TitleMenu" parent="WorldLayer/TitleMenuNode" unique_id=1205920819 instance=ExtResource("4_3thft")]
+unique_name_in_owner = true
+offset_left = -960.0
+offset_top = -540.0
+offset_right = -960.0
+offset_bottom = -540.0
+
+[node name="CollectionMenuNode" type="Node2D" parent="WorldLayer" unique_id=1062296212]
+unique_name_in_owner = true
+position = Vector2(-2520, -1472)
+
+[node name="CollectionMenu" parent="WorldLayer/CollectionMenuNode" unique_id=1542748723 instance=ExtResource("5_b7ieq")]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+script = null
+
+[node name="SavedMenuNode" type="Node2D" parent="WorldLayer" unique_id=1615019441]
+unique_name_in_owner = true
+position = Vector2(4504, -904)
+
+[node name="SavedMenu" parent="WorldLayer/SavedMenuNode" unique_id=329844235 instance=ExtResource("6_fgcqg")]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+script = null
+
+[node name="OptionMenuNode" type="Node2D" parent="WorldLayer" unique_id=317424575]
+unique_name_in_owner = true
+position = Vector2(-1392, 2320)
+
+[node name="OptionMenu" parent="WorldLayer/OptionMenuNode" unique_id=1674000957 instance=ExtResource("7_b34te")]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+script = null
+
+[node name="Player" type="Node2D" parent="WorldLayer" unique_id=45929373]
+unique_name_in_owner = true
+position = Vector2(960, 540)
+
+[node name="Camera" type="Camera2D" parent="WorldLayer/Player" unique_id=8867805]
+limit_left = -4192
+limit_top = -2504
+limit_right = 6080
+limit_bottom = 2860
+position_smoothing_enabled = true
+position_smoothing_speed = 10.0

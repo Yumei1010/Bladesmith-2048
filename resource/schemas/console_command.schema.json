@@ -1,0 +1,54 @@
+{
+  "title": "Console Command",
+  "description": "开发者控制台命令条目。YAML 只描述命令元数据，具体行为由 C# handler 实现。",
+  "x-gframework-config-path": "config/console/commands",
+  "type": "object",
+  "required": ["id", "name", "description", "handler"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "命令条目的稳定主键。"
+    },
+    "name": {
+      "type": "string",
+      "description": "实际输入路径，可含空格，例如 rules set。"
+    },
+    "aliases": {
+      "type": "string",
+      "description": "逗号分隔的命令别名路径，例如 ? 或 rules ls。"
+    },
+    "description": {
+      "type": "string",
+      "description": "命令列表与 help 中显示的说明。"
+    },
+    "usage": {
+      "type": "string",
+      "description": "用法示例。",
+      "default": ""
+    },
+    "category": {
+      "type": "string",
+      "description": "帮助列表分组。",
+      "default": "general"
+    },
+    "handler": {
+      "type": "string",
+      "description": "C# handler 的稳定 id，由 ConsoleCommandSystem 映射。"
+    },
+    "dev_only": {
+      "type": "boolean",
+      "description": "是否只在 Development 环境注册。",
+      "default": true
+    },
+    "order": {
+      "type": "integer",
+      "description": "候选与帮助列表排序值，越小越靠前。",
+      "default": 0
+    },
+    "hidden": {
+      "type": "boolean",
+      "description": "是否从 help 列表隐藏。",
+      "default": false
+    }
+  }
+}

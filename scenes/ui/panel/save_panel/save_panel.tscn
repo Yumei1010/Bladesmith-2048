@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://b17ksjqhstojx"]
+
+[node name="SavePanel" type="Control" unique_id=678367098]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BackgroundPanel" type="Panel" parent="." unique_id=783539334]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

@@ -1,0 +1,9 @@
+id: chessboard.cells
+name: cells
+aliases: "board"
+description: 打印当前 4×4 棋盘
+usage: cells
+category: chessboard
+handler: chessboard.cells
+dev_only: true
+order: 22

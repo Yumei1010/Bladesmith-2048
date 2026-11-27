@@ -1,0 +1,9 @@
+id: builtin.echo
+name: echo
+aliases: "say"
+description: 原样输出参数，用于验证控制台链路
+usage: echo <text...>
+category: builtin
+handler: builtin.echo
+dev_only: true
+order: 2

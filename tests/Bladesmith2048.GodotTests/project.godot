@@ -1,0 +1,14 @@
+; Engine configuration file.
+; 独立原生测试宿主：最小 project.godot，不加载任何游戏场景/自动加载单例。
+
+config_version=5
+
+[application]
+
+config/name="Bladesmith2048.GodotTests"
+run/main_scene="res://NativeTestRunner.tscn"
+config/features=PackedStringArray("4.7", "C#")
+
+[dotnet]
+
+project/assembly_name="Bladesmith2048.GodotTests"

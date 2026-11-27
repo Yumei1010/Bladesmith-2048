@@ -1,56 +1,88 @@
-﻿using Bladesmith2048.scripts.enums.behavior_tree;
+﻿using Bladesmith2048.scripts.component.behavior_tree.core;
+using Bladesmith2048.scripts.enums.behavior_tree;
+using Godot;
 
 namespace Bladesmith2048.scripts.component.behavior_tree;
 
 /// <summary>
-///     行为树节点的抽象基类。
-///     所有行为树节点都是 Godot 节点（继承 <see cref="Node"/>），在场景树中拼装层级即组成行为树：
-///     叶子节点（动作/条件）做具体事，复合节点（顺序/选择）控制执行逻辑。
+///     行为树节点的抽象基类：场景中的配置投影。
+///     节点负责把场景配置构建成唯一的纯任务实例（core/），执行状态由任务拥有，
+///     本类不再各自维护游标、计时与重复计数。
 /// </summary>
 /// <remarks>
-///     <para>使用方式：在场景树中拖拽拼装，或代码 <c>AddChild</c> 动态组装。</para>
-///     <para>复合节点（<see cref="SequenceNode"/> / <see cref="SelectorNode"/>）的子节点即其执行序列。</para>
+///     <para>使用方式：在场景树中拖拽拼装，或代码 <c>AddChild</c> 动态组装。
+///     根节点（<see cref="BehaviorTree" />）在运行开始时递归构建任务图；
+///     运行期父子关系与参数冻结，停止后 <see cref="BehaviorTree.Rebuild" /> 才采用新配置。</para>
+///     <para>子节点增删只沿父链标记图失效（不在通知栈里执行中止）；
+///     下次推进或受控停止点中止旧图，停止自动执行并要求 Rebuild。</para>
+///     <para><see cref="Execute" /> 转发到唯一任务实例，不另起第二套执行状态。</para>
 /// </remarks>
 [Log]
 [ContextAware]
 public abstract partial class BehaviorNode : Node, IBehaviorNode
 {
-    private IReadOnlyList<BehaviorNode>? _children;
+    private BehaviorTask? _task;
 
-    /// <summary>
-    ///     当前节点的子行为树节点（复合节点用）。
-    /// </summary>
-    /// <remarks>
-    ///     结果会被缓存：子节点增删（<see cref="Node.NotificationChildOrderChanged" />）时自动失效，
-    ///     避免行为树每帧执行时重复分配列表。
-    /// </remarks>
-    protected IReadOnlyList<BehaviorNode> ChildNodes =>
-        _children ??= GetChildren().OfType<BehaviorNode>().ToList();
+    /// <summary>本节点对应的唯一任务实例；未构建（或 Rebuild 后待重建）时为 <see langword="null" />。</summary>
+    public BehaviorTask? Task => _task;
 
-    /// <summary>
-    ///     使子节点缓存立即失效（子节点增删会自动失效，一般无需手动调用）。
-    /// </summary>
-    public void InvalidateChildren()
+    /// <summary>构建本节点的任务（每次调用创建新实例；组合节点递归构建孩子的任务）。</summary>
+    protected internal abstract BehaviorTask BuildTaskCore();
+
+    /// <summary>取或建本节点的任务实例：根构建器与执行转发共用同一实例。</summary>
+    internal BehaviorTask GetOrCreateTask() => _task ??= BuildTaskCore();
+
+    internal void ResetTask() => _task = null;
+
+    /// <summary>行为子节点列表；包含嵌套 <see cref="BehaviorTree" /> 根时直接拒绝。</summary>
+    /// <remarks>嵌套根被拒绝：一棵树只允许一个运行器与一个 Godot 帧驱动者。</remarks>
+    protected IReadOnlyList<BehaviorNode> BehaviorChildren
     {
-        _children = null;
-    }
-
-    /// <inheritdoc />
-    public override void _Notification(int what)
-    {
-        if (what == NotificationChildOrderChanged)
+        get
         {
-            InvalidateChildren();
+            var children = GetChildren().OfType<BehaviorNode>().ToList();
+            var nestedRoots = children.OfType<BehaviorTree>().ToList();
+            if (nestedRoots.Count > 0)
+                throw new InvalidOperationException(
+                    $"Behavior node '{Name}' cannot contain a nested BehaviorTree root ('{nestedRoots[0].Name}').");
+
+            return children;
         }
     }
 
-    /// <summary>
-    ///     执行本节点，返回执行结果。
-    /// </summary>
-    /// <remarks>
-    ///     复合节点执行时会递归调用子节点，整棵树从根节点开始自上而下评估。
-    ///     <para>返回 <see cref="NodeStatus.Running"/> 表示任务需要多帧完成，下一帧会继续执行。</para>
-    /// </remarks>
-    /// <returns>节点执行结果：成功 / 失败 / 执行中</returns>
-    public abstract NodeStatus Execute(BehaviorContext context);
+    /// <summary>执行本节点：转发到唯一任务实例；根节点重写为严格的手动驱动。</summary>
+    public virtual NodeStatus Execute(BehaviorContext context) => GetOrCreateTask().Execute(context);
+
+    /// <summary>中止本节点仍在运行的子树；未构建任务时为无操作。</summary>
+    public void Abort(BehaviorContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        _task?.Abort(context);
+    }
+
+    /// <summary>重置本节点的执行进度；未构建任务时为无操作。</summary>
+    public void Reset() => _task?.Reset();
+
+    /// <summary>子节点增删/换序：只标记所属根的图失效，不在通知栈里执行用户中止。</summary>
+    public override void _Notification(int what)
+    {
+        if (what == NotificationChildOrderChanged)
+            MarkGraphInvalid();
+    }
+
+    /// <summary>沿父链找到所属根并标记图失效。</summary>
+    private void MarkGraphInvalid()
+    {
+        for (Node? node = this; node is not null; node = node.GetParent())
+        {
+            if (node is BehaviorTree tree)
+            {
+                tree.MarkGraphInvalid();
+                return;
+            }
+
+            if (node is not BehaviorNode)
+                return;
+        }
+    }
 }

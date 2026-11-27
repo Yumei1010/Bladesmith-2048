@@ -1,0 +1,9 @@
+id: settings.language
+name: settings language
+aliases: "lang"
+description: 切换语言（zhs/eng）
+usage: settings language <zhs|eng>
+category: settings
+handler: settings.language
+dev_only: true
+order: 35

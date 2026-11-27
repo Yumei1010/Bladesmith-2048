@@ -1,0 +1,9 @@
+id: settings.save
+name: settings save
+aliases: ""
+description: 把当前设置写回存储
+usage: settings save
+category: settings
+handler: settings.save
+dev_only: true
+order: 37

@@ -1,0 +1,9 @@
+id: chessboard.rules.current
+name: rules current
+aliases: "rules status"
+description: 查看当前棋盘规则与剩余移动次数
+usage: rules current
+category: chessboard
+handler: chessboard.rules.current
+dev_only: true
+order: 11

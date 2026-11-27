@@ -1,0 +1,9 @@
+id: settings.fullscreen
+name: settings fullscreen
+aliases: ""
+description: 切换全屏/窗口
+usage: settings fullscreen [on|off]
+category: settings
+handler: settings.fullscreen
+dev_only: true
+order: 34

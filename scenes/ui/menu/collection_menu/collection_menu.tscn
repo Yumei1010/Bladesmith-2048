@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://cnp1mhp57tc0p"]
+
+[ext_resource type="Script" uid="uid://cc5y80uv11sab" path="res://scripts/ui/menu/collection_menu/CollectionMenu.cs" id="1_script"]
+[ext_resource type="Shader" uid="uid://o7yrwpldsfvy" path="res://assets/shaders/blueprint_grid.gdshader" id="2_osorp"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_osorp"]
+shader = ExtResource("2_osorp")
+shader_parameter/base_color = Color(0, 0, 0, 0)
+shader_parameter/grid_color = Color(1, 1, 1, 1)
+shader_parameter/cell_size = 16.0
+shader_parameter/line_width = 1.0
+shader_parameter/grid_opacity = 0.1
+shader_parameter/major_cell_size = 256.0
+shader_parameter/major_line_width = 1.0
+shader_parameter/major_opacity = 0.2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3m5cp"]
+bg_color = Color(0.13587299, 0.5176274, 0.46501243, 1)
+
+[node name="CollectionMenu" type="Control" unique_id=1542748723]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+metadata/_edit_lock_ = true
+
+[node name="BackgroundPanel" type="Panel" parent="." unique_id=836948976]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_osorp")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_3m5cp")
+metadata/_edit_lock_ = true

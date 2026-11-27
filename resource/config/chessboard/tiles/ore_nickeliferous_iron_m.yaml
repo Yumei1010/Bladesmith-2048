@@ -1,0 +1,9 @@
+id: ore_nickeliferous_iron_m
+ore: NickeliferousIron
+tier: 4
+iron: 10
+mustHave: Ni
+mustHaveAmount: 5
+companions: "Cr,Mn"
+companionMax: 2
+spawnWeight: 25

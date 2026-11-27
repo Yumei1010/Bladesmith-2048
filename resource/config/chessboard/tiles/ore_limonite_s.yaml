@@ -1,0 +1,9 @@
+id: ore_limonite_s
+ore: Limonite
+tier: 2
+iron: 10
+mustHave: Cu
+mustHaveAmount: 5
+companions: "S,C"
+companionMax: 2
+spawnWeight: 25

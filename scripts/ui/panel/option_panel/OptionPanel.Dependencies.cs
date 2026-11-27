@@ -11,6 +11,7 @@ public partial class OptionPanel
 
     [GetNode] private Panel BackgroundPanel = null!;
     [GetNode] private Label TitleLabel = null!;
+    [GetNode] private TabContainer Tabs = null!;
     [GetNode] private Button DoneButton = null!;
     [GetNode] private Button UndoButton = null!;
     [GetNode] private Button CancelButton = null!;
@@ -28,6 +29,10 @@ public partial class OptionPanel
             DoneButton.Text = _localization.GetText("common", "option_panel.done");
             UndoButton.Text = _localization.GetText("common", "option_panel.undo");
             CancelButton.Text = _localization.GetText("common", "option_panel.cancel");
+
+            // 标签名走本地化（tab 无独立场景资源，默认显示子节点名，运行时用 API 覆盖）
+            Tabs.SetTabTitle(0, _localization.GetText("common", "option_panel.tab_audio"));
+            Tabs.SetTabTitle(1, _localization.GetText("common", "option_panel.tab_game"));
             _log.Debug("OptionPanel Initialize Done");
         }
         catch (Exception ex)

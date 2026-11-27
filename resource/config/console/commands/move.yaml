@@ -1,0 +1,9 @@
+id: chessboard.move
+name: move
+aliases: "mv"
+description: 朝指定方向移动一步
+usage: move <direction>
+category: chessboard
+handler: chessboard.move
+dev_only: true
+order: 21

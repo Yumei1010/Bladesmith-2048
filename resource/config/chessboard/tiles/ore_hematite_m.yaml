@@ -1,0 +1,9 @@
+id: ore_hematite_m
+ore: Hematite
+tier: 4
+iron: 10
+mustHave: Ti
+mustHaveAmount: 5
+companions: "Mn,C"
+companionMax: 2
+spawnWeight: 25

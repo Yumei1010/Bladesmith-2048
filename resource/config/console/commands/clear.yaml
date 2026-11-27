@@ -1,0 +1,9 @@
+id: builtin.clear
+name: clear
+aliases: "cls"
+description: 清空控制台输出
+usage: clear
+category: builtin
+handler: builtin.clear
+dev_only: true
+order: 1

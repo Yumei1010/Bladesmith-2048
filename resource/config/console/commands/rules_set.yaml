@@ -1,0 +1,9 @@
+id: chessboard.rules.set
+name: rules set
+aliases: "rules switch"
+description: 切换棋盘规则配置，并重置移动次数
+usage: rules set <profileId>
+category: chessboard
+handler: chessboard.rules.set
+dev_only: true
+order: 12

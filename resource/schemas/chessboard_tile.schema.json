@@ -1,0 +1,51 @@
+{
+  "title": "Chessboard Tile",
+  "description": "棋盘块配方：定义一种可生成的块（矿种、等级档、成分与生成权重）。数据只描述「有什么、多少、多常见」，合并等行为规则由 C# 系统实现。",
+  "x-gframework-config-path": "config/chessboard/tiles",
+  "type": "object",
+  "required": ["id", "tier", "iron", "mustHave", "mustHaveAmount", "spawnWeight"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "配方主键（表内唯一），例如 ore_hematite_s。阶段生成池按它引用。"
+    },
+    "ore": {
+      "type": "string",
+      "description": "矿种枚举名（Ores），决定外观与生成成分；非矿石块留空。"
+    },
+    "tier": {
+      "type": "integer",
+      "description": "块等级档：2=小块（ChessboardTile.SmallTier）、4=中块（MediumTier）；8 及以上只由合并产出，不配配方行。",
+      "enum": [2, 4]
+    },
+    "iron": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "铁（Fe）含量。"
+    },
+    "mustHave": {
+      "type": "string",
+      "description": "必带元素枚举名（Elements）。"
+    },
+    "mustHaveAmount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "必带元素含量。"
+    },
+    "companions": {
+      "type": "string",
+      "description": "逗号分隔的伴生元素枚举名（Elements），例如 Mn,C。每种按 0..companion_max 概率产出。"
+    },
+    "companionMax": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "单种伴生元素的含量上限。"
+    },
+    "spawnWeight": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "阶段生成池里的权重；0 表示只作为合并原料或阶段引用，不直接生成。"
+    }
+  }
+}

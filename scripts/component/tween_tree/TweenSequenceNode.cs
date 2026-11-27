@@ -1,31 +1,23 @@
-
 namespace Bladesmith2048.scripts.component.tween_tree;
 
 /// <summary>
 ///     顺序节点：子节点逐个执行（前一个动画完成才播下一个）。
-///     内部用 <see cref="Tween.TweenSubtween"/> 把每个子节点的 Tween 作为一步嵌入。
+///     内部用 <see cref="Godot.Tween.TweenSubtween" /> 把每个子节点的片段作为一步嵌入。
 /// </summary>
-/// <remarks>
-///     场景树示例：
-///     <code>
-///     TweenSequenceNode
-///     ├── TweenPropertyNode (移到位置 A)
-///     ├── TweenPropertyNode (淡出)
-///     └── TweenIntervalNode  (停 0.3s)
-///     </code>
-/// </remarks>
+/// <remarks>空组合按配置错误处理（构建即失败，不静默当作无动画）。</remarks>
 public partial class TweenSequenceNode : TweenNode
 {
-    /// <inheritdoc />
-    public override Tween BuildTween()
+    /// <summary>构建顺序片段；创建的 Tween 记入本次播放的构建作用域。</summary>
+    protected internal override Tween BuildTween(List<Tween> scope)
     {
-        var tween = CreateTween();
+        var children = ChildNodes;
+        if (children.Count == 0)
+            throw new InvalidOperationException($"Tween sequence '{Name}' has no child fragments.");
 
-        foreach (var child in ChildNodes)
-        {
-            // 子节点各自创建独立 Tween，作为一步嵌入（引擎自动接管子 Tween 执行）
-            tween.TweenSubtween(child.BuildTween());
-        }
+        var tween = CreateTween();
+        scope.Add(tween);
+        foreach (var child in children)
+            tween.TweenSubtween(child.BuildTween(scope));
 
         return tween;
     }

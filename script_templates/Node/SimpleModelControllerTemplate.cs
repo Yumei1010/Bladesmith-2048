@@ -1,5 +1,6 @@
 // meta-name: 简单模态UI控制器类模板
 // meta-description: 模态页面（Modal 层）：AutoUiPage + 按需注入 + 事件/异步初始化
+// meta-space-indent: 4
 using System;
 using System.Threading.Tasks;
 using Godot;
@@ -23,6 +24,7 @@ using Bladesmith2048.scripts.enums.ui;
 [AutoUiPage(nameof(UiKey._CLASS_), nameof(UiLayer.Modal))]
 public partial class _CLASS_ : _BASE_, IController, IUiPageBehaviorProvider, ISimpleUiPage
 {
+    // 补齐六种分部：选中挂有本脚本的节点，运行 CreateNodePartials，详见本目录 README.md。
     // 需要节点/系统时取消注释：
     // [GetNode]   private Button _confirmButton = null!;
     // [GetSystem] private IUiRouter _uiRouter = null!;
@@ -33,7 +35,7 @@ public partial class _CLASS_ : _BASE_, IController, IUiPageBehaviorProvider, ISi
     public override void _Ready()
     {
         // 只调用实际用到的生成方法：
-        // __InjectContextBindings_Generated();   // [GetSystem]/[GetModel]/[GetUtility]
+        // __InjectContextBindings_Generated();   // 按需注入框架服务，业务读写走 CQRS
         // __InjectGetNodes_Generated();          // [GetNode]
         // __BindNodeSignals_Generated();         // [BindNodeSignal]
         RegisterEvents();
@@ -55,6 +57,13 @@ public partial class _CLASS_ : _BASE_, IController, IUiPageBehaviorProvider, ISi
 
     private void RegisterEvents()
     {
+        // 可移入 Events 分部；输入在 Signals 中桥接命令，业务事件由系统发布。
         // this.RegisterEvent<SomeEvent>(e => { ... }).UnRegisterWhenNodeExitTree(this);
+    }
+
+    public override void _ExitTree()
+    {
+        // __UnbindNodeSignals_Generated();      // 启用 [BindNodeSignal] 后对应解绑
+        // StopAnimations();                    // 按需实现于 Animations 分部
     }
 }

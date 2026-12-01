@@ -1,0 +1,14 @@
+using Godot;
+using GFramework.Godot.SourceGenerators.Abstractions;
+
+_NAMESPACE_
+partial class _CLASS_
+{
+    // 节点与展示依赖；普通私有字段使用 _camelCase。
+    // [GetNode]
+    // private Button _startButton = null!;
+
+    // 启用 [GetNode] 后，在主文件 _Ready 调用 __InjectGetNodes_Generated()。
+    // 框架注入按需使用；业务状态不直接注入 Model 或业务 System。
+    // 主文件已有 ReadyAsync 时，可以把该方法移到本分部，勿保留两份实现。
+}

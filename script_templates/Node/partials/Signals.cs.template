@@ -1,0 +1,18 @@
+using Godot;
+using GFramework.Godot.SourceGenerators.Abstractions;
+using Bladesmith2048.scripts.framework.command;
+
+_NAMESPACE_
+partial class _CLASS_
+{
+    // 玩家输入与 Godot 节点信号回调：局部反馈，或桥接业务命令。
+    // 不额外声明 CLR 请求事件，也不在视图发布业务事件。
+    // 先在 Dependencies 分部添加对应节点字段，再按需启用：
+    // [BindNodeSignal(nameof(_startButton), nameof(Button.Pressed))]
+    // private void OnStartButtonPressed()
+    // {
+    //     this.SendCommandDetached(new StartGameCommand(), _log);
+    // }
+
+    // 使用 [BindNodeSignal] 时，在 _Ready 绑定、在 _ExitTree 解绑生成的信号。
+}

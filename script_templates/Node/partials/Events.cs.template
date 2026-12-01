@@ -1,0 +1,20 @@
+using GFramework.Godot.Extensions;
+using Bladesmith2048.scripts.constants;
+using Bladesmith2048.scripts.framework.events;
+
+_NAMESPACE_
+partial class _CLASS_
+{
+    // 只负责业务事件的订阅、退订和响应；本分部不发布事件。
+    // 将主文件已有的 RegisterEvents 及响应方法移到这里，勿重复声明。
+    // private void RegisterEvents()
+    // {
+    //     this.RegisterEvent(ChannelConstants.Gameplay, (SomeEvent e) => OnSomeEvent(e))
+    //         .UnRegisterWhenNodeExitTree(this);
+    // }
+
+    // private void OnSomeEvent(SomeEvent e)
+    // {
+    //     // 节点更新切回 Godot 主线程；仅使用事件载荷更新业务呈现。
+    // }
+}

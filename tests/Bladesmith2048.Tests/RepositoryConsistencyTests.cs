@@ -275,6 +275,39 @@ public class RepositoryConsistencyTests
     }
 
     [Fact]
+    public void 分部生成工具_必须位于Godot模板目录之外()
+    {
+        var root = FindRepoRoot();
+        var templateDirectory = Path.GetFullPath(Path.Combine(root, "script_templates"));
+        var scriptPaths = new[] { templateDirectory, Path.Combine(root, "editor_tools") }
+            .Where(Directory.Exists)
+            .SelectMany(directory => Directory.GetFiles(directory, "*.gd", SearchOption.AllDirectories));
+        var entry = Assert.Single(scriptPaths, path => Regex.IsMatch(
+            File.ReadAllText(path), @"(?m)^class_name\s+CreateNodePartials\s*$",
+            RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1)));
+
+        // Godot 在编辑器中直接跳过模板目录内 GDScript 的编译，语法检查返回成功也不代表可执行。
+        // 此规则保护真实入口及它预加载的工具依赖，而不是限制正常的节点脚本模板。
+        var templatePrefix = templateDirectory + Path.DirectorySeparatorChar;
+        Assert.False(Path.GetFullPath(entry).StartsWith(templatePrefix, StringComparison.OrdinalIgnoreCase),
+            $"可执行编辑器入口不能位于脚本模板目录：{entry}");
+
+        var dependencies = Regex.Matches(File.ReadAllText(entry),
+            "preload\\(\"(?<path>res://[^\"]+\\.gd)\"\\)",
+            RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
+        Assert.NotEmpty(dependencies);
+        foreach (Match dependency in dependencies)
+        {
+            var resourcePath = dependency.Groups["path"].Value;
+            var absolutePath = Path.GetFullPath(Path.Combine(root,
+                resourcePath["res://".Length..].Replace('/', Path.DirectorySeparatorChar)));
+            Assert.True(File.Exists(absolutePath), $"编辑器工具依赖不存在：{resourcePath}");
+            Assert.False(absolutePath.StartsWith(templatePrefix, StringComparison.OrdinalIgnoreCase),
+                $"可执行工具依赖不能位于脚本模板目录：{resourcePath}");
+        }
+    }
+
+    [Fact]
     public void 脚本模板_必须使用占位符且禁止_ConfigureAwait()
     {
         var root = FindRepoRoot();

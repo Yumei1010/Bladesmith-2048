@@ -29,8 +29,8 @@ env:
 jobs:
 
   # 构建 Windows 可执行文件的任务。
-  # 目前 export_presets.cfg 只声明了 "Windows Desktop" 一个预设，
-  # 需要 Linux/macOS 发布时先在 Godot 编辑器里补预设，再加回对应作业。
+  # CI 继续使用 "Windows Desktop" 官方模板预设；本地精简模板使用独立预设。
+  # 需要 Linux/macOS 发布时先补对应预设，再增加作业。
   export-windows:
     name: Build Windows (for Release)  # 显示名称
     runs-on: ubuntu-latest             # 使用最新的 Ubuntu 运行器

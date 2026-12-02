@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://dvs32iehxlrey" path="res://scenes/ui/chessboard/grid/grid.tscn" id="1_m0yih"]
 [ext_resource type="Script" uid="uid://df5r166dm1vp5" path="res://scripts/ui/page/test_chessboard_page/TestChessboardPage.cs" id="1_page"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f5xfs"]
+bg_color = Color(1, 1, 1, 1)
+
 [node name="TestChessboardPage" type="Control" unique_id=1894692594]
 layout_mode = 3
 anchors_preset = 15
@@ -12,22 +15,16 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_page")
 
-[node name="WorldLayer" type="CanvasLayer" parent="." unique_id=1968855593]
+[node name="BackgroundPanel" type="Panel" parent="." unique_id=552431607]
 unique_name_in_owner = true
-layer = 0
-follow_viewport_enabled = true
-
-[node name="Player" type="Node2D" parent="WorldLayer" unique_id=1495719564]
-unique_name_in_owner = true
-position = Vector2(960, 540)
-
-[node name="Camera" type="Camera2D" parent="WorldLayer/Player" unique_id=525274375]
-limit_left = -4192
-limit_top = -2504
-limit_right = 6080
-limit_bottom = 2860
-position_smoothing_enabled = true
-position_smoothing_speed = 10.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_f5xfs")
+metadata/_edit_lock_ = true
 
 [node name="Board" parent="." unique_id=2084457525 instance=ExtResource("1_m0yih")]
 unique_name_in_owner = true

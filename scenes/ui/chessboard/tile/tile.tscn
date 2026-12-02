@@ -2,6 +2,9 @@
 
 [ext_resource type="FontFile" uid="uid://hwj348jlw1x3" path="res://assets/fonts/ark-pixel-12px-proportional-zh_hans.ttf" id="1_84vut"]
 [ext_resource type="Script" uid="uid://lnvxboha2ucm" path="res://scripts/ui/chessboard/tile/Tile.cs" id="1_mnpgd"]
+[ext_resource type="Animation" uid="uid://gs6g6eupa86e" path="res://resource/animation/tile/click/tile_click.res" id="3_nimpk"]
+[ext_resource type="Animation" uid="uid://dv4k8k824wb25" path="res://resource/animation/tile/hover/tile_hover_h.res" id="4_7q5a1"]
+[ext_resource type="Animation" uid="uid://cyh4nent2rtk3" path="res://resource/animation/tile/hover/tile_hover_v.res" id="5_3bkso"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ryqra"]
 border_width_left = 2
@@ -22,6 +25,29 @@ corner_detail = 20
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7q5a1"]
 
+[sub_resource type="Animation" id="Animation_sh1kq"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:offset_transform_scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_8sueu"]
+_data = {
+&"RESET": SubResource("Animation_sh1kq"),
+&"tile_click": ExtResource("3_nimpk"),
+&"tile_hover_h": ExtResource("4_7q5a1"),
+&"tile_hover_v": ExtResource("5_3bkso")
+}
+
 [node name="Tile" type="Button" unique_id=758299294]
 custom_minimum_size = Vector2(128, 128)
 offset_right = 128.0
@@ -38,3 +64,7 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_nimpk")
 theme_override_styles/focus = SubResource("StyleBoxFlat_7q5a1")
 text = "2"
 script = ExtResource("1_mnpgd")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1314117869]
+unique_name_in_owner = true
+libraries/ = SubResource("AnimationLibrary_8sueu")

@@ -1,5 +1,7 @@
 # 通用组件重构执行报告
 
+状态：历史执行方案。实际批次状态见本文 §15，后续纠错与验证见 [实施后审查](components-review.md)。本文保留当时的目标契约和验收编号，不作为现在重新执行全部工作包的任务单。当前业务架构调整按 [迁移清单](../../architecture/08-migration-plan.md) 推进。
+
 本报告用于将 `scripts/component` 的审查结果交给协作模型分批实施。目标是补齐执行生命周期与失败契约，形成可测试、可回流模板的基础设施。实施顺序为动作队列、层级状态机、输入重绑定、行为树、补间动画树；前三组可以在限定文件范围内并行。
 
 本报告给出默认执行方案。接手模型可调整私有类型、文件粒度及实现算法，但应保持本文定义的可观察行为。改变公开契约、扩大改动范围或采用不同的业务语义时，应在交接记录中列出差异及理由，不能只以“测试通过”代替说明。
@@ -17,10 +19,10 @@
 | 托管环境 | .NET SDK 10.0.400，net10.0 |
 | 研究状态 | 五组组件已审查；12 项组件特征实验已通过 |
 | 最近一次全项目验证 | 294 项通过、0 失败、0 跳过，包含组件与 CQRS 研究测试 |
-| 本报告状态 | 执行方案已编写，生产重构尚未实施 |
+| 编写时状态 | 执行方案已编写，生产重构尚未实施 |
 | 角色 | 本会话负责研究、方案与后续审阅；接手模型负责实现、验证和结果交接 |
 
-研究依据见 [通用组件审查](../research/components/README.md) 和 [CQRS 组合研究](../research/cqrs-composition/README.md)。294 项是上一轮的已执行基线，本次编写文档没有重新运行测试。实现后应报告当时的实际结果，不把该数字作为必须保持的测试总数。
+研究依据见 [通用组件审查](components-research.md) 和 [CQRS 组合研究](cqrs-research.md)。294 项是上一轮的已执行基线，本次编写文档没有重新运行测试。实现后应报告当时的实际结果，不把该数字作为必须保持的测试总数。
 
 ### 1.1 纳入范围
 
@@ -99,7 +101,7 @@ flowchart TD
 
 ### 4.1 责任范围与当前缺陷
 
-主文件为 [ActionQueue.cs](../../scripts/component/action_queue/ActionQueue.cs)，回归入口为 [ActionQueueTests.cs](../../tests/Bladesmith2048.Tests/ActionQueueTests.cs) 和 [队列研究实验](../../tests/Bladesmith2048.Tests/research/components/ActionQueueResearchTests.cs)。
+主文件为 [ActionQueue.cs](../../../scripts/component/action_queue/ActionQueue.cs)，回归入口为 [ActionQueueTests.cs](../../../tests/Bladesmith2048.Tests/ActionQueueTests.cs) 和 [队列研究实验](../../../tests/Bladesmith2048.Tests/research/components/ActionQueueResearchTests.cs)。
 
 必须处理两条不同的失败路径：
 
@@ -165,7 +167,7 @@ A-05 需要审阅临界区与执行权转移，并使用受控屏障覆盖交接
 
 ### 5.1 责任范围
 
-改动限制在 HSM 五个生产文件和对应测试。继续保留纯 C# 实现，事件沿用 OnStateChanged。实现参考 [HSM 研究实验](../../tests/Bladesmith2048.Tests/research/components/StateMachineResearchTests.cs)。
+改动限制在 HSM 五个生产文件和对应测试。继续保留纯 C# 实现，事件沿用 OnStateChanged。实现参考 [HSM 研究实验](../../../tests/Bladesmith2048.Tests/research/components/StateMachineResearchTests.cs)。
 
 ### 5.2 结构与身份规则
 

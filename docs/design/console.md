@@ -1,9 +1,8 @@
 # 控制台基础设施（Console）
 
-> 状态：阶段一已完成，阶段二（Host UI）未开始  
-> 分支：`feat/console-infrastructure`  
-> 最近提交：`9442596 feat(console): 落地控制台命令内核与 YAML 注册`  
-> 原则：控制台不是一次性功能，会随项目进度逐步补命令、补交互、补日志。
+更新日期：2026-12-02。
+
+状态：命令服务与配置已实现，游戏内 Host UI 尚未接入；后续交互设计为建议。当前配置有 16 条命令，核对来源为 YAML、Handler Catalog、SystemModule 和 autoload 配置。文中的早期测试数字保留为阶段记录，不表示本次重新执行测试。
 
 ---
 
@@ -50,7 +49,7 @@ CQRS Commands / Queries
 #### 配置层
 
 - `resource/schemas/console_command.schema.json`
-- `resource/config/console/commands/*.yaml`（9 条命令）
+- `resource/config/console/commands/*.yaml`（当前 16 条命令）
 
 YAML 字段：
 
@@ -116,6 +115,13 @@ var console = GameEntryPoint.Architecture.Context
 | new | `new` | `chessboard.new` |
 | move | `move <direction>` | `chessboard.move` |
 | cells | `cells` | `chessboard.cells` |
+| settings show | `settings show` | `settings.show` |
+| settings volume | `settings volume <master\|bgm\|sfx> <0..1>` | `settings.volume` |
+| settings resolution | `settings resolution <width> <height>` | `settings.resolution` |
+| settings fullscreen | `settings fullscreen [on|off]` | `settings.fullscreen` |
+| settings language | `settings language <zhs\|eng>` | `settings.language` |
+| settings reset | `settings reset` | `settings.reset` |
+| settings save | `settings save` | `settings.save` |
 
 补全已支持：
 
@@ -130,7 +136,7 @@ var console = GameEntryPoint.Architecture.Context
 - `ConsoleCommandMatcherTests`
 - `ConsoleCommandConfigTests`
 
-验证结果：
+阶段一初次验收记录，保留原始结果，不代表当前测试总数：
 
 - `dotnet build`：0 警告 0 错误
 - `dotnet test`：152 全绿

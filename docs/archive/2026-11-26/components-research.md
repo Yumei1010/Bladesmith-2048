@@ -1,10 +1,12 @@
 # 通用组件审查与重构研究
 
+状态：历史首轮研究，基线为 2026-11-26 的 `01d74af`。文中的“当前缺陷”“生产修复尚未实施”和文件行号描述该基线；后续实现与纠错见 [实施后审查](components-review.md)。研究测试和现有代码可能已经更新，不应照旧观察再次判断缺陷仍然存在。
+
 `scripts/component` 的主要问题是执行生命周期、失败结果和状态所有权尚未形成完整契约。建议保留动作队列与层级状态机的轻量内核，拆开输入改键的策略和引擎适配，将行为树执行逻辑从 Godot 节点中分离，并先解决补间播放的完成与取消协议。
 
-本研究承接 [CQRS 组合研究](../cqrs-composition/README.md)。组件内部的逐帧推进和执行游标不必全部转换为 Command、Query、System 或 Model；业务操作的入口、状态写入和完成事件仍由业务层组织。
+本研究承接 [CQRS 组合研究](cqrs-research.md)。组件内部的逐帧推进和执行游标不必全部转换为 Command、Query、System 或 Model；业务操作的入口、状态写入和完成事件仍由业务层组织。
 
-交给协作模型实施时使用 [通用组件重构执行报告](../../plan/ComponentsRefactor.md)，其中已收敛默认契约、分批范围、验收和研究测试迁移规则。
+交给协作模型实施时使用 [通用组件重构执行报告](components-plan.md)，其中已收敛默认契约、分批范围、验收和研究测试迁移规则。
 
 ## 1 范围与使用现状
 
@@ -42,7 +44,7 @@
 | H1 | P1 | 自挂载和祖先循环未被拒绝 | 已复现挂载，不启动循环；[HierarchicalStateMachine](../../../scripts/component/hierarchical_state_machine/HierarchicalStateMachine.cs#L117) |
 | H2 | P2 | Enter 回调重入 Stop 后仍继续启动子机并通知切换 | 已复现；[HierarchicalStateMachine](../../../scripts/component/hierarchical_state_machine/HierarchicalStateMachine.cs#L188) |
 | H3 | P2 | 运行中替换子机留下仍在运行的旧子机 | 已复现；[HierarchicalStateMachine](../../../scripts/component/hierarchical_state_machine/HierarchicalStateMachine.cs#L129) |
-| I1 | P2 | 合法 JSON 中的 null 节点绕过错误处理并抛异常 | 已复现；[InputBindingSnapshotFile](../../../scripts/component/input_rebind/InputBindingSnapshotFile.cs#L69) |
+| I1 | P2 | 合法 JSON 中的 null 节点绕过错误处理并抛异常 | 当时已在 `InputBindingSnapshotFile.cs` 复现；该文件后续已拆分，当前相关职责见 [InputBindingSnapshotCodec](../../../scripts/component/input_rebind/InputBindingSnapshotCodec.cs) |
 | I2 | P2 | 冲突预览范围与框架实际交换范围不同 | 已复现策略与存储边界；[InputRebindService](../../../scripts/component/input_rebind/InputRebindService.cs#L128) |
 | I3 | P2 | 按设备捕获与框架的全局主绑定语义不一致 | 已复现策略与存储边界；[InputRebindService](../../../scripts/component/input_rebind/InputRebindService.cs#L134) |
 | B1 | P2 | 一次并行任务场景下，已成功子节点被重复执行，缺少终态记忆与中止协议 | 静态推演，需确定节点语义；[ParallelNode](../../../scripts/component/behavior_tree/ParallelNode.cs#L47) |

@@ -1,12 +1,14 @@
 # 棋盘模型重构执行方案
 
+状态：历史执行方案，原基线为 2026-11-26。当前代码已具备不可变 `ChessboardTile`、规则方向快照、独立配方目录及相应测试；不再按本文从零重做。各阶段是否完整验收，需按具体代码和测试核对，不能由类型存在推定全部完成。当前 Model 边界与后续迁移见 [主题 04](../../architecture/04-model-responsibility-and-boundaries.md)和[迁移清单](../../architecture/08-migration-plan.md)。
+
 本轮重构保留棋盘状态、规则预设、方块值对象、配方目录四个职责，优先消除 `ChessboardTile` 与 `ElementContent` 的重复实现，落实数据不变量，再改善规则预设的语义和不可变性。配方按等级筛选属于生成行为修正，单独安排实施与验收。
 
 | 项目 | 内容 |
 |---|---|
 | 编写日期 | 2026-11-26 |
 | 考察基线 | `feat/ui-infrastructure`，`113004f` |
-| 状态 | 方案待执行，各阶段尚未实施 |
+| 编写时状态 | 方案待执行，各阶段尚未实施 |
 | 审阅角色 | 本会话助手仅负责代码考察、方案编写及后续审阅 |
 | 执行角色 | 接手实现任务的模型负责代码、测试与执行结果交接 |
 | 当前优先级 | UI 重构暂缓，先讨论和推进棋盘模型的整理 |
@@ -306,14 +308,14 @@ Profile 接收方向集合时复制并封装，外部保留原始 `List` 或数�
 
 本项目的直接参考：
 
-- [棋盘模型目录](../../scripts/model/chessboard/)
-- [域内棋盘查询结果](../../scripts/cqrs/chessboard/query/result/ChessboardTilesView.cs)
-- [棋盘合并系统](../../scripts/system/chessboard/ChessboardMergeSystem.cs)
-- [棋盘生成系统](../../scripts/system/chessboard/ChessboardSpawnSystem.cs)
-- [配方 Schema](../../resource/schemas/chessboard_tile.schema.json)
-- [测试目录](../../tests/Bladesmith2048.Tests/)
-- [控制台计划](Console.md)
-- [早期规则拆分讨论](../chessboard-rules-design.md)
+- [棋盘模型目录](../../../scripts/model/chessboard)
+- [域内棋盘查询结果](../../../scripts/cqrs/chessboard/query/result/ChessboardTilesView.cs)
+- [棋盘合并系统](../../../scripts/system/chessboard/ChessboardMergeSystem.cs)
+- [棋盘生成系统](../../../scripts/system/chessboard/ChessboardSpawnSystem.cs)
+- [配方 Schema](../../../resource/schemas/chessboard_tile.schema.json)
+- [测试目录](../../../tests/Bladesmith2048.Tests)
+- [控制台计划](../../design/console.md)
+- [早期规则拆分讨论](../early-chessboard-rules.md)
 
 早期规则文档记录了探索方案，包含现已移除的 `ChessboardState` 等类型；其中类型布局不能覆盖本方案与当前已确认的架构约定。项目 `.pi/memory.md` 和 Pi 会话用于解释设计来由，完成状态仍以代码和验证结果为准。
 

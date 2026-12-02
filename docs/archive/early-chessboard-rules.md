@@ -1,4 +1,10 @@
-## 核心判断：按“变化轴”拆，而不是继续按行数拆
+# 早期棋盘规则拆分提案
+
+归档日期：2026-12-02；原提案未记录日期。
+
+状态：历史提案，保留最初的机制、规则与会话拆分思路。`ChessboardState`、`ChessboardSession` 等是当时的候选结构；当前实现已经采用 `ChessboardModel`、`ChessboardProfile` 和独立业务系统。文中“8 向尚未实现”等描述属于旧基线，不是当前待办。
+
+## 设计出发点
 
 `ChessboardState` 现在同时承担了四件事：
 
@@ -248,4 +254,4 @@ public interface IChessboardRule
 5. **加 `ChessboardRuleService` + dev 命令**：先代码 profile，后接 YAML。
 6. **最后补 UI 的 8 向输入**（Q/E/Z/C 或 8 向拖拽）和可选的剩余次数显示。
 
-要我先按第 1、2 步把 8 向几何和 `BoardGeometry` 落地吗？还是你想先把 `ChessboardRules`/`Session` 的接口定下来？
+以上步骤保留为原提案的历史顺序，当前迁移以架构规范与迁移清单为准。

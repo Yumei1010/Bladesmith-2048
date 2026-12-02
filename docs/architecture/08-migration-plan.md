@@ -2,9 +2,11 @@
 
 记录日期：2026-12-01。
 
-状态：迁移准备。用户本轮选择先整理清单；本次核对代码、运行基线验证并记录建议，未修改生产代码、模板或资源。本文不把主题 01—07 中尚待讨论的细节自动升级为已确认规范。
+更新日期：2026-12-02。
 
-## 1 本轮基线
+状态：迁移准备。保留已核对的代码差异、建议批次和历史验证结果；本次文档整理未执行架构迁移。主题 01—07、09 中尚待讨论的细节，不因进入清单就升级为已确认规范。
+
+## 1 历史验证基线
 
 | 检查 | 结果 |
 | --- | --- |
@@ -12,15 +14,9 @@
 | Godot 原生测试宿主构建 | 通过，0 警告、0 错误 |
 | Godot 原生测试 | 7/7 组通过，进程退出码 0 |
 
-原生宿主覆盖现有组件用例，不启动完整游戏；上述结果不能代替菜单、棋盘页面和设置界面的交互验收。
+上述是原先准备迁移时记录的验证结果，不表示本次重新执行测试。原生宿主覆盖组件用例，不启动完整游戏，不能代替菜单、棋盘页面和设置界面的交互验收。
 
-复现命令，从仓库根执行：
-
-```powershell
-dotnet test tests/Bladesmith2048.Tests/Bladesmith2048.Tests.csproj --no-restore --verbosity minimal
-dotnet build tests/Bladesmith2048.GodotTests/Bladesmith2048.GodotTests.csproj --no-restore --verbosity minimal
-& 'C:/Program Files/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe' --headless --path tests/Bladesmith2048.GodotTests
-```
+构建与测试命令统一维护在 [开发说明](../development.md)。实施每批时报告当时实际执行的验证，不把历史测试总数作为完成标准。
 
 ## 2 已核实的主要差异
 
@@ -34,6 +30,7 @@ dotnet build tests/Bladesmith2048.GodotTests/Bladesmith2048.GodotTests.csproj --
 | [全屏命令](../../scripts/cqrs/graphics/command/ToggleFullscreenCommand.cs) | 接收目标布尔值，实际执行 Set | 与输入类型、引用及测试一起改为表达设置目标的名称 |
 | [棋盘 Model](../../scripts/model/chessboard/ChessboardModel.cs) | `Configure` 同时设置 Profile、重置预算和按需重建格子 | 区分数据约束与业务策略后再拆，保留尺寸与格子数量的一致性 |
 | [Tile](../../scripts/ui/chessboard/tile/Tile.cs)、[OptionPanel](../../scripts/ui/panel/option_panel/OptionPanel.cs) | 主文件混有样式和动画实现；Tile 持有样式副本，退出钩子目前只解绑信号 | 按实际职责拆 Styles / Animations / Properties，明确播放替换、退出清理和缓存生命周期 |
+| [Ore 场景](../../scenes/ui/chessboard/tile/ore/ore.tscn) | 已包含 AnimationPlayer 与悬停动画，用户继续迁移动效资源 | 复用已有场景动画，核对输入、播放替换与退出处理；不将现有成果改回纯脚本动画，也不据此标记整个第五批完成 |
 | [.editorconfig](../../.editorconfig)、节点依赖分部和模板 | 未配置完整缩进与大括号规则；私有节点字段有 PascalCase 和 `_camelCase` 两种写法 | 配置格式规则，逐组迁移字段并验证生成代码与节点路径；模板单独检查 |
 | [公共按钮资源](../../resource/theme/common)、[菜单装饰](../../assets/texture/ui/menu/title_menu/knife_0.png) | `rounded_button_*.tres` 缺少资源角色后缀，`knife_0.png` 用途不清 | 建立改名映射，同步场景、路径引用与导入信息 |
 | 生产代码与模板注释 | 存在名称翻译、迁移过程描述、整段教程和空分部中的占位示例 | 保留契约和原因，操作说明归 README；随所属批次清理 |
@@ -92,6 +89,7 @@ dotnet build tests/Bladesmith2048.GodotTests/Bladesmith2048.GodotTests.csproj --
 ### 第五批：整理组件表现与样式装配
 
 - [ ] 将 Tile 的局部样式与动画、OptionPanel 的入场退出实现放入所属分部；主文件保留生命周期和公开表现入口。
+- [ ] 复用已存在的 AnimationPlayer、动画资源和轨道；分部按需要管理播放与生命周期，不要求把资源动画重写成 C#。
 - [ ] 明确共享资源只读与实例副本的边界；根据实际主题变化需求处理缓存失效及刷新重入。
 - [ ] 明确同一视觉属性的控制者、动画替换、退出与复用时的停止和复位规则。
 - [ ] 公共静态外观继续使用 Theme / 场景资源；页面分配上下文，组件应用局部细节。
@@ -126,6 +124,6 @@ dotnet build tests/Bladesmith2048.GodotTests/Bladesmith2048.GodotTests.csproj --
 - `Tile` 的旧注释称页面复用方块实例，但当前 `Render` 会释放并重建。注释清理应以真实行为为准；是否引入复用另作性能决策。
 - 所有“新增能力”与类型名称都是迁移建议，清单中的复选框不表示代码已经存在。未完成某批时，不把对应文档标为全部落地。
 
-## 5 本轮交付与下一步
+## 5 当前推进顺序
 
-本轮完成代码差异清单、迁移顺序和现有验证基线。建议后续先收敛第一批契约，再从棋盘首次快照的事件闭环开始实施。
+先收敛第一批契约，再从棋盘首次快照的事件闭环开始实施。当前仍未将未完成批次标为已实施；组件的历史重构和本清单的新一轮业务架构迁移分别判断。

@@ -6,7 +6,7 @@
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ryqra"]
 border_width_left = 2
 border_width_top = 2
-border_width_right = 3
+border_width_right = 2
 border_width_bottom = 2
 corner_radius_top_left = 32
 corner_radius_top_right = 32
@@ -27,15 +27,7 @@ custom_minimum_size = Vector2(128, 128)
 offset_right = 128.0
 offset_bottom = 128.0
 offset_transform_enabled = true
-offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 offset_transform_visual_only = false
-jelly_squash = Vector2(0.82, 1.18)
-jelly_stretch = Vector2(1.16, 0.88)
-jelly_rebound = Vector2(0.94, 1.06)
-jelly_step_duration = 0.06
-jelly_settle_duration = 0.1
-jelly_transition = 1
-jelly_ease = 1
 theme_override_colors/font_color = Color(0.875, 0.875, 0.875, 1)
 theme_override_fonts/font = ExtResource("1_84vut")
 theme_override_font_sizes/font_size = 64

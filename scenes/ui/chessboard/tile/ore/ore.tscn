@@ -22,21 +22,67 @@ corner_detail = 20
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7q5a1"]
 
+[sub_resource type="Animation" id="Animation_sh1kq"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:offset_transform_scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_ejih6"]
+resource_name = "Hover"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:offset_transform_scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.16666667, 0.3333),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(0.8, 1.2), Vector2(1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_j3itl"]
+resource_name = "tile_hover_v"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:offset_transform_scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.16666667, 0.3333),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.2, 0.8), Vector2(1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_j3itl"]
+_data = {
+&"RESET": SubResource("Animation_sh1kq"),
+&"tile_hover_h": SubResource("Animation_ejih6"),
+&"tile_hover_v": SubResource("Animation_j3itl")
+}
+
 [node name="Ore" type="Button" unique_id=758299294]
 custom_minimum_size = Vector2(128, 128)
 custom_maximum_size = Vector2(128, 128)
 offset_right = 128.0
 offset_bottom = 128.0
 offset_transform_enabled = true
-offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 offset_transform_visual_only = false
-jelly_squash = Vector2(0.82, 1.18)
-jelly_stretch = Vector2(1.16, 0.88)
-jelly_rebound = Vector2(0.94, 1.06)
-jelly_step_duration = 0.06
-jelly_settle_duration = 0.1
-jelly_transition = 1
-jelly_ease = 1
 theme_override_colors/font_color = Color(0.875, 0.875, 0.875, 1)
 theme_override_fonts/font = ExtResource("1_84vut")
 theme_override_font_sizes/font_size = 64
@@ -47,3 +93,7 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_nimpk")
 theme_override_styles/focus = SubResource("StyleBoxFlat_7q5a1")
 text = "2"
 script = ExtResource("1_mnpgd")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1521905055]
+unique_name_in_owner = true
+libraries/ = SubResource("AnimationLibrary_j3itl")

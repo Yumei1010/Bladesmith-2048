@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://daf44be7cy7j3" path="res://scripts/ui/chessboard/grid/Grid.cs" id="1_kk41p"]
 [ext_resource type="Animation" uid="uid://dchdwj0obk371" path="res://resource/animation/grid/contract/grid_contract_5_to_4.res" id="2_t06oa"]
 [ext_resource type="Animation" uid="uid://nq7hq8vk5d70" path="res://resource/animation/grid/expand/grid_expand_4_to_5.res" id="3_x617q"]
+[ext_resource type="StyleBox" uid="uid://62i11iba13h" path="res://resource/style/grid/dev/background_panel.tres" id="4_x617q"]
 
 [sub_resource type="Animation" id="Animation_sh1kq"]
 length = 0.001
@@ -171,17 +172,6 @@ _data = {
 &"grid_expand_4_to_5": ExtResource("3_x617q")
 }
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lfwpe"]
-border_width_left = 16
-border_width_top = 16
-border_width_right = 16
-border_width_bottom = 16
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-corner_detail = 20
-
 [node name="Grid" type="Control" unique_id=2084457525]
 layout_mode = 3
 anchors_preset = 15
@@ -210,7 +200,8 @@ offset_bottom = 296.0
 grow_horizontal = 2
 grow_vertical = 2
 offset_transform_enabled = true
-theme_override_styles/panel = SubResource("StyleBoxFlat_lfwpe")
+offset_transform_visual_only = false
+theme_override_styles/panel = ExtResource("4_x617q")
 metadata/_edit_lock_ = true
 
 [node name="GridCellContainer" type="GridContainer" parent="." unique_id=507624087]
@@ -227,6 +218,8 @@ offset_right = 280.0
 offset_bottom = 280.0
 grow_horizontal = 2
 grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_visual_only = false
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 16
 columns = 4

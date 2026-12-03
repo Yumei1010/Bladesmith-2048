@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://6gey5hnmxjc7" path="res://scripts/ui/menu/title_menu/TitleMenu.cs" id="1_script"]
 [ext_resource type="FontFile" uid="uid://hwj348jlw1x3" path="res://assets/fonts/ark-pixel-12px-proportional-zh_hans.ttf" id="2_font"]
-[ext_resource type="StyleBox" uid="uid://86chwt6nad6m" path="res://resource/theme/common/rounded_button_normal.tres" id="3_normal"]
-[ext_resource type="StyleBox" uid="uid://beujv0xu1161s" path="res://resource/theme/common/rounded_button_hover.tres" id="4_hover"]
-[ext_resource type="StyleBox" uid="uid://bloy4vwqfjtxq" path="res://resource/theme/common/rounded_button_pressed.tres" id="5_pressed"]
+[ext_resource type="StyleBox" uid="uid://86chwt6nad6m" path="res://resource/style/common/rounded_button_normal.tres" id="3_normal"]
+[ext_resource type="StyleBox" uid="uid://beujv0xu1161s" path="res://resource/style/common/rounded_button_hover.tres" id="4_hover"]
+[ext_resource type="StyleBox" uid="uid://bloy4vwqfjtxq" path="res://resource/style/common/rounded_button_pressed.tres" id="5_pressed"]
 [ext_resource type="Texture2D" uid="uid://d2qu0uc0bgkgs" path="res://assets/texture/shortcut/controller/xbox_pad.png" id="7_o7gq4"]
 [ext_resource type="Texture2D" uid="uid://j16t7ldsvbi2" path="res://assets/texture/shortcut/keyboard/enter.png" id="8_o7gq4"]
 [ext_resource type="Texture2D" uid="uid://cb2gtx5ouqs50" path="res://assets/texture/shortcut/keyboard/esc.png" id="9_o7gq4"]

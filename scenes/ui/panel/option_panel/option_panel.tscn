@@ -3,9 +3,9 @@
 [ext_resource type="Script" uid="uid://cpb7to5xjsvrj" path="res://scripts/ui/panel/option_panel/OptionPanel.cs" id="1_script"]
 [ext_resource type="Shader" uid="uid://o7yrwpldsfvy" path="res://assets/shaders/blueprint_grid.gdshader" id="2_1g3x5"]
 [ext_resource type="FontFile" uid="uid://hwj348jlw1x3" path="res://assets/fonts/ark-pixel-12px-proportional-zh_hans.ttf" id="2_font"]
-[ext_resource type="StyleBox" uid="uid://86chwt6nad6m" path="res://resource/theme/common/rounded_button_normal.tres" id="3_normal"]
-[ext_resource type="StyleBox" uid="uid://beujv0xu1161s" path="res://resource/theme/common/rounded_button_hover.tres" id="4_hover"]
-[ext_resource type="StyleBox" uid="uid://bloy4vwqfjtxq" path="res://resource/theme/common/rounded_button_pressed.tres" id="5_pressed"]
+[ext_resource type="StyleBox" uid="uid://86chwt6nad6m" path="res://resource/style/common/rounded_button_normal.tres" id="3_normal"]
+[ext_resource type="StyleBox" uid="uid://beujv0xu1161s" path="res://resource/style/common/rounded_button_hover.tres" id="4_hover"]
+[ext_resource type="StyleBox" uid="uid://bloy4vwqfjtxq" path="res://resource/style/common/rounded_button_pressed.tres" id="5_pressed"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_l71dp"]
 shader = ExtResource("2_1g3x5")

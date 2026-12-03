@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://k775q57pefp0" path="res://scripts/ui/chessboard/grid_cell/GridCell.cs" id="1_vb788"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wtgd2"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
+bg_color = Color(1, 1, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x16ck"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
@@ -14,6 +14,11 @@ bg_color = Color(0.6, 0.6, 0.6, 0)
 [node name="GridCell" type="Button" unique_id=646368073]
 custom_minimum_size = Vector2(128, 128)
 custom_maximum_size = Vector2(128, 128)
+anchors_preset = -1
+anchor_right = 0.067
+anchor_bottom = 0.119
+offset_right = -128.64
+offset_bottom = -128.52
 theme_override_styles/normal = SubResource("StyleBoxFlat_wtgd2")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_x16ck")
 theme_override_styles/hover = SubResource("StyleBoxFlat_phol4")

@@ -2,6 +2,174 @@
 
 [ext_resource type="PackedScene" uid="uid://bo5ua5fpp2wyb" path="res://scenes/ui/chessboard/grid_cell/grid_cell.tscn" id="1_4dsv3"]
 [ext_resource type="Script" uid="uid://daf44be7cy7j3" path="res://scripts/ui/chessboard/grid/Grid.cs" id="1_kk41p"]
+[ext_resource type="Animation" uid="uid://dchdwj0obk371" path="res://resource/animation/grid/contract/grid_contract_5_to_4.res" id="2_t06oa"]
+[ext_resource type="Animation" uid="uid://nq7hq8vk5d70" path="res://resource/animation/grid/expand/grid_expand_4_to_5.res" id="3_x617q"]
+
+[sub_resource type="Animation" id="Animation_sh1kq"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BackgroundPanel:offset_transform_scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("GridCellContainer:size")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(560, 560)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("GridCellContainer:anchors_preset")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [8]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("GridCellContainer:columns")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [4]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("GridCellContainer/GridCell15:visible")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("GridCellContainer/GridCell25:visible")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("GridCellContainer/GridCell35:visible")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("GridCellContainer/GridCell45:visible")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("GridCellContainer/GridCell51:visible")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("GridCellContainer/GridCell52:visible")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("GridCellContainer/GridCell53:visible")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("GridCellContainer/GridCell54:visible")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("GridCellContainer/GridCell55:visible")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_46meg"]
+_data = {
+&"RESET": SubResource("Animation_sh1kq"),
+&"grid_contract_5_to_4": ExtResource("2_t06oa"),
+&"grid_expand_4_to_5": ExtResource("3_x617q")
+}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lfwpe"]
 border_width_left = 16
@@ -23,10 +191,12 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_kk41p")
 
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1033742847]
+unique_name_in_owner = true
+libraries/ = SubResource("AnimationLibrary_46meg")
+
 [node name="BackgroundPanel" type="Panel" parent="." unique_id=1123325822]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(592, 592)
-custom_maximum_size = Vector2(592, 592)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -39,11 +209,12 @@ offset_right = 296.0
 offset_bottom = 296.0
 grow_horizontal = 2
 grow_vertical = 2
+offset_transform_enabled = true
 theme_override_styles/panel = SubResource("StyleBoxFlat_lfwpe")
+metadata/_edit_lock_ = true
 
-[node name="GridCellContainer" type="GridContainer" parent="BackgroundPanel" unique_id=507624087]
-custom_minimum_size = Vector2(560, 560)
-custom_maximum_size = Vector2(560, 560)
+[node name="GridCellContainer" type="GridContainer" parent="." unique_id=507624087]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -59,67 +230,113 @@ grow_vertical = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 16
 columns = 4
+metadata/_edit_lock_ = true
 
-[node name="GridCell11" parent="BackgroundPanel/GridCellContainer" unique_id=646368073 instance=ExtResource("1_4dsv3")]
+[node name="GridCell11" parent="GridCellContainer" unique_id=646368073 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell12" parent="BackgroundPanel/GridCellContainer" unique_id=533715537 instance=ExtResource("1_4dsv3")]
+[node name="GridCell12" parent="GridCellContainer" unique_id=533715537 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell13" parent="BackgroundPanel/GridCellContainer" unique_id=180333456 instance=ExtResource("1_4dsv3")]
+[node name="GridCell13" parent="GridCellContainer" unique_id=180333456 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell14" parent="BackgroundPanel/GridCellContainer" unique_id=285035433 instance=ExtResource("1_4dsv3")]
+[node name="GridCell14" parent="GridCellContainer" unique_id=285035433 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell21" parent="BackgroundPanel/GridCellContainer" unique_id=1466037767 instance=ExtResource("1_4dsv3")]
+[node name="GridCell15" parent="GridCellContainer" unique_id=284989779 instance=ExtResource("1_4dsv3")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="GridCell21" parent="GridCellContainer" unique_id=1466037767 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell22" parent="BackgroundPanel/GridCellContainer" unique_id=712735079 instance=ExtResource("1_4dsv3")]
+[node name="GridCell22" parent="GridCellContainer" unique_id=712735079 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell23" parent="BackgroundPanel/GridCellContainer" unique_id=7408725 instance=ExtResource("1_4dsv3")]
+[node name="GridCell23" parent="GridCellContainer" unique_id=7408725 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell24" parent="BackgroundPanel/GridCellContainer" unique_id=1203472979 instance=ExtResource("1_4dsv3")]
+[node name="GridCell24" parent="GridCellContainer" unique_id=1203472979 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell31" parent="BackgroundPanel/GridCellContainer" unique_id=516170170 instance=ExtResource("1_4dsv3")]
+[node name="GridCell25" parent="GridCellContainer" unique_id=344536574 instance=ExtResource("1_4dsv3")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="GridCell31" parent="GridCellContainer" unique_id=516170170 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell32" parent="BackgroundPanel/GridCellContainer" unique_id=2053583733 instance=ExtResource("1_4dsv3")]
+[node name="GridCell32" parent="GridCellContainer" unique_id=2053583733 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell33" parent="BackgroundPanel/GridCellContainer" unique_id=725683518 instance=ExtResource("1_4dsv3")]
+[node name="GridCell33" parent="GridCellContainer" unique_id=725683518 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell34" parent="BackgroundPanel/GridCellContainer" unique_id=134375375 instance=ExtResource("1_4dsv3")]
+[node name="GridCell34" parent="GridCellContainer" unique_id=134375375 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell41" parent="BackgroundPanel/GridCellContainer" unique_id=1334525306 instance=ExtResource("1_4dsv3")]
+[node name="GridCell35" parent="GridCellContainer" unique_id=1272036966 instance=ExtResource("1_4dsv3")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="GridCell41" parent="GridCellContainer" unique_id=1334525306 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell42" parent="BackgroundPanel/GridCellContainer" unique_id=396100814 instance=ExtResource("1_4dsv3")]
+[node name="GridCell42" parent="GridCellContainer" unique_id=396100814 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell43" parent="BackgroundPanel/GridCellContainer" unique_id=447808723 instance=ExtResource("1_4dsv3")]
+[node name="GridCell43" parent="GridCellContainer" unique_id=447808723 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GridCell44" parent="BackgroundPanel/GridCellContainer" unique_id=2733809 instance=ExtResource("1_4dsv3")]
+[node name="GridCell44" parent="GridCellContainer" unique_id=2733809 instance=ExtResource("1_4dsv3")]
 unique_name_in_owner = true
+layout_mode = 2
+
+[node name="GridCell45" parent="GridCellContainer" unique_id=29162920 instance=ExtResource("1_4dsv3")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="GridCell51" parent="GridCellContainer" unique_id=56894822 instance=ExtResource("1_4dsv3")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="GridCell52" parent="GridCellContainer" unique_id=1010410923 instance=ExtResource("1_4dsv3")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="GridCell53" parent="GridCellContainer" unique_id=1039350427 instance=ExtResource("1_4dsv3")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="GridCell54" parent="GridCellContainer" unique_id=1816798450 instance=ExtResource("1_4dsv3")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="GridCell55" parent="GridCellContainer" unique_id=1694030146 instance=ExtResource("1_4dsv3")]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2

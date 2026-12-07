@@ -28,12 +28,13 @@ public sealed class ChessboardMergeSystem : AbstractSystem
     /// <param name="cells">整盘块（调用方传入副本），会就地更新。</param>
     /// <param name="lines">线表：每条线从该方向的尽头出发、由近到远排列。</param>
     /// <returns>有没有方块动过；没有方块能动时返回 false。</returns>
-    public bool Move(Span<ChessboardTile> cells, int[][] lines)
+    public bool Move(Span<ChessboardTile> cells, int[][] lines,
+        ICollection<ChessboardTileMovement>? movements = null)
     {
         var moved = false;
 
         foreach (var line in lines)
-            moved |= MergeLine(cells, line);
+            moved |= MergeLine(cells, line, movements);
 
         return moved;
     }
@@ -49,7 +50,8 @@ public sealed class ChessboardMergeSystem : AbstractSystem
     /// <param name="cells">整个棋盘的格子缓冲区，会就地更新。</param>
     /// <param name="line">一条线上的格子下标，从该方向的尽头由近到远排列。</param>
     /// <returns>这条线上有没有方块动过。</returns>
-    public bool MergeLine(Span<ChessboardTile> cells, ReadOnlySpan<int> line)
+    public bool MergeLine(Span<ChessboardTile> cells, ReadOnlySpan<int> line,
+        ICollection<ChessboardTileMovement>? movements = null)
     {
         var write = 0;                 // 下一个可写的格子
         var lastTile = ChessboardTile.Empty;  // 上一格最终的块
@@ -68,6 +70,7 @@ public sealed class ChessboardMergeSystem : AbstractSystem
                 // 和上一格同等级：合并写回上一格（元素含量相加），自己消失
                 lastTile = lastTile.Merge(tile);
                 cells[lastIndex] = lastTile;
+                movements?.Add(new ChessboardTileMovement(index, lastIndex, MergesIntoTarget: true));
 
                 merged = true;
                 moved = true;
@@ -76,6 +79,7 @@ public sealed class ChessboardMergeSystem : AbstractSystem
 
             var target = line[write++];
             cells[target] = tile;
+            movements?.Add(new ChessboardTileMovement(index, target, MergesIntoTarget: false));
 
             lastTile = tile;
             lastIndex = target;

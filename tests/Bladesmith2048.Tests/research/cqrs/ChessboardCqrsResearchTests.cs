@@ -111,6 +111,8 @@ public sealed class ChessboardCqrsResearchTests
         Assert.Equal(view.Cells, recorder.Events[0].View.Cells);
         Assert.Equal(modelTiersAtEvent, recorder.Events[0].View.Cells);
         Assert.Equal(view.Remaining, recorder.Events[0].View.Remaining);
+        Assert.Null(recorder.Events[0].PreviousView);
+        Assert.Empty(recorder.Events[0].Movements);
     }
 
     [Fact]
@@ -141,6 +143,12 @@ public sealed class ChessboardCqrsResearchTests
         Assert.Equal(view.Cells, recorder.Events[0].View.Cells);
         Assert.Equal(modelTiersAtEvent, recorder.Events[0].View.Cells);
         Assert.Equal(view.Remaining, recorder.Events[0].View.Remaining);
+        Assert.Equal(cells.Select(static tile => tile.Tier), recorder.Events[0].PreviousView!.Cells);
+        Assert.Equal(new[]
+        {
+            new ChessboardTileMovement(0, 0, false),
+            new ChessboardTileMovement(1, 0, true)
+        }, recorder.Events[0].Movements);
     }
 
     [Fact]

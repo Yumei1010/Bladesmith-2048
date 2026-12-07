@@ -2,9 +2,11 @@
 
 记录日期：2026-12-01。
 
-更新日期：2026-12-02。
+更新日期：2026-12-07。
 
 状态：迁移准备。保留已核对的代码差异、建议批次和历史验证结果；本次文档整理未执行架构迁移。主题 01—07、09 中尚待讨论的细节，不因进入清单就升级为已确认规范。
+
+2026-12-07 补充：Ore 视图脚本与遗留场景已暂时移除。下列差异与批次仍保留原核对基线，不代表每一项都是当前代码状态。
 
 ## 1 历史验证基线
 
@@ -30,7 +32,7 @@
 | [全屏命令](../../scripts/cqrs/graphics/command/ToggleFullscreenCommand.cs) | 接收目标布尔值，实际执行 Set | 与输入类型、引用及测试一起改为表达设置目标的名称 |
 | [棋盘 Model](../../scripts/model/chessboard/ChessboardModel.cs) | `Configure` 同时设置 Profile、重置预算和按需重建格子 | 区分数据约束与业务策略后再拆，保留尺寸与格子数量的一致性 |
 | [Tile](../../scripts/ui/chessboard/tile/Tile.cs)、[OptionPanel](../../scripts/ui/panel/option_panel/OptionPanel.cs) | 主文件混有样式和动画实现；Tile 持有样式副本，退出钩子目前只解绑信号 | 按实际职责拆 Styles / Animations / Properties，明确播放替换、退出清理和缓存生命周期 |
-| [Ore 场景](../../scenes/ui/chessboard/tile/ore/ore.tscn) | 已包含 AnimationPlayer 与悬停动画，用户继续迁移动效资源 | 复用已有场景动画，核对输入、播放替换与退出处理；不将现有成果改回纯脚本动画，也不据此标记整个第五批完成 |
+| [Tile 场景](../../scenes/ui/chessboard/tile/tile.tscn) | Ore 视图已暂时移除，目前使用 Tile 的 AnimationPlayer 与悬停动画 | 复用已有场景动画，核对输入、播放替换与退出处理；不据此标记整个第五批完成 |
 | [.editorconfig](../../.editorconfig)、节点依赖分部和模板 | 未配置完整缩进与大括号规则；私有节点字段有 PascalCase 和 `_camelCase` 两种写法 | 配置格式规则，逐组迁移字段并验证生成代码与节点路径；模板单独检查 |
 | [公共按钮资源](../../resource/theme/common)、[菜单装饰](../../assets/texture/ui/menu/title_menu/knife_0.png) | `rounded_button_*.tres` 缺少资源角色后缀，`knife_0.png` 用途不清 | 建立改名映射，同步场景、路径引用与导入信息 |
 | 生产代码与模板注释 | 存在名称翻译、迁移过程描述、整段教程和空分部中的占位示例 | 保留契约和原因，操作说明归 README；随所属批次清理 |
@@ -120,7 +122,7 @@
 
 ## 4 迁移前需登记的问题
 
-- `tile.tscn` 与 `ore/ore.tscn` 当前声明相同的场景 UID：`uid://b4vaynfwb2c2h`。资源迁移前应先核对引用并修正身份冲突，本轮未处理。
+- 原 `tile.tscn` 与 `ore/ore.tscn` 的重复场景 UID 问题已随旧 Ore 场景移除解决（2026-12-07）。
 - `Tile` 的旧注释称页面复用方块实例，但当前 `Render` 会释放并重建。注释清理应以真实行为为准；是否引入复用另作性能决策。
 - 所有“新增能力”与类型名称都是迁移建议，清单中的复选框不表示代码已经存在。未完成某批时，不把对应文档标为全部落地。
 

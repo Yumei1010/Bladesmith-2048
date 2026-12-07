@@ -42,6 +42,15 @@ public partial class TestChessboardPage : Control, IController, IUiPageBehaviorP
         _ = ReadyAsync();
     }
 
+    public override void _ExitTree()
+    {
+        if (IsConnected(SignalName.Resized, Callable.From(OnResized)))
+            Resized -= OnResized;
+        _renderQueue.Clear();
+        _queuedDirection = null;
+        CancelActiveMove();
+    }
+
     /// <summary>格子像素坐标：直接问 Grid 的格子节点，不写死布局数字。</summary>
     private void LayoutPositions()
     {
@@ -57,26 +66,39 @@ public partial class TestChessboardPage : Control, IController, IUiPageBehaviorP
     private void OnResized()
     {
         LayoutPositions();
+        if (_activeMove is not null)
+        {
+            FinishMove();
+            return;
+        }
+
         for (var index = 0; index < _tiles.Length; index++)
             if (_tiles[index] is { } tile)
+            {
+                tile.StopSlide();
                 tile.Position = _positions[index];
+                tile.Size = Board.Cells[index].Size;
+            }
     }
 
     /// <summary>按视图重建方块。</summary>
     private void Render(ChessboardView view)
     {
+        CancelActiveMove();
         foreach (var tile in _tiles)
-            tile?.QueueFree();
+            RetireTile(tile);
 
         // 场景里的格子节点数是固定的：尺寸一变就得先做动态网格，否则宁可报错也不越界
         if (Board.Cells.Length != view.CellCount)
         {
             _tiles = [];
-            _log.Error($"棋盘格子 {Board.Cells.Length} 个与视图 {view.Rows}×{view.Cols} 不匹配，跳过渲染");
+            _displayedView = null;
+            _log.Error($"Board cell count {Board.Cells.Length} does not match view {view.Rows}x{view.Cols}; rendering skipped.");
             return;
         }
 
         _tiles = new Tile?[view.CellCount];
+        _displayedView = view;
 
         for (var index = 0; index < view.CellCount; index++)
         {
@@ -89,12 +111,21 @@ public partial class TestChessboardPage : Control, IController, IUiPageBehaviorP
     private void CreateTile(int index, int value)
     {
         var tile = _tileScene!.Instantiate<Tile>();
-        TileLayer.AddChild(tile);
-
         tile.Size = Board.Cells[index].Size;
         tile.Position = _positions[index];
+        TileLayer.AddChild(tile);
         tile.SetValue(value);
 
         _tiles[index] = tile;
+        tile.PlayGenerateAnimation();
+    }
+
+    private static void RetireTile(Tile? tile)
+    {
+        if (tile is null || !IsInstanceValid(tile))
+            return;
+
+        tile.Hide();
+        tile.QueueFree();
     }
 }

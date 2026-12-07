@@ -1,12 +1,13 @@
 using Bladesmith2048.scripts.constants;
 using Bladesmith2048.scripts.cqrs.chessboard.command;
+using Bladesmith2048.scripts.cqrs.chessboard.command.input;
+using Bladesmith2048.scripts.cqrs.chessboard.command.result;
 using Bladesmith2048.scripts.cqrs.chessboard.events;
 using Bladesmith2048.scripts.cqrs.chessboard.query;
 using Bladesmith2048.scripts.cqrs.chessboard.query.result;
 using Bladesmith2048.scripts.enums.move_direction;
 using Bladesmith2048.scripts.enums.move_outcome;
 using Bladesmith2048.scripts.framework.events;
-using Bladesmith2048.scripts.model.chessboard;
 using GFramework.Core.Systems;
 
 namespace Bladesmith2048.scripts.system.chessboard;
@@ -43,32 +44,30 @@ public sealed class ChessboardMoveSystem : AbstractSystem
         if (!state.CanMove)
             return MoveOutcome.NoMovesLeft;
 
-        var before = state.Tiles;
-
-        await this.SendCommandAsync(new MergeChessboardCommand { Direction = direction }).ConfigureAwait(false);
-
-        // 合并命令没有返回值：用合并前后的盘面比较判定“有没有动过”
-        var merged = await this.SendQueryAsync(new GetChessboardTilesQuery()).ConfigureAwait(false);
-        if (before.AsSpan().SequenceEqual(merged.Tiles))
+        var merge = await this.SendCommandAsync(
+            new MergeChessboardCommand(new MoveCommandInput { Direction = direction })).ConfigureAwait(false);
+        if (!merge.Moved)
             return MoveOutcome.Blocked;
 
         await this.SendCommandAsync(new SpawnChessboardTileCommand()).ConfigureAwait(false);
         await this.SendCommandAsync(new ConsumeChessboardMoveCommand()).ConfigureAwait(false);
 
         var final = await this.SendQueryAsync(new GetChessboardTilesQuery()).ConfigureAwait(false);
-        Publish(final);
+        Publish(state, final, merge);
         return MoveOutcome.Moved;
     }
 
     /// <summary>广播棋盘变化；单测里手工装配的系统没有架构上下文，此时跳过广播。</summary>
-    private void Publish(ChessboardTilesView state)
+    private void Publish(ChessboardTilesView before, ChessboardTilesView state, ChessboardMergeResult merge)
     {
         if (Context is null)
             return;
 
         this.SendEvent(ChannelConstants.Gameplay, new ChessboardChangedEvent
         {
-            View = ChessboardView.From(state.Tiles, state.Rows, state.Cols, state.Remaining)
+            View = ChessboardView.From(state.Tiles, state.Rows, state.Cols, state.Remaining),
+            PreviousView = ChessboardView.From(before.Tiles, before.Rows, before.Cols, before.Remaining),
+            Movements = merge.Movements
         });
     }
 }

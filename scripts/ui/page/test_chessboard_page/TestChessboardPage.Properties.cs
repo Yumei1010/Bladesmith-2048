@@ -1,5 +1,7 @@
 using Godot;
 using Bladesmith2048.scripts.cqrs.chessboard.events;
+using Bladesmith2048.scripts.cqrs.chessboard.query.result;
+using Bladesmith2048.scripts.enums.move_direction;
 using Bladesmith2048.scripts.ui.chessboard.tile;
 
 namespace Bladesmith2048.scripts.ui.page.test_chessboard_page;
@@ -12,6 +14,12 @@ public partial class TestChessboardPage
     private Vector2[] _positions = [];
 
     private PackedScene? _tileScene;
-    private ChessboardChangedEvent? _pending;
+    private readonly Queue<ChessboardChangedEvent> _renderQueue = new();
+    private readonly List<Tile> _mergingTiles = [];
+    private ChessboardView? _displayedView;
+    private ChessboardChangedEvent? _activeMove;
+    private int _presentationGeneration;
+    private bool _moveRequestPending;
+    private MoveDirection? _queuedDirection;
     private Vector2? _dragStart;
 }

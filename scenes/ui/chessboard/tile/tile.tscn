@@ -10,6 +10,7 @@
 [ext_resource type="Animation" uid="uid://cyh4nent2rtk3" path="res://resource/animation/tile/hover/tile_hover_v.res" id="5_3bkso"]
 [ext_resource type="StyleBox" uid="uid://7lnqje5ubigj" path="res://resource/style/tile/dev/disabled.tres" id="5_lor2v"]
 [ext_resource type="StyleBox" uid="uid://dv5b5ewpnv7bg" path="res://resource/style/tile/dev/focus.tres" id="6_k58pn"]
+[ext_resource type="Animation" uid="uid://400vijn5r2ep" path="res://resource/animation/tile/generate/tile_generate.res" id="9_80w71"]
 
 [sub_resource type="Animation" id="Animation_sh1kq"]
 length = 0.001
@@ -30,6 +31,7 @@ tracks/0/keys = {
 _data = {
 &"RESET": SubResource("Animation_sh1kq"),
 &"tile_click": ExtResource("3_nimpk"),
+&"tile_generate": ExtResource("9_80w71"),
 &"tile_hover_h": ExtResource("4_7q5a1"),
 &"tile_hover_v": ExtResource("5_3bkso")
 }
@@ -39,7 +41,6 @@ custom_minimum_size = Vector2(128, 128)
 offset_right = 128.0
 offset_bottom = 128.0
 offset_transform_enabled = true
-offset_transform_visual_only = false
 theme_override_colors/font_color = Color(0.875, 0.875, 0.875, 1)
 theme_override_fonts/font = ExtResource("1_84vut")
 theme_override_font_sizes/font_size = 64

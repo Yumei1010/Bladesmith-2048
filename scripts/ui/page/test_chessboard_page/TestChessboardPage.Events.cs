@@ -17,19 +17,43 @@ public partial class TestChessboardPage
     /// <summary>
     ///     事件可能来自命令的异步续体（池线程），节点操作统一回主线程执行。
     /// </summary>
-    /// <remarks>多次事件只保留最新一帧，避免同一帧内重复重绘。</remarks>
     private void QueueRender(ChessboardChangedEvent @event)
     {
-        _pending = @event;
-        Callable.From(FlushRender).CallDeferred();
+        Callable.From(() => ReceiveView(@event)).CallDeferred();
+    }
+
+    private void ReceiveView(ChessboardChangedEvent @event)
+    {
+        if (!IsInstanceValid(this) || !IsInsideTree())
+            return;
+
+        if (@event.PreviousView is null)
+        {
+            _renderQueue.Clear();
+            _queuedDirection = null;
+            CancelActiveMove();
+        }
+
+        _renderQueue.Enqueue(@event);
+        FlushRender();
     }
 
     private void FlushRender()
     {
-        if (_pending is not { } @event)
+        if (_tileScene is null || _activeMove is not null)
             return;
 
-        _pending = null;
-        Render(@event.View);
+        while (_renderQueue.TryDequeue(out var @event))
+        {
+            if (CanAnimateMove(@event))
+            {
+                BeginMove(@event);
+                return;
+            }
+
+            Render(@event.View);
+        }
+
+        TrySendQueuedMove();
     }
 }

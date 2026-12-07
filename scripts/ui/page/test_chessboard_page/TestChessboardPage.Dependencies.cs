@@ -30,6 +30,9 @@ public partial class TestChessboardPage
 
             _tileScene = GD.Load<PackedScene>(TileScenePath);
             LayoutPositions();
+            // 初始化期间只展示最新快照，不补播进场之前的回合。
+            while (_renderQueue.TryDequeue(out var pending))
+                view = pending.View;
             Render(view);
             SetProcessInput(true);
             _log.Debug("Test chessboard page ready");

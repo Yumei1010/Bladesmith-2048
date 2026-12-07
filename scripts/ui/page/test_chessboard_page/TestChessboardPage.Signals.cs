@@ -28,7 +28,10 @@ public partial class TestChessboardPage
             };
 
             if (direction is { } value)
+            {
                 TryMove(value);
+                GetViewport().SetInputAsHandled();
+            }
             else if (key.Keycode == Key.R)
                 OnNewGame();
             else if (key.Keycode is Key.Key1 or Key.Key2 or Key.Key3)
@@ -43,6 +46,7 @@ public partial class TestChessboardPage
             else if (_dragStart is { } start)
             {
                 _dragStart = null;
+                // 松开仍交给 GUI，解除起点按钮的鼠标捕获。
                 ResolveSwipe(start, button.Position);
             }
         }
@@ -50,8 +54,49 @@ public partial class TestChessboardPage
 
     private void TryMove(MoveDirection direction)
     {
-        this.SendCommandDetached(new MoveCommand(new MoveCommandInput { Direction = direction }), _log);
-        GetViewport().SetInputAsHandled();
+        if (_moveRequestPending || _activeMove is not null || _renderQueue.Count > 0)
+        {
+            _queuedDirection = direction;
+            return;
+        }
+
+        _moveRequestPending = true;
+        _ = SendMoveAsync(direction);
+    }
+
+    private async Task SendMoveAsync(MoveDirection direction)
+    {
+        try
+        {
+            await this.SendCommandAsync(new MoveCommand(new MoveCommandInput { Direction = direction }));
+        }
+        catch (Exception exception)
+        {
+            _log.Error($"Chessboard move request failed. Direction={direction}", exception);
+        }
+        finally
+        {
+            Callable.From(CompleteMoveRequest).CallDeferred();
+        }
+    }
+
+    private void CompleteMoveRequest()
+    {
+        if (!IsInstanceValid(this) || !IsInsideTree())
+            return;
+
+        _moveRequestPending = false;
+        TrySendQueuedMove();
+    }
+
+    private void TrySendQueuedMove()
+    {
+        if (_moveRequestPending || _activeMove is not null || _renderQueue.Count > 0
+            || _queuedDirection is not { } direction)
+            return;
+
+        _queuedDirection = null;
+        TryMove(direction);
     }
 
     /// <summary>拖拽方向映射成 8 向：与主轴夹角小于 22.5° 算正向，否则算斜向。</summary>

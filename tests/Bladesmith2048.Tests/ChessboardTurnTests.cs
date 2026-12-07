@@ -44,7 +44,8 @@ public class ChessboardTurnTests
 
         Assert.Equal(MoveOutcome.Moved, outcome);
         Assert.Equal(4, Boards.Cell(model, 0, 0));
-        Assert.Equal(0, Boards.Cell(model, 1, 1));
+        // 新块可能落回刚腾空的格子，验证合并落点与生成后的总数。
+        Assert.Equal(2, Boards.FilledCount(model));
     }
 
     [Fact]

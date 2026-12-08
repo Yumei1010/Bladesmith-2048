@@ -1,26 +1,73 @@
 [gd_scene format=3 uid="uid://cjyyokvhkuih5"]
 
-[ext_resource type="Shader" uid="uid://o7yrwpldsfvy" path="res://assets/shaders/blueprint_grid.gdshader" id="1_lhjof"]
+[ext_resource type="Shader" path="res://assets/shaders/soft_world_canvas.gdshader" id="1_world_shader"]
 [ext_resource type="Script" uid="uid://btjg7t7ottqra" path="res://scripts/ui/page/main_page/MainPage.cs" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://b6jxqsmsnukl7" path="res://assets/texture/ui/menu/title_menu/knife_0.png" id="2_fc43p"]
+[ext_resource type="FontFile" uid="uid://hwj348jlw1x3" path="res://assets/fonts/ark-pixel-12px-proportional-zh_hans.ttf" id="3_font"]
 [ext_resource type="PackedScene" uid="uid://cr02wn6mmoiep" path="res://scenes/ui/menu/title_menu/title_menu.tscn" id="4_3thft"]
 [ext_resource type="PackedScene" uid="uid://cnp1mhp57tc0p" path="res://scenes/ui/menu/collection_menu/collection_menu.tscn" id="5_b7ieq"]
 [ext_resource type="PackedScene" uid="uid://duo76mplsxghf" path="res://scenes/ui/menu/saved_menu/saved_menu.tscn" id="6_fgcqg"]
 [ext_resource type="PackedScene" uid="uid://dm1735t6vlvo" path="res://scenes/ui/menu/option_menu/option_menu.tscn" id="7_b34te"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3thft"]
-shader = ExtResource("1_lhjof")
-shader_parameter/base_color = Color(0, 0, 0, 0)
-shader_parameter/grid_color = Color(1, 1, 1, 1)
-shader_parameter/cell_size = 16.0
-shader_parameter/line_width = 1.0
-shader_parameter/grid_opacity = 0.1
-shader_parameter/major_cell_size = 256.0
-shader_parameter/major_line_width = 1.0
-shader_parameter/major_opacity = 0.2
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_world"]
+shader = ExtResource("1_world_shader")
+shader_parameter/base_color = Color(0.961, 0.945, 0.918, 1)
+shader_parameter/warm_cloud_color = Color(0.988, 0.902, 0.816, 1)
+shader_parameter/cool_cloud_color = Color(0.867, 0.933, 0.937, 1)
+shader_parameter/dot_color = Color(0.71, 0.659, 0.592, 1)
+shader_parameter/dot_spacing_px = 64.0
+shader_parameter/dot_radius_px = 1.6
+shader_parameter/dot_opacity = 0.14
+shader_parameter/cloud_scale_px = 1350.0
+shader_parameter/grain_strength = 0.011
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m3ssu"]
-bg_color = Color(0.22395211, 0.4608031, 0.8650218, 1)
+bg_color = Color(0.961, 0.945, 0.918, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hero_card"]
+bg_color = Color(0.918, 0.89, 0.847, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.973, 0.957, 0.929, 0.92)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+corner_detail = 12
+shadow_color = Color(0.4, 0.349, 0.286, 0.13)
+shadow_size = 24
+shadow_offset = Vector2(0, 12)
+anti_aliasing = true
+anti_aliasing_size = 1.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_swatch_coral"]
+bg_color = Color(0.89, 0.573, 0.447, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 8
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_swatch_gold"]
+bg_color = Color(0.91, 0.769, 0.42, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 8
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_swatch_teal"]
+bg_color = Color(0.357, 0.659, 0.784, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 8
+anti_aliasing = true
 
 [node name="MainPage" type="Control" unique_id=1143219914]
 layout_mode = 3
@@ -40,7 +87,7 @@ follow_viewport_enabled = true
 
 [node name="BackgroundPanel" type="Panel" parent="WorldLayer" unique_id=715196648]
 unique_name_in_owner = true
-material = SubResource("ShaderMaterial_3thft")
+material = SubResource("ShaderMaterial_world")
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -55,13 +102,70 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_m3ssu")
 metadata/_edit_lock_ = true
 
+[node name="HeroStageCard" type="Panel" parent="WorldLayer" unique_id=1920001001]
+offset_left = 460.0
+offset_top = 342.0
+offset_right = 1460.0
+offset_bottom = 594.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hero_card")
+
+[node name="Swatches" type="HBoxContainer" parent="WorldLayer/HeroStageCard" unique_id=1920001002]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 104.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Coral" type="Panel" parent="WorldLayer/HeroStageCard/Swatches" unique_id=1920001003]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_swatch_coral")
+
+[node name="Gold" type="Panel" parent="WorldLayer/HeroStageCard/Swatches" unique_id=1920001004]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_swatch_gold")
+
+[node name="Teal" type="Panel" parent="WorldLayer/HeroStageCard/Swatches" unique_id=1920001005]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_swatch_teal")
+
+[node name="StageMeta" type="Label" parent="WorldLayer/HeroStageCard" unique_id=1920001006]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -34.0
+offset_right = -24.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.576, 0.537, 0.49, 0.85)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "NO.01  UTILITY BLADE  ·  FORGE SERIES"
+horizontal_alignment = 2
+
 [node name="KnifeTextureRect" type="TextureRect" parent="WorldLayer" unique_id=972146158]
-offset_left = 560.0
-offset_top = 464.0
-offset_right = 1042.0
-offset_bottom = 532.0
-scale = Vector2(2, 2)
+modulate = Color(0.247, 0.224, 0.196, 0.92)
+offset_left = 540.0
+offset_top = 406.0
+offset_right = 1380.0
+offset_bottom = 530.0
+mouse_filter = 2
 texture = ExtResource("2_fc43p")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="TitleMenuNode" type="Node2D" parent="WorldLayer" unique_id=654061475]
 unique_name_in_owner = true
@@ -71,8 +175,8 @@ position = Vector2(960, 540)
 unique_name_in_owner = true
 offset_left = -960.0
 offset_top = -540.0
-offset_right = -960.0
-offset_bottom = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
 
 [node name="CollectionMenuNode" type="Node2D" parent="WorldLayer" unique_id=1062296212]
 unique_name_in_owner = true

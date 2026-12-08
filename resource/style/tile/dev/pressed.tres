@@ -1,3 +1,17 @@
 [gd_resource type="StyleBoxFlat" format=3 uid="uid://piicqom2yy2i"]
 
 [resource]
+content_margin_top = 2.0
+bg_color = Color(0.894, 0.867, 0.824, 1)
+border_width_bottom = 1
+border_color = Color(0.808, 0.769, 0.71, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+corner_detail = 12
+shadow_color = Color(0.278, 0.231, 0.18, 0.1)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
+anti_aliasing = true
+anti_aliasing_size = 1.0

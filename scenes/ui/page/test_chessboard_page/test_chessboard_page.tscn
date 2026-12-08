@@ -2,9 +2,55 @@
 
 [ext_resource type="PackedScene" uid="uid://dvs32iehxlrey" path="res://scenes/ui/chessboard/grid/grid.tscn" id="1_m0yih"]
 [ext_resource type="Script" uid="uid://df5r166dm1vp5" path="res://scripts/ui/page/test_chessboard_page/TestChessboardPage.cs" id="1_page"]
+[ext_resource type="FontFile" uid="uid://hwj348jlw1x3" path="res://assets/fonts/ark-pixel-12px-proportional-zh_hans.ttf" id="2_font"]
+[ext_resource type="Shader" uid="uid://dsocxrkdf5vaf" path="res://assets/shaders/soft_flat_bg.gdshader" id="3_bg_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]
+shader = ExtResource("3_bg_shader")
+shader_parameter/panel_size = Vector2(1920, 1080)
+shader_parameter/bg_top_color = Color(0.969, 0.957, 0.933, 1)
+shader_parameter/bg_bottom_color = Color(0.929, 0.906, 0.867, 1)
+shader_parameter/warm_bloom_color = Color(0.988, 0.91, 0.824, 1)
+shader_parameter/cool_bloom_color = Color(0.878, 0.937, 0.945, 1)
+shader_parameter/grain_strength = 0.012
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f5xfs"]
-bg_color = Color(0.8732984, 0.8732984, 0.8732984, 1)
+bg_color = Color(0.957, 0.941, 0.914, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent_dot"]
+bg_color = Color(0.89, 0.573, 0.447, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.914, 0.886, 0.839, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.859, 0.824, 0.769, 0.85)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keycap"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.902, 0.875, 0.831, 0.92)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="TestChessboardPage" type="Control" unique_id=1894692594]
 layout_mode = 3
@@ -20,14 +66,248 @@ unique_name_in_owner = true
 
 [node name="BackgroundPanel" type="Panel" parent="." unique_id=552431607]
 unique_name_in_owner = true
+material = SubResource("ShaderMaterial_bg")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_f5xfs")
 metadata/_edit_lock_ = true
+
+[node name="MinimalHud" type="Control" parent="." unique_id=1901001001]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HeaderBar" type="HBoxContainer" parent="MinimalHud" unique_id=1901001002]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -296.0
+offset_top = -396.0
+offset_right = 296.0
+offset_bottom = -322.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BrandRow" type="HBoxContainer" parent="MinimalHud/HeaderBar" unique_id=1901001003]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="AccentPill" type="Panel" parent="MinimalHud/HeaderBar/BrandRow" unique_id=1901001005]
+custom_minimum_size = Vector2(6, 44)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_accent_dot")
+
+[node name="BrandStack" type="VBoxContainer" parent="MinimalHud/HeaderBar/BrandRow" unique_id=1901001004]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="MainTitle" type="Label" parent="MinimalHud/HeaderBar/BrandRow/BrandStack" unique_id=1901001006]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.212, 0.192, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "Bladesmith 2048"
+
+[node name="SpecLabel" type="Label" parent="MinimalHud/HeaderBar/BrandRow/BrandStack" unique_id=1901001007]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.569, 0.533, 0.486, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+text = "4x4 Forge Board"
+
+[node name="TelemetryBar" type="HBoxContainer" parent="MinimalHud/HeaderBar" unique_id=1901001008]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PeakCard" type="PanelContainer" parent="MinimalHud/HeaderBar/TelemetryBar" unique_id=1901001009]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="Box" type="VBoxContainer" parent="MinimalHud/HeaderBar/TelemetryBar/PeakCard" unique_id=1901001010]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Caption" type="Label" parent="MinimalHud/HeaderBar/TelemetryBar/PeakCard/Box" unique_id=1901001011]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.569, 0.533, 0.486, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+text = "PEAK"
+horizontal_alignment = 1
+
+[node name="MaxTierValue" type="Label" parent="MinimalHud/HeaderBar/TelemetryBar/PeakCard/Box" unique_id=1901001012]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.247, 0.227, 0.204, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "0"
+horizontal_alignment = 1
+
+[node name="MovesCard" type="PanelContainer" parent="MinimalHud/HeaderBar/TelemetryBar" unique_id=1901001013]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="Box" type="VBoxContainer" parent="MinimalHud/HeaderBar/TelemetryBar/MovesCard" unique_id=1901001014]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Caption" type="Label" parent="MinimalHud/HeaderBar/TelemetryBar/MovesCard/Box" unique_id=1901001015]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.569, 0.533, 0.486, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+text = "MOVES"
+horizontal_alignment = 1
+
+[node name="MovesValue" type="Label" parent="MinimalHud/HeaderBar/TelemetryBar/MovesCard/Box" unique_id=1901001016]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.322, 0.608, 0.545, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "INF"
+horizontal_alignment = 1
+
+[node name="SlotsCard" type="PanelContainer" parent="MinimalHud/HeaderBar/TelemetryBar" unique_id=1901001017]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="Box" type="VBoxContainer" parent="MinimalHud/HeaderBar/TelemetryBar/SlotsCard" unique_id=1901001018]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Caption" type="Label" parent="MinimalHud/HeaderBar/TelemetryBar/SlotsCard/Box" unique_id=1901001019]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.569, 0.533, 0.486, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+text = "TILES"
+horizontal_alignment = 1
+
+[node name="SlotsValue" type="Label" parent="MinimalHud/HeaderBar/TelemetryBar/SlotsCard/Box" unique_id=1901001020]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.365, 0.341, 0.31, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "00/16"
+horizontal_alignment = 1
+
+[node name="ControlsBar" type="HBoxContainer" parent="MinimalHud" unique_id=1901001021]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -296.0
+offset_top = 334.0
+offset_right = 296.0
+offset_bottom = 368.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="MoveKey" type="Label" parent="MinimalHud/ControlsBar" unique_id=1901001022]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.345, 0.318, 0.286, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_keycap")
+text = "WASD / Drag"
+
+[node name="MoveText" type="Label" parent="MinimalHud/ControlsBar" unique_id=1901001023]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.569, 0.533, 0.486, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+text = "Slide"
+
+[node name="DiagKey" type="Label" parent="MinimalHud/ControlsBar" unique_id=1901001024]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.345, 0.318, 0.286, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_keycap")
+text = "QEZC"
+
+[node name="DiagText" type="Label" parent="MinimalHud/ControlsBar" unique_id=1901001025]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.569, 0.533, 0.486, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+text = "Diag"
+
+[node name="ResetKey" type="Label" parent="MinimalHud/ControlsBar" unique_id=1901001026]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.345, 0.318, 0.286, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_keycap")
+text = "R"
+
+[node name="ResetText" type="Label" parent="MinimalHud/ControlsBar" unique_id=1901001027]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.569, 0.533, 0.486, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+text = "New"
+
+[node name="RuleKey" type="Label" parent="MinimalHud/ControlsBar" unique_id=1901001028]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.345, 0.318, 0.286, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_keycap")
+text = "1 / 2 / 3"
+
+[node name="RuleText" type="Label" parent="MinimalHud/ControlsBar" unique_id=1901001029]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.569, 0.533, 0.486, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+text = "Rules"
 
 [node name="Board" parent="." unique_id=2084457525 instance=ExtResource("1_m0yih")]
 unique_name_in_owner = true

@@ -36,6 +36,7 @@ public partial class TestChessboardPage : Control, IController, IUiPageBehaviorP
 
         // 窗口尺寸变了要把格子坐标重算一遍，否则方块会错位
         Resized += OnResized;
+        SyncBlueprintBackground();
 
         RegisterEvents();
 
@@ -65,6 +66,7 @@ public partial class TestChessboardPage : Control, IController, IUiPageBehaviorP
     /// <summary>窗口变化时重算坐标，并把现有方块贴回格子。</summary>
     private void OnResized()
     {
+        SyncBlueprintBackground();
         LayoutPositions();
         if (_activeMove is not null)
         {
@@ -106,6 +108,8 @@ public partial class TestChessboardPage : Control, IController, IUiPageBehaviorP
             if (value > 0)
                 CreateTile(index, value);
         }
+
+        UpdateBlueprintHud(view);
     }
 
     private void CreateTile(int index, int value)

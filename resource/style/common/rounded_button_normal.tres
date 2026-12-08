@@ -1,14 +1,21 @@
 [gd_resource type="StyleBoxFlat" format=3 uid="uid://86chwt6nad6m"]
 
 [resource]
-bg_color = Color(1, 1, 1, 0)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.2)
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(0.937, 0.914, 0.875, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.843, 0.804, 0.745, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
-corner_detail = 20
+corner_detail = 12
+shadow_color = Color(0.32, 0.27, 0.21, 0.09)
+shadow_size = 2
+shadow_offset = Vector2(0, 3)

@@ -1,21 +1,55 @@
 [gd_scene format=3 uid="uid://cnp1mhp57tc0p"]
 
 [ext_resource type="Script" uid="uid://cc5y80uv11sab" path="res://scripts/ui/menu/collection_menu/CollectionMenu.cs" id="1_script"]
-[ext_resource type="Shader" uid="uid://o7yrwpldsfvy" path="res://assets/shaders/blueprint_grid.gdshader" id="2_osorp"]
+[ext_resource type="FontFile" uid="uid://hwj348jlw1x3" path="res://assets/fonts/ark-pixel-12px-proportional-zh_hans.ttf" id="2_font"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_osorp"]
-shader = ExtResource("2_osorp")
-shader_parameter/base_color = Color(0, 0, 0, 0)
-shader_parameter/grid_color = Color(1, 1, 1, 1)
-shader_parameter/cell_size = 16.0
-shader_parameter/line_width = 1.0
-shader_parameter/grid_opacity = 0.1
-shader_parameter/major_cell_size = 256.0
-shader_parameter/major_line_width = 1.0
-shader_parameter/major_opacity = 0.2
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_room_card"]
+bg_color = Color(0.933, 0.91, 0.871, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.98, 0.969, 0.945, 0.92)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+corner_detail = 12
+shadow_color = Color(0.4, 0.349, 0.286, 0.14)
+shadow_size = 24
+shadow_offset = Vector2(0, 12)
+anti_aliasing = true
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3m5cp"]
-bg_color = Color(0.13587299, 0.5176274, 0.46501243, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accent"]
+bg_color = Color(0.416, 0.722, 0.647, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 8
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back_pill"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.89, 0.859, 0.812, 0.95)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+corner_detail = 10
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_case"]
+bg_color = Color(0.875, 0.843, 0.796, 0.95)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+corner_detail = 10
+anti_aliasing = true
 
 [node name="CollectionMenu" type="Control" unique_id=1542748723]
 layout_mode = 3
@@ -29,12 +63,135 @@ metadata/_edit_lock_ = true
 
 [node name="BackgroundPanel" type="Panel" parent="." unique_id=836948976]
 unique_name_in_owner = true
-material = SubResource("ShaderMaterial_osorp")
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -560.0
+offset_top = -350.0
+offset_right = 560.0
+offset_bottom = 350.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_3m5cp")
+theme_override_styles/panel = SubResource("StyleBoxFlat_room_card")
 metadata/_edit_lock_ = true
+
+[node name="Header" type="HBoxContainer" parent="BackgroundPanel" unique_id=1923001001]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 44.0
+offset_top = 36.0
+offset_right = -44.0
+offset_bottom = 100.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="TitleRow" type="HBoxContainer" parent="BackgroundPanel/Header" unique_id=1923001002]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Accent" type="Panel" parent="BackgroundPanel/Header/TitleRow" unique_id=1923001003]
+custom_minimum_size = Vector2(6, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_accent")
+
+[node name="Titles" type="VBoxContainer" parent="BackgroundPanel/Header/TitleRow" unique_id=1923001004]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Title" type="Label" parent="BackgroundPanel/Header/TitleRow/Titles" unique_id=1923001005]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.227, 0.212, 0.192, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 36
+text = "图鉴"
+
+[node name="Sub" type="Label" parent="BackgroundPanel/Header/TitleRow/Titles" unique_id=1923001006]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.569, 0.529, 0.482, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+text = "COLLECTION  ·  ORES & FORGED BLADES"
+
+[node name="BackHint" type="Label" parent="BackgroundPanel/Header" unique_id=1923001007]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.451, 0.412, 0.369, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_back_pill")
+text = "ESC  返回标题"
+
+[node name="GridContainer" type="GridContainer" parent="." unique_id=1923001010]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -516.0
+offset_top = -204.0
+offset_right = 516.0
+offset_bottom = 298.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 20
+columns = 4
+
+[node name="Item1" type="Panel" parent="GridContainer" unique_id=1923001011]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_case")
+
+[node name="Item2" type="Panel" parent="GridContainer" unique_id=1923001012]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_case")
+
+[node name="Item3" type="Panel" parent="GridContainer" unique_id=1923001013]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_case")
+
+[node name="Item4" type="Panel" parent="GridContainer" unique_id=1923001014]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_case")
+
+[node name="Item5" type="Panel" parent="GridContainer" unique_id=1923001015]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_case")
+
+[node name="Item6" type="Panel" parent="GridContainer" unique_id=1923001016]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_case")
+
+[node name="Item7" type="Panel" parent="GridContainer" unique_id=1923001017]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_case")
+
+[node name="Item8" type="Panel" parent="GridContainer" unique_id=1923001018]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_case")

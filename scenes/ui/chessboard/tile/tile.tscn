@@ -11,6 +11,16 @@
 [ext_resource type="StyleBox" uid="uid://7lnqje5ubigj" path="res://resource/style/tile/dev/disabled.tres" id="5_lor2v"]
 [ext_resource type="StyleBox" uid="uid://dv5b5ewpnv7bg" path="res://resource/style/tile/dev/focus.tres" id="6_k58pn"]
 [ext_resource type="Animation" uid="uid://400vijn5r2ep" path="res://resource/animation/tile/generate/tile_generate.res" id="9_80w71"]
+[ext_resource type="Shader" path="res://assets/shaders/soft_tile_surface.gdshader" id="10_overlay"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tile_overlay"]
+resource_local_to_scene = true
+shader = ExtResource("10_overlay")
+shader_parameter/tile_size = Vector2(128, 128)
+shader_parameter/radius_px = 16.0
+shader_parameter/shimmer_strength = 0.0
+shader_parameter/glow_strength = 0.0
+shader_parameter/glow_color = Color(1, 0.98, 0.94, 1)
 
 [sub_resource type="Animation" id="Animation_sh1kq"]
 length = 0.001
@@ -41,9 +51,14 @@ custom_minimum_size = Vector2(128, 128)
 offset_right = 128.0
 offset_bottom = 128.0
 offset_transform_enabled = true
-theme_override_colors/font_color = Color(0.875, 0.875, 0.875, 1)
+theme_override_colors/font_color = Color(0.29, 0.271, 0.243, 1)
+theme_override_colors/font_focus_color = Color(0.29, 0.271, 0.243, 1)
+theme_override_colors/font_pressed_color = Color(0.29, 0.271, 0.243, 1)
+theme_override_colors/font_hover_color = Color(0.22, 0.204, 0.18, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.29, 0.271, 0.243, 1)
+theme_override_constants/outline_size = 0
 theme_override_fonts/font = ExtResource("1_84vut")
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 48
 theme_override_styles/normal = ExtResource("2_y4x3s")
 theme_override_styles/pressed = ExtResource("3_80w71")
 theme_override_styles/hover = ExtResource("4_lewdv")
@@ -55,3 +70,14 @@ script = ExtResource("1_mnpgd")
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1314117869]
 unique_name_in_owner = true
 libraries/ = SubResource("AnimationLibrary_8sueu")
+
+[node name="SurfaceOverlay" type="ColorRect" parent="." unique_id=1842109453]
+material = SubResource("ShaderMaterial_tile_overlay")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0)

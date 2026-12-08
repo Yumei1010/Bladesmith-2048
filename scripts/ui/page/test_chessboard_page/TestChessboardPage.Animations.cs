@@ -100,6 +100,7 @@ public partial class TestChessboardPage
         }
 
         _displayedView = @event.View;
+        UpdateBlueprintHud(@event.View);
         FlushRender();
     }
 

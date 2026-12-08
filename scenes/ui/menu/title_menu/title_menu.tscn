@@ -17,12 +17,116 @@ unicode = 32
 [sub_resource type="Shortcut" id="Shortcut_start"]
 events = [SubResource("InputEventKey_start")]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cssh2"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.945, 0.89, 0.835, 0.95)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+corner_detail = 10
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_normal"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(0.875, 0.522, 0.396, 1)
+border_width_bottom = 3
+border_color = Color(0.753, 0.412, 0.294, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
+corner_detail = 12
+shadow_color = Color(0.56, 0.29, 0.19, 0.18)
+shadow_size = 4
+shadow_offset = Vector2(0, 4)
+anti_aliasing = true
+anti_aliasing_size = 1.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_hover"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(0.91, 0.573, 0.451, 1)
+border_width_bottom = 3
+border_color = Color(0.788, 0.447, 0.325, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+corner_detail = 12
+shadow_color = Color(0.56, 0.29, 0.19, 0.24)
+shadow_size = 6
+shadow_offset = Vector2(0, 5)
+anti_aliasing = true
+anti_aliasing_size = 1.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_pressed"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.816, 0.467, 0.345, 1)
+border_width_bottom = 1
+border_color = Color(0.71, 0.38, 0.267, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+corner_detail = 12
+shadow_color = Color(0.56, 0.29, 0.19, 0.12)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
+anti_aliasing = true
+anti_aliasing_size = 1.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.875, 0.522, 0.396, 0.85)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+corner_detail = 12
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cssh2"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.914, 0.886, 0.843, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.859, 0.824, 0.773, 0.8)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+corner_detail = 10
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bgm_dot"]
+bg_color = Color(0.875, 0.522, 0.396, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 8
+anti_aliasing = true
 
 [node name="TitleMenu" type="Control" unique_id=1205920819]
 layout_mode = 3
@@ -36,243 +140,300 @@ metadata/_edit_lock_ = true
 
 [node name="BackgroundPanel" type="Panel" parent="." unique_id=1413332305]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
 metadata/_edit_lock_ = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=965352056]
-custom_minimum_size = Vector2(1280, 240)
-layout_mode = 0
-offset_top = 840.0
-offset_right = 1920.0
-offset_bottom = 1080.0
-size_flags_vertical = 8
-theme_override_constants/separation = 64
+[node name="HeroHeader" type="VBoxContainer" parent="." unique_id=1921001001]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -480.0
+offset_top = 136.0
+offset_right = 480.0
+offset_bottom = 296.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
 alignment = 1
+
+[node name="TagPill" type="Label" parent="HeroHeader" unique_id=1921001002]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.769, 0.435, 0.322, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_badge")
+text = "FORGE  ·  MERGE  ·  CRAFT"
+horizontal_alignment = 1
+
+[node name="GameTitle" type="Label" parent="HeroHeader" unique_id=1921001003]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.204, 0.188, 0.169, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 48
+text = "BLADESMITH 2048"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="HeroHeader" unique_id=1921001004]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.553, 0.514, 0.467, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "锻 刀 · 2 0 4 8"
+horizontal_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=965352056]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -410.0
+offset_bottom = -56.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 176
+alignment = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1050334173]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 0
-theme_override_constants/separation = 64
+size_flags_vertical = 4
+theme_override_constants/separation = 24
 alignment = 1
 
 [node name="StartButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1836484671]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(304, 72)
+custom_minimum_size = Vector2(224, 68)
 layout_mode = 2
 offset_transform_enabled = true
 offset_transform_visual_only = false
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(1, 0.992, 0.976, 1)
+theme_override_colors/font_focus_color = Color(1, 0.992, 0.976, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.992, 0.976, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 48
-theme_override_styles/normal = ExtResource("3_normal")
-theme_override_styles/pressed = ExtResource("5_pressed")
-theme_override_styles/hover = ExtResource("4_hover")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_primary_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_primary_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
 shortcut = SubResource("Shortcut_start")
 shortcut_in_tooltip = false
-text = "StartA"
+text = "开始游戏"
 
 [node name="ContinueButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1020369629]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(304, 72)
+custom_minimum_size = Vector2(224, 68)
 layout_mode = 2
 offset_transform_enabled = true
 offset_transform_visual_only = false
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.278, 0.255, 0.224, 1)
+theme_override_colors/font_focus_color = Color(0.278, 0.255, 0.224, 1)
+theme_override_colors/font_pressed_color = Color(0.278, 0.255, 0.224, 1)
+theme_override_colors/font_hover_color = Color(0.204, 0.188, 0.169, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = ExtResource("3_normal")
 theme_override_styles/pressed = ExtResource("5_pressed")
 theme_override_styles/hover = ExtResource("4_hover")
-text = "Continue"
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "继续游戏"
 
 [node name="CollectionButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1373777122]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(304, 72)
+custom_minimum_size = Vector2(224, 68)
 layout_mode = 2
 offset_transform_enabled = true
 offset_transform_visual_only = false
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.278, 0.255, 0.224, 1)
+theme_override_colors/font_focus_color = Color(0.278, 0.255, 0.224, 1)
+theme_override_colors/font_pressed_color = Color(0.278, 0.255, 0.224, 1)
+theme_override_colors/font_hover_color = Color(0.204, 0.188, 0.169, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = ExtResource("3_normal")
 theme_override_styles/pressed = ExtResource("5_pressed")
 theme_override_styles/hover = ExtResource("4_hover")
-text = "Collection"
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "图鉴"
 
 [node name="OptionButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=796987122]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(304, 72)
+custom_minimum_size = Vector2(224, 68)
 layout_mode = 2
 offset_transform_enabled = true
 offset_transform_visual_only = false
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.278, 0.255, 0.224, 1)
+theme_override_colors/font_focus_color = Color(0.278, 0.255, 0.224, 1)
+theme_override_colors/font_pressed_color = Color(0.278, 0.255, 0.224, 1)
+theme_override_colors/font_hover_color = Color(0.204, 0.188, 0.169, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = ExtResource("3_normal")
 theme_override_styles/pressed = ExtResource("5_pressed")
 theme_override_styles/hover = ExtResource("4_hover")
-text = "Option"
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "选项"
 
 [node name="QuitButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=48727106]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(304, 72)
+custom_minimum_size = Vector2(224, 68)
 layout_mode = 2
 offset_transform_enabled = true
 offset_transform_visual_only = false
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.451, 0.412, 0.369, 1)
+theme_override_colors/font_focus_color = Color(0.451, 0.412, 0.369, 1)
+theme_override_colors/font_pressed_color = Color(0.451, 0.412, 0.369, 1)
+theme_override_colors/font_hover_color = Color(0.753, 0.369, 0.345, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = ExtResource("3_normal")
 theme_override_styles/pressed = ExtResource("5_pressed")
 theme_override_styles/hover = ExtResource("4_hover")
-text = "Quit"
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_focus")
+text = "退出"
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer" unique_id=1707842286]
+custom_minimum_size = Vector2(1216, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 8
-theme_override_constants/separation = 1020
+mouse_filter = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer2" unique_id=136560190]
-custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 2
 size_flags_vertical = 4
+mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="Panel" type="Panel" parent="VBoxContainer/HBoxContainer2/HBoxContainer" unique_id=1688682266]
-custom_minimum_size = Vector2(196, 48)
+[node name="Panel" type="PanelContainer" parent="VBoxContainer/HBoxContainer2/HBoxContainer" unique_id=1688682266]
 layout_mode = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cssh2")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer2/HBoxContainer/Panel" unique_id=1543976291]
-custom_maximum_size = Vector2(-1, 64)
-layout_mode = 1
-anchors_preset = -1
-anchor_top = 0.16700001
-anchor_right = 1.0
-anchor_bottom = 0.83300006
-offset_top = -16.016
-offset_bottom = 16.015999
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="ShortcutTextureRect" type="TextureRect" parent="VBoxContainer/HBoxContainer2/HBoxContainer/Panel/HBoxContainer" unique_id=1589996077]
-custom_minimum_size = Vector2(64, 64)
+modulate = Color(0.431, 0.392, 0.349, 0.92)
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-size_flags_horizontal = 4
 size_flags_vertical = 4
+mouse_filter = 2
 texture = ExtResource("7_o7gq4")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="TextLabel" type="Label" parent="VBoxContainer/HBoxContainer2/HBoxContainer/Panel/HBoxContainer" unique_id=1396260287]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.459, 0.42, 0.376, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-text = "/ Select"
+theme_override_font_sizes/font_size = 12
+text = "Select"
 vertical_alignment = 1
 
-[node name="Panel2" type="Panel" parent="VBoxContainer/HBoxContainer2/HBoxContainer" unique_id=331502723]
-custom_minimum_size = Vector2(196, 48)
+[node name="Panel2" type="PanelContainer" parent="VBoxContainer/HBoxContainer2/HBoxContainer" unique_id=331502723]
 layout_mode = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cssh2")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer2/HBoxContainer/Panel2" unique_id=139439214]
-custom_maximum_size = Vector2(-1, 64)
-layout_mode = 1
-anchors_preset = -1
-anchor_top = 0.16700001
-anchor_right = 1.0
-anchor_bottom = 0.83300006
-offset_top = -8.016001
-offset_bottom = 8.015999
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="ShortcutTextureRect" type="TextureRect" parent="VBoxContainer/HBoxContainer2/HBoxContainer/Panel2/HBoxContainer" unique_id=613846703]
-custom_minimum_size = Vector2(64, 64)
+modulate = Color(0.431, 0.392, 0.349, 0.92)
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-size_flags_horizontal = 4
 size_flags_vertical = 4
+mouse_filter = 2
 texture = ExtResource("8_o7gq4")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="TextLabel" type="Label" parent="VBoxContainer/HBoxContainer2/HBoxContainer/Panel2/HBoxContainer" unique_id=1828632527]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.459, 0.42, 0.376, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-text = "/ Confirm"
+theme_override_font_sizes/font_size = 12
+text = "Confirm"
 vertical_alignment = 1
 
-[node name="Panel3" type="Panel" parent="VBoxContainer/HBoxContainer2/HBoxContainer" unique_id=1401012456]
-custom_minimum_size = Vector2(196, 48)
+[node name="Panel3" type="PanelContainer" parent="VBoxContainer/HBoxContainer2/HBoxContainer" unique_id=1401012456]
 layout_mode = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cssh2")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer2/HBoxContainer/Panel3" unique_id=1246716526]
-custom_maximum_size = Vector2(-1, 64)
-layout_mode = 1
-anchors_preset = -1
-anchor_top = 0.16700001
-anchor_right = 1.0
-anchor_bottom = 0.83300006
-offset_top = -8.016001
-offset_bottom = 8.015999
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="ShortcutTextureRect" type="TextureRect" parent="VBoxContainer/HBoxContainer2/HBoxContainer/Panel3/HBoxContainer" unique_id=918896652]
-custom_minimum_size = Vector2(64, 64)
+modulate = Color(0.431, 0.392, 0.349, 0.92)
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
-size_flags_horizontal = 4
 size_flags_vertical = 4
+mouse_filter = 2
 texture = ExtResource("9_o7gq4")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="TextLabel" type="Label" parent="VBoxContainer/HBoxContainer2/HBoxContainer/Panel3/HBoxContainer" unique_id=132436177]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.459, 0.42, 0.376, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-text = "/ Cancel"
+theme_override_font_sizes/font_size = 12
+text = "Cancel"
 vertical_alignment = 1
 
 [node name="HBoxContainer3" type="HBoxContainer" parent="VBoxContainer/HBoxContainer2" unique_id=592245033]
-custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-size_flags_horizontal = 8
+size_flags_horizontal = 10
 size_flags_vertical = 4
-theme_override_constants/separation = 12
+mouse_filter = 2
 
-[node name="Panel4" type="Panel" parent="VBoxContainer/HBoxContainer2/HBoxContainer3" unique_id=1568554822]
-custom_minimum_size = Vector2(196, 48)
+[node name="Panel4" type="PanelContainer" parent="VBoxContainer/HBoxContainer2/HBoxContainer3" unique_id=1568554822]
 layout_mode = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cssh2")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer2/HBoxContainer3/Panel4" unique_id=58904580]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
 alignment = 1
+
+[node name="BgmDot" type="Panel" parent="VBoxContainer/HBoxContainer2/HBoxContainer3/Panel4/HBoxContainer" unique_id=1921001005]
+custom_minimum_size = Vector2(8, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bgm_dot")
 
 [node name="TextLabel" type="Label" parent="VBoxContainer/HBoxContainer2/HBoxContainer3/Panel4/HBoxContainer" unique_id=1295879628]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.5568628)
+theme_override_colors/font_color = Color(0.569, 0.529, 0.482, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
-text = "BGM // "
+theme_override_font_sizes/font_size = 12
+text = "BGM"
 vertical_alignment = 1
 
 [node name="BgmNameLabel" type="Label" parent="VBoxContainer/HBoxContainer2/HBoxContainer3/Panel4/HBoxContainer" unique_id=1391154668]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.278, 0.255, 0.224, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 12
 text = "标题页面"
 vertical_alignment = 1

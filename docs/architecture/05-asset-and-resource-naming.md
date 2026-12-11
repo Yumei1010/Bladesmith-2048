@@ -2,17 +2,17 @@
 
 记录日期：2026-12-01。
 
-状态：建议稿。延续主题 03 的文件名 `snake_case` 方向，补充原始素材、`.tres` 资源和 Theme 内部名称的具体建议，尚未执行资产重命名或目录迁移。
+状态：建议稿。原始素材、Godot 资源与 Theme 内部名称分别约定，资产改名按主题 08 实施。
 
-## 1 当前情况
+## 1 记录时的资源结构
 
 - 原始素材主要位于 `assets/texture`、`assets/fonts`、`assets/shaders`。
 - Godot 配置资源主要位于 `resource/theme`、`resource/bus`。
-- [project_theme.tres](../../resource/theme/project_theme.tres) 的资源类型是 `Theme`。
+- `resource/theme/project_theme.tres` 的资源类型是 `Theme`。
 - `resource/theme/common/rounded_button_*.tres` 的资源类型是 `StyleBoxFlat`，分别表示 normal、hover、pressed 状态的按钮样式。
 - [project_bus_layout.tres](../../resource/bus/project_bus_layout.tres) 的资源类型是 `AudioBusLayout`。
 
-`.tres` 扩展名本身不能区分以上资源角色，建议由文件名补充语义。
+这些资源共用 `.tres` 扩展名，文件名通过角色后缀区分用途。
 
 ## 2 文件名的通用建议
 
@@ -24,7 +24,7 @@
 主体_用途或变体_状态或序号.扩展名
 ```
 
-各段只在有实际含义时添加，不要求每个文件填满全部段。主体优先放在前面，使同类资产易于排序和检索。
+名称按需包含用途、变体、状态或序号。主体放在前面，便于排序和检索。
 
 | 素材类别 | 示例 |
 | --- | --- |
@@ -54,7 +54,7 @@
 主体或作用域_用途或变体_状态_资源角色.tres
 ```
 
-同样按需省略可选段；资源角色保留。名称表达资源用途，不必逐字复制完整 Godot 类名。
+保留资源角色，其他段按需添加。角色名称使用简洁的用途描述。
 
 | Godot 资源 | 建议文件名 |
 | --- | --- |
@@ -73,9 +73,9 @@
 
 `.res` 等 Godot 资源格式如果采用相同用途，也延续相同文件名主体与角色，只使用实际文件格式的扩展名。
 
-不建议将所有 `.tres` 都叫做 `config`，也不使用不能说明用途的 `theme_01.tres`、`material_new.tres`。Theme、StyleBox、材质和业务配置分别使用明确角色名称。
+Theme、StyleBox、材质和业务配置分别使用对应角色名称，便于搜索和识别。
 
-当前 `project_theme.tres`、`project_bus_layout.tres` 可以保留；`rounded_button_normal.tres` 等可在后续迁移时改为表中的形式。本次只提出候选名称。
+候选迁移保留 `project_theme.tres`、`project_bus_layout.tres`，将 `rounded_button_normal.tres` 等名称调整为表中的形式。
 
 ## 4 目录承载归属，文件名承载用途
 
@@ -83,9 +83,9 @@
 
 - `assets` 放图像、音频、字体和着色器源码等素材。
 - `resource` 放项目组织的 Godot 资源与配置；Theme、StyleBox、材质等按职责继续分组。
-- 目录提供领域或页面归属，文件名提供可识别的对象、用途和资源角色，不把全部上下文机械重复在每个文件名里。
+- 目录表达领域或页面归属，文件名表达对象、用途和资源角色。
 
-示意组织如下；其中新增目录和文件仅为例子，不代表已经创建：
+建议目录示例：
 
 ```text
 assets/
@@ -116,7 +116,7 @@ resource/
         project_bus_layout.tres
 ```
 
-页面专用资源按页面归属放置，确认跨页面共用的资源再放入 `common`。不因多个控件碰巧外观一致，就假定它们未来必须共享同一个可变资源。
+页面专用资源按页面归属放置，跨页面共用的资源放入 `common`。共享资源的修改与实例隔离按所有权约定处理。
 
 ## 5 Theme 内部名称与文件名分别约定
 
@@ -131,19 +131,19 @@ resource/
 
 例如 `title_menu_theme.tres` 内可以定义一个 `TitleMenuButton` 变体，基于 `Button`，其 `normal`、`hover`、`pressed` 样式引用相应 StyleBox。文件名、变体名和内置样式键分别遵循各自规则。
 
-一个 Theme 可以包含多个类型和变体，不需要为每个变体都建立独立 Theme 文件。是否独立成文件取决于资源的使用与维护边界，文件数量本身不构成限制。
+一个 Theme 可以包含多个类型和变体，文件按资源使用与维护边界拆分。
 
-场景内嵌的单次使用资源可以继续保留，不为满足文件命名规则强制全部外置。Godot 自动生成的 SubResource ID 不作为人工命名规范的考核对象；如果外置成文件，再遵循本主题的资源名约定。
+单次使用的资源可以内嵌于场景，SubResource ID 由 Godot 管理；外置资源按本主题命名。
 
 ## 6 导入数据与迁移范围
 
-`.import`、`.uid` 等关联文件按 Godot 的资源管理规则维护，不另起一套人工资产名称，也不把 `.godot` 下的导入缓存作为手工编辑的资源源文件。
+`.import`、`.uid` 随所属资产维护，`.godot` 下的导入缓存由引擎生成。
 
-实际改名时需要同步检查场景、资源、项目配置、代码字符串路径和关联导入数据，保留资源身份。不能只重命名源文件就假定所有引用都自动正确。本次未移动或重命名任何资产。
+实际改名时同步检查场景、资源、项目配置、代码字符串路径和关联导入数据，保留资源身份。
 
 ## 7 依据与讨论记录
 
-[Godot 项目组织文档](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html) 建议文件与目录使用 snake_case、C# 脚本遵循类型名 PascalCase、节点名使用 PascalCase。上述角色后缀和目录分工是本项目的建议，并非引擎强制要求。
+[Godot 项目组织文档](https://docs.godotengine.org/en/stable/tutorials/best_practices/project_organization.html) 建议文件与目录使用 snake_case、C# 脚本遵循类型名 PascalCase、节点名使用 PascalCase。角色后缀和目录分工采用本文的项目建议。
 
 [Godot Theme Type Variations 文档](https://docs.godotengine.org/en/stable/tutorials/ui/gui_theme_type_variations.html) 说明变体可以基于现有控件类型继承并覆盖主题项。本项目建议变体名使用 PascalCase，与文件名规则分开。
 

@@ -2,14 +2,14 @@
 
 记录日期：2026-11-30。
 
-状态：命名与缩进规则讨论稿。第 1 节记录现有工程约束，其余为助手建议，尚未确认为统一实施规范。本次不重命名生产代码、不修改格式配置，也不批量格式化。
+状态：建议稿。第 1 节记录现有工程约束，第 2—4 节提出命名、格式与迁移建议。
 
 已澄清的架构前提：UI 视图组件不发布自定义请求事件，`.Events.cs` 只负责事件订阅、退订与响应；命名建议遵守这一前提。
 
 ## 1 现有工程约束与差异
 
 - [仓库一致性测试](../../tests/Bladesmith2048.Tests/RepositoryConsistencyTests.cs) 已检查脚本目录使用 `snake_case`、命名空间与目录一致。
-- 当前项目的 C# 类型与脚本文件名主要使用 `PascalCase`；命名空间则保留与目录一致的小写段，不能直接套用全部 PascalCase 的命名空间规则。
+- C# 类型与脚本文件名主要使用 `PascalCase`，命名空间保留与目录一致的小写段。
 - [.editorconfig](../../.editorconfig) 已指定 UTF-8，并包含分析器配置；尚未指定缩进宽度和大括号风格。
 - [.gitattributes](../../.gitattributes) 已要求 Git 识别的文本文件使用 LF 换行。
 - 私有普通字段主要使用 `_camelCase`；生产节点引用常使用 `Board`、`StartButton` 等 PascalCase 字段，而 [UI 模板](../../script_templates/UiPage/TemplatePage.Dependencies.cs) 使用 `_titleLabel`、`_startButton`。这一差异需要统一。
@@ -32,7 +32,7 @@
 
 原始素材、Theme、StyleBox 及其他 Godot 资源的文件命名细节见 [素材资产与 Godot 资源命名](05-asset-and-resource-naming.md)，其中文件名与 Theme 内部类型、属性键分别约定。
 
-每个生产消息类型原则上独立文件，便于搜索与组合，不为减少文件数把多个字段命令塞入同一文件。测试夹具等紧密关联的内部辅助类型可以随所属测试组织。
+每个生产消息类型独立文件，便于搜索与组合。测试辅助类型随所属夹具组织。
 
 ### 2.2 C# 标识符
 
@@ -48,9 +48,9 @@
 | 自定义 Task / ValueTask 方法 | 使用 `Async` 后缀 | `TryMoveAsync`、`ApplyProfileAsync` |
 | 泛型参数 | 使用 `T` 或 `T` + 含义 | `TInput`、`TResult` |
 
-异步方法的规则不改变框架规定的重写签名。Command 与 Query 类型不因当前使用异步分发而增加 `Async` 后缀。
+自定义异步方法使用 `Async` 后缀；框架重写方法保留规定签名，Command / Query 保留消息类型命名。
 
-缩写在复合词中按普通单词处理，例如 `Ui`、`Cqrs`、`Id`。保留外部 API 的既有名称，如 `GD`、`_Ready`、`_Input`，以及框架生成成员的名称。已有枚举和序列化名称不因风格建议自动重命名。
+缩写在复合词中按普通单词处理，例如 `Ui`、`Cqrs`、`Id`。保留外部 API 的既有名称，如 `GD`、`_Ready`、`_Input`，以及框架生成成员的名称。已有枚举和序列化名称的改动按兼容性迁移处理。
 
 避免仅为缩短名称而使用 `mgr`、`ctx` 等缩写；局部算法中的 `row`、`col`、`index` 及循环计数可以采用上下文清楚的简短名字。业务标识符优先英文，中文可用于文档、注释及行为描述式测试名，保留当前测试写法。
 
@@ -67,7 +67,7 @@
 | 业务系统 | 领域对象 + 业务能力 + `System` | `ChessboardMoveSystem` |
 | 状态模型 | 领域对象 + `Model` | `ChessboardModel` |
 
-`View` 在上述读取投影中表示数据，不包含 Godot 节点。UI 类型继续使用 `Page`、`Panel`、`Menu` 等角色名；不要求标量查询为命名形式额外包装一个 DTO。
+`View` 表示读取投影数据，标量查询直接返回标量。UI 类型使用 `Page`、`Panel`、`Menu` 等角色名。
 
 推荐统一操作词的含义：
 
@@ -76,11 +76,11 @@
 - `Consume`：按业务语义消耗资源或预算。
 - `Apply`：应用已有设置、规则或配置，应明确作用目标。
 - `Toggle`：读取当前状态并取反；接收目标布尔值的操作应使用 `Set`。
-- `Try`：把拒绝或无法完成作为可判断的正常结果，不以该词承诺所有异常都会被吞掉。
+- `Try`：用正常结果表达预期的拒绝或无法完成；异常按调用契约传播。
 
 例如当前 `ToggleFullscreenCommand` 接收明确的 `Fullscreen` 值，执行的是设置目标状态；后续迁移时建议改为对应的 `Set` 名称，真正取反的操作才使用 `Toggle`。
 
-上述新增名称均为示意；当前 `MoveCommand` 等类型未在本次改名。方法不要求重复所属类型已经清楚表达的全部领域前缀，例如 `ChessboardModel.ResetBudget()` 可以继续使用。
+表中给出候选类型名。方法名结合所属类型表达含义，例如 `ChessboardModel.ResetBudget()`。
 
 ### 2.4 业务事件、节点信号与处理方法
 
@@ -91,7 +91,7 @@
 | 输入信号处理方法 | `On` + 来源及信号含义 | `OnStartButtonPressed` |
 | 业务事件处理方法 | `On` + 业务事实 | `OnChessboardChanged` |
 
-`On` 用于处理方法。Godot 节点自带信号的名称遵循其 API，例如按钮的 `Pressed`；不据此为 UI 视图新增自定义信号或 CLR 请求事件。
+`On` 用于处理方法，Godot 信号保留 API 名称，例如按钮的 `Pressed`。
 
 输入处理方法把交互桥接为业务命令，例如 `OnStartButtonPressed` 发送开始游戏命令。业务系统完成处理后发布相应事件，视图在 `.Events.cs` 订阅并响应。UI 视图不额外发布一个 `MoveRequested` 等请求事件，也不自行发布 `ChessboardChangedEvent`。
 
@@ -108,7 +108,7 @@ private Button _startButton = null!;
 
 默认路径推导依赖源生成器。迁移前应检查生成结果，并验证实际节点注入与信号绑定；必要时显式指定查找路径。跨场景实例边界时不能仅因名称相同就假定 `%唯一名` 可达。
 
-字段重命名不强迫场景节点同步改变名称。涉及 Godot 导出属性、资源字段或序列化成员的改名，则需要单独检查现有资源和存档兼容性。
+节点字段与场景节点分别命名。Godot 导出属性、资源字段和序列化成员改名时，检查资源与存档兼容性。
 
 ### 2.6 partial 文件沿用职责划分
 
@@ -116,19 +116,19 @@ private Button _startButton = null!;
 
 - 主文件放类型定义、生命周期入口及核心展示方法。
 - `Dependencies` 放节点引用、注入依赖及依赖就绪处理。
-- `Properties` 放局部展示字段与属性；暂不因后缀字面含义新增迁移。
+- `Properties` 放局部展示字段与属性。
 - `Signals` 放 Godot 节点信号回调、输入处理和命令桥接，不声明或发布自定义请求事件。
 - `Events` 仅放业务事件订阅、退订与响应处理，不承担事件发布。
 
-不要求每个类型都生成全部 partial 文件；需要独立职责时可以继续拆分，脚本数量不构成限制。
+partial 文件按实际职责创建和拆分。
 
 交互动效和样式复杂时，建议按需增加 `.Styles.cs` 与 `.Animations.cs`，或提取组件局部的表现协作者，职责说明见 [UI 表现逻辑、动效与样式装配](06-ui-presentation-and-style-ownership.md)。
 
 ### 2.7 外部数据键是独立契约
 
-C# 标识符风格不自动决定 JSON/YAML 键、配置 ID、控制台 handler ID、本地化键或存档字段的写法。它们需要匹配实际 Schema、加载器和已有数据。
+JSON/YAML 键、配置 ID、控制台 handler ID、本地化键和存档字段遵循各自的 Schema、加载器与数据契约。
 
-当前矿石配置采用 `mustHave`、`spawnWeight` 等 camelCase 键，控制台 Schema 则包含 `dev_only`。本次记录差异，不进行风格化重命名；若要统一，应同步评估 Schema、生成类型、读取方式和数据兼容性。
+矿石配置采用 `mustHave`、`spawnWeight` 等 camelCase 键，控制台 Schema 包含 `dev_only`。统一这些名称时，需要同步调整 Schema、生成类型、读取方式和既有数据。
 
 ## 3 缩进与布局建议
 
@@ -161,7 +161,7 @@ foreach (var tile in tiles)
 }
 ```
 
-简单属性和单一、简短的方法可以保留表达式体，不为一行纯转发表达式机械增加代码块。
+简单属性和单一、简短的方法使用表达式体。
 
 ### 3.3 换行与连续缩进
 
@@ -171,7 +171,7 @@ foreach (var tile in tiles)
 - 方法间使用一个空行；方法内部按逻辑步骤分段，不在每条语句后插空行。
 - 建议以 120 字符作为软换行参考；长字符串、资源路径和文档链接不为满足长度而拆坏语义。
 
-以下仅演示格式，使用当前已有命令类型：
+使用现有移动命令的格式示例：
 
 ```csharp
 private async Task SendMoveAsync(MoveDirection direction)

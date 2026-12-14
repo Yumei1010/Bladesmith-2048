@@ -696,6 +696,102 @@ public class RepositoryConsistencyTests
     }
 
     [Fact]
+    public void 场景与资源引用的res路径_必须全部存在()
+    {
+        var root = FindRepoRoot();
+        var violations = new List<string>();
+        var assets = new[] { "scenes", "global", "resource" }
+            .Select(dir => Path.Combine(root, dir))
+            .Where(Directory.Exists)
+            .SelectMany(dir => Directory.GetFiles(dir, "*.tscn", SearchOption.AllDirectories)
+                .Concat(Directory.GetFiles(dir, "*.tres", SearchOption.AllDirectories)));
+
+        foreach (var asset in assets)
+        {
+            foreach (var line in File.ReadLines(asset))
+            {
+                const string marker = "path=\"res://";
+                var at = line.IndexOf(marker, StringComparison.Ordinal);
+                if (at < 0)
+                {
+                    continue;
+                }
+
+                var start = at + marker.Length;
+                var end = line.IndexOf('"', start);
+                if (end <= start)
+                {
+                    continue;
+                }
+
+                var resourcePath = line[start..end];
+                var fullPath = Path.Combine(root, resourcePath.Replace('/', Path.DirectorySeparatorChar));
+                if (!File.Exists(fullPath))
+                {
+                    violations.Add($"{Path.GetRelativePath(root, asset)}: 引用不存在 res://{resourcePath}");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0,
+            $"场景与资源文件中的 res:// 引用必须存在：{Environment.NewLine}{string.Join(Environment.NewLine, violations)}");
+    }
+
+    [Fact]
+    public void 资源目录_tres与res必须带主体前缀和完整角色后缀()
+    {
+        var root = FindRepoRoot();
+        Assert.False(Directory.Exists(Path.Combine(root, "resource", "style")),
+            "旧目录 resource/style 应已拆分为 resource/theme 与 resource/font");
+        Assert.False(Directory.Exists(Path.Combine(root, "assets", "music")),
+            "旧目录 assets/music 应已收拢至 assets/audio/bgm");
+        Assert.False(Directory.Exists(Path.Combine(root, "assets", "sound")),
+            "旧目录 assets/sound 应已收拢至 assets/audio/sfx");
+
+        var rules = new (string SubDir, string[] AllowedSuffixes)[]
+        {
+            ("theme", ["_theme", "_style_box"]),
+            ("material", ["_material"]),
+            ("font", ["_font_variation"]),
+            ("animation", ["_animation"]),
+            ("bus", ["_bus_layout"])
+        };
+
+        var violations = new List<string>();
+        foreach (var (subDir, allowedSuffixes) in rules)
+        {
+            var dir = Path.Combine(root, "resource", subDir);
+            if (!Directory.Exists(dir))
+            {
+                continue;
+            }
+
+            var files = Directory.GetFiles(dir, "*.tres", SearchOption.AllDirectories)
+                .Concat(Directory.GetFiles(dir, "*.res", SearchOption.AllDirectories));
+            foreach (var file in files)
+            {
+                var stem = Path.GetFileNameWithoutExtension(file);
+                var relative = Path.GetRelativePath(root, file);
+                if (stem.Any(char.IsUpper))
+                {
+                    violations.Add($"{relative}: 资源文件名必须为 snake_case");
+                    continue;
+                }
+
+                var matched = allowedSuffixes.FirstOrDefault(suffix =>
+                    stem.EndsWith(suffix, StringComparison.Ordinal) && stem.Length > suffix.Length);
+                if (matched is null)
+                {
+                    violations.Add($"{relative}: 缺少主体前缀或完整角色后缀（允许：{string.Join(" / ", allowedSuffixes)}）");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0,
+            $"resource/{{theme,material,font,animation,bus}} 下资源命名必须符合规范：{Environment.NewLine}{string.Join(Environment.NewLine, violations)}");
+    }
+
+    [Fact]
     public void 分部生成工具_必须位于Godot模板目录之外()
     {
         var root = FindRepoRoot();

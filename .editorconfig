@@ -2,6 +2,9 @@
 
 [*]
 charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
 
 # CS8601: 可能出现 null 引用赋值。
 dotnet_diagnostic.CS8601.severity = none
@@ -24,3 +27,31 @@ dotnet_diagnostic.MA0016.severity = none
 # 组件内部通知使用轻量 Action<T> 事件（Popped/DeviceChanged 等），
 # 不引入 EventArgs 包装类，故关闭该规则。
 dotnet_diagnostic.MA0046.severity = none
+
+[*.cs]
+indent_style = space
+indent_size = 4
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_prefer_braces = true:suggestion
+csharp_style_namespace_declarations = file_scoped:suggestion
+
+[*.{csproj,props,targets,xml}]
+indent_style = space
+indent_size = 4
+
+[*.{json,yaml,yml}]
+indent_style = space
+indent_size = 2
+
+[*.gd]
+indent_style = tab
+
+[*.{tscn,tres}]
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+[addons/**]
+generated_code = true

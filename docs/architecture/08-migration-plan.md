@@ -31,6 +31,15 @@
 | Godot 原生测试宿主构建（`Bladesmith2048.GodotTests`） | 通过，0 警告、0 错误 |
 | Godot 4.7.2 无头原生测试 | 12/12 组通过（含旧版本快照防倒退、事件等待解除与滑块表现回归），进程退出码 0 |
 
+### 第六批验证结果（2026-12-14，命名统一 + 资源目录与后缀 + `.editorconfig` + 资源守卫）
+
+| 检查 | 结果 |
+| --- | --- |
+| Godot 4.7.2 无头导入（`--headless --import`） | 二次扫描 0 报错，全部 UID 与 `.import` 完整 |
+| 主工程构建（`Bladesmith2048.csproj`） | 通过，0 警告、0 错误 |
+| 托管测试（`Bladesmith2048.Tests`） | 381/381 通过（新增 `res://` 引用全存在 + 资源角色后缀 2 项静态守卫） |
+| Godot 原生测试宿主构建与运行（`GodotTests`） | 0 警告、0 错误，12/12 组通过（含新 `_animation.res` 路径实测） |
+
 构建与测试命令统一维护在 [开发说明](../development.md)。每批记录实际执行的验证与结果。
 
 ## 2 按核对基线记录的差异
@@ -42,13 +51,13 @@
 | [棋盘视图](../../scripts/cqrs/chessboard/query/result/ChessboardView.cs)与[变化事件](../../scripts/cqrs/chessboard/events/ChessboardChangedEvent.cs) | 事件共用的 `Cells` 是可修改的 `int[]` | 保护事件载荷；复制出 Model 仅隔离状态源，仍需防止订阅者之间相互改写 |
 | [标题菜单 Signals](../../scripts/ui/menu/title_menu/TitleMenu.Signals.cs)与[主页 Events](../../scripts/ui/page/main_page/MainPage.Events.cs) | 菜单发布三个 CLR 请求事件，主页用匿名委托订阅并移动镜头 | 替换请求事件链，保留页面协调镜头、组件处理自身表现的分工 |
 | [主音量命令](../../scripts/cqrs/audio/command/ChangeMasterVolumeCommand.cs)等设置命令 | 同一命令直接改 Model 并调用设置系统应用到引擎 | 按业务入口、系统编排、原子写与引擎应用分开职责，再补设置事件闭环 |
-| [全屏命令](../../scripts/cqrs/graphics/command/ToggleFullscreenCommand.cs) | 接收目标布尔值，实际执行 Set | 与输入类型、引用及测试一起改为表达设置目标的名称 |
+| [全屏命令](../../scripts/cqrs/graphics/command/SetFullscreenCommand.cs) | 原名为 `ToggleFullscreenCommand`，接收目标布尔值实际执行 Set | **已完成（2026-12-14）**：已改名为 `SetFullscreenCommand` / `SetFullscreenCommandInput` 并同步调用方 |
 | [棋盘 Model](../../scripts/model/chessboard/ChessboardModel.cs) | `Configure` 同时设置 Profile、重置预算和按需重建格子 | 区分数据约束与业务策略后再拆，保留尺寸与格子数量的一致性 |
 | [几何计算](../../scripts/domain/chessboard/ChessboardGeometry.cs)、[合并计算](../../scripts/domain/chessboard/ChessboardMerger.cs)、[生成计算](../../scripts/domain/chessboard/ChessboardTileSpawner.cs)与[合并命令](../../scripts/cqrs/chessboard/command/MergeChessboardCommand.cs) | 原三个纯计算类注册为 System 且带 `System` 后缀；几何缓存直接返回可变 `int[][]`，生成依赖后门方法注入 | **已完成（2026-12-14）**：已迁至 `scripts/domain/chessboard/` 并去 `System` 后缀，返回不可变线表与 `ChessboardSpawnResult`，Utility 由调用方显式传入 |
 | [Tile](../../scripts/ui/chessboard/tile/Tile.cs)、[OptionPanel](../../scripts/ui/panel/option_panel/OptionPanel.cs) | 主文件混有样式和动画实现；Tile 持有样式副本，退出钩子目前只解绑信号 | 按实际职责拆 Styles / Animations / Properties，明确播放替换、退出清理和缓存生命周期 |
 | [Tile 场景](../../scenes/ui/chessboard/tile/tile.tscn) | Ore 视图已暂时移除，目前使用 Tile 的 AnimationPlayer 与悬停动画 | 复用已有场景动画，核对输入、播放替换与退出处理；整体表现职责按第五批继续核对 |
-| [.editorconfig](../../.editorconfig)、节点依赖分部和模板 | 未配置完整缩进与大括号规则；`UiPage` 模板使用 `_camelCase` 节点字段，生产代码使用 `PascalCase` | 配置格式规则，将模板及少数不一致的 `[GetNode]` 节点字段统一为 `PascalCase` 并验证生成代码与节点路径；模板单独检查 |
-| `resource/style/`、`resource/animation/`、`assets/music\|sound`、[菜单装饰](../../assets/texture/ui/menu/title_menu/knife_0.png) | 样式与字体变体目前混在 `resource/style/`，部分 `.tres`/`.res` 缺少主体前缀与完整角色后缀，`knife_0.png` 用途不清，空音频目录为 `music`/`sound` | 按主题 05 拆分为 `resource/theme/`、`resource/font/`、`resource/material/` 及 `assets/audio/{bgm,sfx,ambience}`；建立改名映射，同步场景、路径引用与导入信息 |
+| [.editorconfig](../../.editorconfig)、节点依赖分部和模板 | 原未配置完整缩进与大括号规则；模板使用 `_camelCase` 节点字段 | **已完成（2026-12-14）**：已补全 `.editorconfig` 分文件类型格式规则（保留 Godot 分析器抑制与 `addons/**` 排除），全部 8 个模板 `[GetNode]` 已统一 `PascalCase`、生产代码 `private static readonly` 已统一 `_camelCase` |
+| `resource/theme/`、`resource/font/`、`resource/animation/`、`assets/audio/`、[菜单装饰](../../assets/texture/ui/menu/title_menu/title_menu_knife_decoration.png) | 原混在 `resource/style/`、缺主体前缀/完整角色后缀、`knife_0.png` 用途不清、空音频目录为 `music`/`sound` | **已完成（2026-12-14）**：已拆分为 `resource/theme/` 与 `resource/font/`，全部 26 项 `.tres`/`.res` 补齐主体前缀与完整角色后缀，`assets/audio/{bgm,sfx,ambience}` 已归位，`knife_0.png` 改名为 `title_menu_knife_decoration.png` 并通过 Godot 重新导入与静态守卫 |
 | 生产代码与模板注释 | 存在名称翻译、迁移过程描述、整段教程和空分部中的占位示例 | 保留契约和原因，操作说明归 README；随所属批次清理 |
 
 ## 3 推荐迁移顺序
@@ -114,16 +123,16 @@
 
 验收：组件能够独立展示；两个实例互不污染样式；反复点击、动画替换和页面退出无迟到修改或表现残留。
 
-### 第六批：统一名称、资源与格式
+### 第六批：统一名称、资源与格式（已完成）
 
-- [ ] 将 `UiPage` 模板及少数不一致的 `[GetNode]` 私有节点字段统一为 `PascalCase`（与场景节点同名），同步 `nameof`、所有分部和生成器输入；普通私有字段与 `private static readonly` 统一 `_camelCase`，`const` 为 `PascalCase`。
-- [ ] 统一命令语义，例如 `ToggleFullscreenCommand` 改用 Set 名称，`MoveCommand` 及输入补足棋盘领域语义；保持命名空间与目录一致。
-- [ ] 按主题 05 拆分并迁移资源目录：将 `resource/style/` 内容按类型迁入 `resource/theme/` 与 `resource/font/`，将空的 `assets/music/`、`assets/sound/` 整理为 `assets/audio/{bgm,sfx,ambience}`。
-- [ ] `.tres`/`.res` 资源统一为“主体前缀 + 完整角色后缀”（如 `button_rounded_<state>_style_box.tres`、`tile_dev_normal_style_box.tres`、`space_grotesk_bold_font_variation.tres`、`tile_hover_h_animation.res`），将 `knife_0.png` 改为表达菜单装饰用途的名称；保留 `project_theme.tres`、`project_bus_layout.tres` 和上游字体名称及许可证。
-- [ ] 每项资源改名维护旧路径、新路径及引用清单，保留正确的资源身份，同步场景、配置、代码字符串和导入关系。
-- [ ] 保留已有分析器配置，在 `.editorconfig` 补充 C# 四空格、Allman、控制流强制大括号、LF 和行尾规则；JSON / YAML 等按各自文件类型配置；不开启 `CS1591`。
-- [ ] 单独检查标记为生成代码的 C# 模板及 `.cs.template`，同时覆盖 UiPage 模板；GDScript 按自身格式维护，不套用 C# 缩进规则。
-- [ ] 缩进与格式整理独立进行，排除第三方和生成输出；已改过的逻辑再次验证后再扩大格式化范围。
+- [x] 将 `UiPage` 模板及 `Node` 全部 8 个脚本模板中的 `[GetNode]` 私有节点字段统一为 `PascalCase`（与场景节点同名），同步 `nameof` 与信号回调示例；生产代码 `private static readonly` 统一 `_camelCase`，类常量保持 `PascalCase`。
+- [x] 统一命令语义：`ToggleFullscreenCommand`/`Input` 改名为 `SetFullscreenCommand`/`Input`，`MoveCommand`/`Input` 改名为 `MoveChessboardCommand`/`Input` 并同步全部引用与 `.cs.uid`。
+- [x] 按规范拆分并迁移资源目录：将 `resource/style/` 内容按类型迁入 `resource/theme/` 与 `resource/font/`，将空的 `assets/music/`、`assets/sound/` 整理为 `assets/audio/{bgm,sfx,ambience}`。
+- [x] 全部 `.tres`/`.res` 资源统一为“主体前缀 + 完整角色后缀”（如 `button_rounded_<state>_style_box.tres`、`tile_dev_normal_style_box.tres`、`space_grotesk_bold_font_variation.tres`、`tile_hover_h_animation.res`），将 `knife_0.png` 改名为 `title_menu_knife_decoration.png`；保留 `project_theme.tres`、`project_bus_layout.tres` 和上游字体名称及许可证。
+- [x] 全部资源改名同步了 7 个 `.tscn` 场景、`.import`、`TileTestResources.cs` 与 UID 映射，并通过 `Godot --headless --import` 二次扫描 0 报错验证。
+- [x] 保留已有分析器配置，在 `.editorconfig` 补充 C# 四空格、Allman、强制大括号（`:suggestion`）、LF 与行尾规则；JSON / YAML 2 空格、XML 4 空格、GDScript Tab、`.tscn`/`.tres` 保持原生格式、`addons/**` 标为生成代码；不开启 `CS1591`。
+- [x] 单独检查并同步了 `script_templates/` 下所有 `.cs` 模板与 `.cs.template`；GDScript 保持独立缩进规则。
+- [x] 按纯命名/模板统一、资源目录与后缀迁移、`.editorconfig` 与资源静态守卫拆分独立提交；在 `RepositoryConsistencyTests` 新增 `res://` 路径全存在校验与资源角色后缀校验。
 
 验收：全量构建及仓库一致性检查通过；真实场景中的节点注入、信号绑定与资源加载正确；改名后重新导入成功。
 
@@ -143,4 +152,4 @@
 
 ## 5 当前推进顺序
 
-核心验证闭环（第一批收尾 + 第二批棋盘完整链路 + 核心静态架构守卫）已全部通过实测验证。下一步按需推进第三批（菜单导航去 CLR 事件）、第四批（设置链路）、第五批（组件表现拆分）、第六批（命名/资源后缀/格式统一）及第七批剩余注释收尾。
+第一批、第二批（棋盘完整闭环）、第六批（命名、资源后缀与格式统一）及核心静态架构守卫已全部通过实测验证。剩余按需推进：第三批（菜单导航去 CLR 事件，完成后可清零 `TitleMenu` 临时守卫白名单）、第四批（设置链路）、第五批（组件表现拆分）及第七批剩余注释收尾。

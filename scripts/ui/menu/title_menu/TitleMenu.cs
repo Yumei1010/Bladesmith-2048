@@ -10,9 +10,8 @@ using Bladesmith2048.scripts.enums.ui;
 namespace Bladesmith2048.scripts.ui.menu.title_menu;
 
 /// <summary>
-///     标题菜单：开始→棋盘 / 选项→设置弹窗 / 退出→结束进程。
+///     标题菜单：开始→棋盘 / 继续·图鉴·选项→导航命令 / 退出→结束进程。
 /// </summary>
-/// <remarks>搬自 Template-Studio 的 MainMenu，按钮动作换成本项目的。</remarks></remarks>
 [Log]
 [ContextAware]
 [AutoUiPage(nameof(UiKey.TitleMenu), nameof(UiLayer.Page))]

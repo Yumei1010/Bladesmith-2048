@@ -299,22 +299,14 @@ public class RepositoryConsistencyTests
     [Fact]
     public void Ui层_禁止声明自定义CLR事件()
     {
-        // 暂留迁移清单（见 docs/architecture/08-migration-plan.md Batch 3）：
-        // 待 TitleMenu 迁出自定义 CLR event 后须同步删除此白名单。
-        var temporaryBatch3Allowlist = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "TitleMenu.ContinueViewRequested",
-            "TitleMenu.CollectionViewRequested",
-            "TitleMenu.OptionViewRequested"
-        };
-
         var uiTypes = TemplateAssembly.GetTypes()
             .Where(static t => t.Namespace is not null &&
                                t.Namespace.StartsWith("Bladesmith2048.scripts.ui", StringComparison.Ordinal))
             .Where(static t => !t.Name.StartsWith("<", StringComparison.Ordinal))
             .ToArray();
 
-        var foundAllowlisted = new HashSet<string>(StringComparer.Ordinal);
+        Assert.NotEmpty(uiTypes);
+
         var violations = new List<string>();
         const BindingFlags declaredFlags = BindingFlags.DeclaredOnly | BindingFlags.Instance |
                                            BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
@@ -323,13 +315,6 @@ public class RepositoryConsistencyTests
         {
             foreach (var evt in uiType.GetEvents(declaredFlags))
             {
-                var key = $"{uiType.Name}.{evt.Name}";
-                if (temporaryBatch3Allowlist.Contains(key))
-                {
-                    foundAllowlisted.Add(key);
-                    continue;
-                }
-
                 // Godot [Signal] 生成的桥接事件其委托带有 SignalAttribute，不属于自定义 CLR event
                 if (evt.EventHandlerType?.GetCustomAttribute<global::Godot.SignalAttribute>() is not null)
                 {
@@ -342,10 +327,6 @@ public class RepositoryConsistencyTests
 
         Assert.True(violations.Count == 0,
             $"UI 层禁止声明自定义 CLR event（跨页/跨层请走框架事件总线，纯父子局部交互请用 Godot [Signal]）：{Environment.NewLine}{string.Join(Environment.NewLine, violations)}");
-
-        var staleAllowlist = temporaryBatch3Allowlist.Except(foundAllowlisted, StringComparer.Ordinal).ToArray();
-        Assert.True(staleAllowlist.Length == 0,
-            $"以下临时白名单项已移除，请同步清理 temporaryBatch3Allowlist：{string.Join(", ", staleAllowlist)}");
     }
 
     private static bool IsCommandType(Type type) =>

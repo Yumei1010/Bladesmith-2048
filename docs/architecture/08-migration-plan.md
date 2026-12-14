@@ -31,14 +31,14 @@
 | Godot 原生测试宿主构建（`Bladesmith2048.GodotTests`） | 通过，0 警告、0 错误 |
 | Godot 4.7.2 无头原生测试 | 12/12 组通过（含旧版本快照防倒退、事件等待解除与滑块表现回归），进程退出码 0 |
 
-### 第六批验证结果（2026-12-14，命名统一 + 资源目录与后缀 + `.editorconfig` + 资源守卫）
+### 第三批与第六批验证结果（2026-12-14，菜单导航去 CLR 事件 + 命名/资源/格式统一）
 
 | 检查 | 结果 |
 | --- | --- |
-| Godot 4.7.2 无头导入（`--headless --import`） | 二次扫描 0 报错，全部 UID 与 `.import` 完整 |
+| Godot 4.7.2 无头导入（`--headless --import`） | 0 报错，全部 UID 与 `.import` 完整 |
 | 主工程构建（`Bladesmith2048.csproj`） | 通过，0 警告、0 错误 |
-| 托管测试（`Bladesmith2048.Tests`） | 381/381 通过（新增 `res://` 引用全存在 + 资源角色后缀 2 项静态守卫） |
-| Godot 原生测试宿主构建与运行（`GodotTests`） | 0 警告、0 错误，12/12 组通过（含新 `_animation.res` 路径实测） |
+| 托管测试（`Bladesmith2048.Tests`） | 383/383 通过（含主页面导航 2 项测试；`TitleMenu` 临时白名单已清零，UI 零 CLR 事件守卫全量生效） |
+| Godot 原生测试宿主构建与运行（`GodotTests`） | 0 警告、0 错误，12/12 组通过 |
 
 构建与测试命令统一维护在 [开发说明](../development.md)。每批记录实际执行的验证与结果。
 
@@ -49,7 +49,7 @@
 | [棋盘页 Dependencies](../../scripts/ui/page/test_chessboard_page/TestChessboardPage.Dependencies.cs) | 初始化直接发送 `GetChessboardQuery`，取得结果后调用 `Render` | 改为请求快照命令，由系统查询并发送快照就绪事件，页面统一在事件侧接收 |
 | [棋盘页 Events](../../scripts/ui/page/test_chessboard_page/TestChessboardPage.Events.cs) | 订阅后暂存 `_pending` 并延迟渲染，没有页面会话或状态版本判定 | 补展示资源就绪、主线程投递、退出与重开保护；明确跨线程暂存和新旧快照规则 |
 | [棋盘视图](../../scripts/cqrs/chessboard/query/result/ChessboardView.cs)与[变化事件](../../scripts/cqrs/chessboard/events/ChessboardChangedEvent.cs) | 事件共用的 `Cells` 是可修改的 `int[]` | 保护事件载荷；复制出 Model 仅隔离状态源，仍需防止订阅者之间相互改写 |
-| [标题菜单 Signals](../../scripts/ui/menu/title_menu/TitleMenu.Signals.cs)与[主页 Events](../../scripts/ui/page/main_page/MainPage.Events.cs) | 菜单发布三个 CLR 请求事件，主页用匿名委托订阅并移动镜头 | 替换请求事件链，保留页面协调镜头、组件处理自身表现的分工 |
+| [标题菜单 Signals](../../scripts/ui/menu/title_menu/TitleMenu.Signals.cs)与[主页 Events](../../scripts/ui/page/main_page/MainPage.Events.cs) | 原菜单发布三个 CLR 请求事件，主页用匿名委托订阅并移动镜头 | **已完成（2026-12-14）**：已迁至 `NavigateMainPageSectionCommand` → `MainPageNavigationSystem` → `MainPageSectionChangedEvent`（`ChannelConstants.Ui`），`MainPage` 接入会话令牌与退树自动解绑，静态守卫临时白名单已清零 |
 | [主音量命令](../../scripts/cqrs/audio/command/ChangeMasterVolumeCommand.cs)等设置命令 | 同一命令直接改 Model 并调用设置系统应用到引擎 | 按业务入口、系统编排、原子写与引擎应用分开职责，再补设置事件闭环 |
 | [全屏命令](../../scripts/cqrs/graphics/command/SetFullscreenCommand.cs) | 原名为 `ToggleFullscreenCommand`，接收目标布尔值实际执行 Set | **已完成（2026-12-14）**：已改名为 `SetFullscreenCommand` / `SetFullscreenCommandInput` 并同步调用方 |
 | [棋盘 Model](../../scripts/model/chessboard/ChessboardModel.cs) | `Configure` 同时设置 Profile、重置预算和按需重建格子 | 区分数据约束与业务策略后再拆，保留尺寸与格子数量的一致性 |
@@ -92,11 +92,11 @@
 
 先实施首次展示的事件闭环，再补执行顺序、载荷与生命周期边界。
 
-### 第三批：迁移菜单导航
+### 第三批：迁移菜单导航（已完成）
 
-- [ ] 移除 `TitleMenu` 的三个 CLR 请求事件及 `MainPage` 的相应订阅。
-- [ ] 按 [主题 06](06-ui-presentation-and-style-ownership.md) 已确认的方案 A 落地展示导航通道：菜单发送 `NavigateMainPageSectionCommand(section)` → 轻量导航协调器/系统（不持有任何 Godot 节点）→ 发布 `MainPageSectionChangedEvent(section)` → `MainPage.Events.cs` 消费事件并驱动镜头移至对应房间锚点。
-- [ ] 统一检查开始游戏、返回主菜单、打开与关闭设置弹窗等入口，保留原有交互结果。
+- [x] 移除 `TitleMenu` 的三个 CLR 请求事件及 `MainPage` 的相应匿名委托订阅与直接字段引用，清零 `RepositoryConsistencyTests` 临时白名单。
+- [x] 按 [主题 06](06-ui-presentation-and-style-ownership.md) 已确认的方案 A 落地展示导航通道：新增 `MainPageSection`、`NavigateMainPageSectionCommand`/`Input`、`MainPageNavigationSystem`（不持有任何 Godot 节点）与 `MainPageSectionChangedEvent`（`ChannelConstants.Ui`）；`MainPage.Events.cs` 订阅事件经 `MainThread.PostIfValid` 与 `UnRegisterWhenNodeExitTree` 驱动镜头平移，`_UnhandledInput` 返回主视图亦经导航命令保持状态一致。
+- [x] 统一核查开始游戏（`IUiRouter.PushAsync`）、返回主菜单（`ui_cancel` → 导航命令）、打开与关闭设置弹窗（`ShowOptionPanelCommand` / `HideOptionPanelCommand`）入口，保留原有交互结果。
 
 验收：继续、图鉴、选项、返回及打开棋盘均可用；UI 不发布自定义请求事件；反复打开、关闭页面不累积订阅。
 
@@ -141,7 +141,7 @@
 - [ ] 随前述修改删除失效注释，再分模块清理名称翻译、重复教程、装饰分隔与过程记录。
 - [ ] 保留数值单位、特殊值、快照所有权、执行顺序和兼容原因；不按注释行数或覆盖率自动删改。
 - [ ] 模板用法集中到 README，保留 Godot `meta-*` 元数据和必要的最小示例。
-- [x] 将可稳定判断的规则加入仓库检查（`RepositoryConsistencyTests` 已新增 7 项静态架构守卫：查询与输入 `sealed class`、共享事件载荷不可变、`scripts/domain/` 纯洁性、`Model` 禁反向依赖、业务 `System` 禁互引、UI 越权拦截含局部/异步状态机变量、UI 禁自定义 CLR 事件并附 `TitleMenu` 3 项 Batch 3 临时白名单自检）；配合 `ChessboardClosedLoopTests` 与 `GodotTests` 验证真实行为契约。
+- [x] 将可稳定判断的规则加入仓库检查（`RepositoryConsistencyTests` 已新增 9 项静态守卫：查询与输入 `sealed class`、共享事件载荷不可变、`scripts/domain/` 纯洁性、`Model` 禁反向依赖、业务 `System` 禁互引、UI 越权拦截含局部/异步状态机变量、UI 禁自定义 CLR 事件且零临时白名单、`res://` 引用全存在及资源完整角色后缀校验）；配合 `ChessboardClosedLoopTests`、`MainPageNavigationTests` 与 `GodotTests` 验证真实行为契约。
 - [ ] 更新规范的实施状态，列明已迁移范围、例外和验证结果；研究测试中的历史观察与新契约明确区分。
 
 ## 4 迁移前需登记的问题
@@ -152,4 +152,4 @@
 
 ## 5 当前推进顺序
 
-第一批、第二批（棋盘完整闭环）、第六批（命名、资源后缀与格式统一）及核心静态架构守卫已全部通过实测验证。剩余按需推进：第三批（菜单导航去 CLR 事件，完成后可清零 `TitleMenu` 临时守卫白名单）、第四批（设置链路）、第五批（组件表现拆分）及第七批剩余注释收尾。
+第一批、第二批（棋盘完整闭环）、第三批（菜单导航去 CLR 事件）、第六批（命名、资源后缀与格式统一）及全部 9 项新增静态架构守卫已通过实测验证。剩余按需推进：第四批（设置链路）、第五批（组件表现拆分）及第七批剩余注释收尾。

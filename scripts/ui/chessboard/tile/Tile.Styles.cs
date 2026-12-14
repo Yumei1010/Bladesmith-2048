@@ -35,22 +35,76 @@ public partial class Tile
         float SweepStrength,
         string IndexCode);
 
+    /// <summary>主题变更时移除本实例施加的旧 override 与副本缓存，并按新主题与当前数值重算，防递归重入。</summary>
+    private void OnThemeChanged()
+    {
+        if (_isApplyingStyle)
+        {
+            return;
+        }
+
+        _isApplyingStyle = true;
+        try
+        {
+            RemoveOwnedStyleOverride("normal", _normalStyleCache);
+            RemoveOwnedStyleOverride("hover", _hoverStyleCache);
+            RemoveOwnedStyleOverride("pressed", _pressedStyleCache);
+            RemoveOwnedStyleOverride("disabled", _disabledStyleCache);
+            ClearStyleCaches();
+        }
+        finally
+        {
+            _isApplyingStyle = false;
+        }
+
+        if (_currentValue > 0)
+        {
+            ApplyValueStyle(_currentValue);
+        }
+    }
+
+    private void RemoveOwnedStyleOverride(string slot, StyleBoxFlat? ownedCache)
+    {
+        if (ownedCache is not null &&
+            HasThemeStyleboxOverride(slot) &&
+            ReferenceEquals(GetThemeStylebox(slot), ownedCache))
+        {
+            RemoveThemeStyleboxOverride(slot);
+        }
+    }
+
+    private void ClearStyleCaches()
+    {
+        _normalStyleCache = null;
+        _hoverStyleCache = null;
+        _pressedStyleCache = null;
+        _disabledStyleCache = null;
+    }
+
     private void ApplyValueStyle(int value)
     {
-        var spec = SpecFor(value);
-        var fontSize = FontSizeFor(value);
+        _isApplyingStyle = true;
+        try
+        {
+            var spec = SpecFor(value);
+            var fontSize = FontSizeFor(value);
 
-        AddThemeFontSizeOverride("font_size", fontSize);
-        AddThemeColorOverride("font_color", spec.TextColor);
-        AddThemeColorOverride("font_focus_color", spec.TextColor);
-        AddThemeColorOverride("font_pressed_color", spec.TextColor);
-        AddThemeColorOverride("font_hover_color", spec.TextColor);
-        AddThemeColorOverride("font_hover_pressed_color", spec.TextColor);
-        AddThemeConstantOverride("outline_size", 0);
+            AddThemeFontSizeOverride("font_size", fontSize);
+            AddThemeColorOverride("font_color", spec.TextColor);
+            AddThemeColorOverride("font_focus_color", spec.TextColor);
+            AddThemeColorOverride("font_pressed_color", spec.TextColor);
+            AddThemeColorOverride("font_hover_color", spec.TextColor);
+            AddThemeColorOverride("font_hover_pressed_color", spec.TextColor);
+            AddThemeConstantOverride("outline_size", 0);
 
-        ApplyStateStyleBoxes(spec);
-        ApplySurfaceOverlay(value, spec);
-        ApplyTierBadge(spec);
+            ApplyStateStyleBoxes(spec);
+            ApplySurfaceOverlay(value, spec);
+            ApplyTierBadge(spec);
+        }
+        finally
+        {
+            _isApplyingStyle = false;
+        }
     }
 
     private void ApplyStateStyleBoxes(TileBlueprintSpec spec)

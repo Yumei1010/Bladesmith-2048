@@ -12,11 +12,10 @@ namespace Bladesmith2048.scripts.ui.menu.collection_menu;
 [ContextAware]
 public partial class CollectionMenu : Control
 {
-    /// <summary>节点就绪：节点注入 → 事件注册。</summary>
+    /// <summary>节点就绪：相对路径注入房间内网格节点。</summary>
     public override void _Ready()
     {
         // 实例化边界上 %unique 不可达（见 Dependencies 注释），房间内节点用相对路径注入
         GridContainer = GetNode<GridContainer>("GridContainer");
-        RegisterEvents();
     }
 }

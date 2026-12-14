@@ -19,7 +19,7 @@ public partial class TitleMenu
     [GetNode] private Button OptionButton = null!;
     [GetNode] private Button QuitButton = null!;
 
-    private async Task ReadyAsync()
+    private async Task ReadyAsync(int session)
     {
         try
         {
@@ -27,18 +27,21 @@ public partial class TitleMenu
 
             // 交回主线程再碰节点（await 之后可能已在池线程）
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (!GodotObject.IsInstanceValid(this) || !IsInsideTree() || _pageSessionId != session)
+            {
+                return;
+            }
 
-            // 蓝图风布局暂无独立标题节点；按钮文案本地化，继续/图鉴同补
             StartButton.Text = _localization.GetText("common", "title_menu.start");
             ContinueButton.Text = _localization.GetText("common", "title_menu.continue");
             CollectionButton.Text = _localization.GetText("common", "title_menu.collection");
             OptionButton.Text = _localization.GetText("common", "title_menu.option");
             QuitButton.Text = _localization.GetText("common", "title_menu.quit");
-            _log.Debug("TitleMenu Initialize Done");
+            _log.Debug("TitleMenu initialized.");
         }
         catch (Exception ex)
         {
-            _log.Error("TitleMenu Initialize Failed", ex);
+            _log.Error("TitleMenu initialization failed.", ex);
         }
     }
 }

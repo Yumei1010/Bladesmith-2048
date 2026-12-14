@@ -31,14 +31,14 @@
 | Godot 原生测试宿主构建（`Bladesmith2048.GodotTests`） | 通过，0 警告、0 错误 |
 | Godot 4.7.2 无头原生测试 | 12/12 组通过（含旧版本快照防倒退、事件等待解除与滑块表现回归），进程退出码 0 |
 
-### 第三批与第六批验证结果（2026-12-14，菜单导航去 CLR 事件 + 命名/资源/格式统一）
+### 第三、五、六批验证结果（2026-12-14，菜单导航 + 组件表现拆分 + 命名/资源/格式统一）
 
 | 检查 | 结果 |
 | --- | --- |
 | Godot 4.7.2 无头导入（`--headless --import`） | 0 报错，全部 UID 与 `.import` 完整 |
 | 主工程构建（`Bladesmith2048.csproj`） | 通过，0 警告、0 错误 |
-| 托管测试（`Bladesmith2048.Tests`） | 383/383 通过（含主页面导航 2 项测试；`TitleMenu` 临时白名单已清零，UI 零 CLR 事件守卫全量生效） |
-| Godot 原生测试宿主构建与运行（`GodotTests`） | 0 警告、0 错误，12/12 组通过 |
+| 托管测试（`Bladesmith2048.Tests`） | 383/383 通过（UI 零 CLR 事件守卫与 9 项新增静态架构守卫全量生效） |
+| Godot 原生测试宿主构建与运行（`GodotTests`） | 0 警告、0 错误，12/12 组通过（含 `Tile` 双实例样式隔离与 `NotificationThemeChanged` 缓存刷新实测） |
 
 构建与测试命令统一维护在 [开发说明](../development.md)。每批记录实际执行的验证与结果。
 
@@ -54,7 +54,7 @@
 | [全屏命令](../../scripts/cqrs/graphics/command/SetFullscreenCommand.cs) | 原名为 `ToggleFullscreenCommand`，接收目标布尔值实际执行 Set | **已完成（2026-12-14）**：已改名为 `SetFullscreenCommand` / `SetFullscreenCommandInput` 并同步调用方 |
 | [棋盘 Model](../../scripts/model/chessboard/ChessboardModel.cs) | `Configure` 同时设置 Profile、重置预算和按需重建格子 | 区分数据约束与业务策略后再拆，保留尺寸与格子数量的一致性 |
 | [几何计算](../../scripts/domain/chessboard/ChessboardGeometry.cs)、[合并计算](../../scripts/domain/chessboard/ChessboardMerger.cs)、[生成计算](../../scripts/domain/chessboard/ChessboardTileSpawner.cs)与[合并命令](../../scripts/cqrs/chessboard/command/MergeChessboardCommand.cs) | 原三个纯计算类注册为 System 且带 `System` 后缀；几何缓存直接返回可变 `int[][]`，生成依赖后门方法注入 | **已完成（2026-12-14）**：已迁至 `scripts/domain/chessboard/` 并去 `System` 后缀，返回不可变线表与 `ChessboardSpawnResult`，Utility 由调用方显式传入 |
-| [Tile](../../scripts/ui/chessboard/tile/Tile.cs)、[OptionPanel](../../scripts/ui/panel/option_panel/OptionPanel.cs) | 主文件混有样式和动画实现；Tile 持有样式副本，退出钩子目前只解绑信号 | 按实际职责拆 Styles / Animations / Properties，明确播放替换、退出清理和缓存生命周期 |
+| [Tile](../../scripts/ui/chessboard/tile/Tile.cs)、[OptionPanel](../../scripts/ui/panel/option_panel/OptionPanel.cs) | 原主文件混有样式和动画实现；Tile 缺主题失效刷新，OptionPanel 退出未中止补间且无悬停句柄管理 | **已完成（2026-12-14）**：`OptionPanel` 动画全部迁入 `OptionPanel.Animations.cs`（退场幂等、单按钮悬停独占句柄、退出全清理）；`Tile` 补齐 `NotificationThemeChanged` 缓存失效防重入与退出清理；移除 21 个空占位分部 |
 | [Tile 场景](../../scenes/ui/chessboard/tile/tile.tscn) | Ore 视图已暂时移除，目前使用 Tile 的 AnimationPlayer 与悬停动画 | 复用已有场景动画，核对输入、播放替换与退出处理；整体表现职责按第五批继续核对 |
 | [.editorconfig](../../.editorconfig)、节点依赖分部和模板 | 原未配置完整缩进与大括号规则；模板使用 `_camelCase` 节点字段 | **已完成（2026-12-14）**：已补全 `.editorconfig` 分文件类型格式规则（保留 Godot 分析器抑制与 `addons/**` 排除），全部 8 个模板 `[GetNode]` 已统一 `PascalCase`、生产代码 `private static readonly` 已统一 `_camelCase` |
 | `resource/theme/`、`resource/font/`、`resource/animation/`、`assets/audio/`、[菜单装饰](../../assets/texture/ui/menu/title_menu/title_menu_knife_decoration.png) | 原混在 `resource/style/`、缺主体前缀/完整角色后缀、`knife_0.png` 用途不清、空音频目录为 `music`/`sound` | **已完成（2026-12-14）**：已拆分为 `resource/theme/` 与 `resource/font/`，全部 26 项 `.tres`/`.res` 补齐主体前缀与完整角色后缀，`assets/audio/{bgm,sfx,ambience}` 已归位，`knife_0.png` 改名为 `title_menu_knife_decoration.png` 并通过 Godot 重新导入与静态守卫 |
@@ -111,15 +111,15 @@
 
 验收：设置真实生效、失败有可观测结果；界面中的已生效事实以事件更新，输入草稿保持本地；不存在第二套可写设置状态。
 
-### 第五批：整理组件表现与样式装配
+### 第五批：整理组件表现与样式装配（已完成）
 
-- [ ] 将 Tile 的局部样式与动画、OptionPanel 的入场退出实现放入所属分部；主文件保留生命周期和公开表现入口。
-- [ ] 复用已有 AnimationPlayer、动画资源和轨道，由分部管理播放与生命周期。
-- [ ] 明确共享资源只读与实例副本的边界；根据实际主题变化需求处理缓存失效及刷新重入。
-- [ ] 明确同一视觉属性的控制者、动画替换、退出与复用时的停止和复位规则。
-- [ ] 公共静态外观继续使用 Theme / 场景资源；页面分配上下文，组件应用局部细节。
-- [ ] 检查 MainPage 中 CanvasLayer / Node2D 的边界，不假定页面根 Theme 可直接覆盖全部子组件。
-- [ ] 清理空分部中的教程和占位示例，按组件职责保留分部文件。
+- [x] 将 `Tile` 的局部样式与动画、`OptionPanel` 的入场/退场/悬停补间拆入所属分部（新建 `OptionPanel.Animations.cs`）；主文件仅保留生命周期与公开入口。
+- [x] 复用已有 `AnimationPlayer`、动画资源和轨道，由分部管理播放、替换与退出生命周期。
+- [x] 明确共享资源只读与实例副本的边界：`Tile` 克隆局部 `StyleBoxFlat` 不污染共享主题，接入 `NotificationThemeChanged` 缓存失效与 `_isApplyingStyle` 防重入保护，并由 `TileGenerateNativeTest` 在 Godot 4.7.2 真引擎中实测通过。
+- [x] 明确同一视觉属性控制权与退出复位：`OptionPanel` 按按钮维护独占 `_hoverTweens`、`_isExiting` 幂等与 `_animationGeneration` 防迟到回调，退出树统一 `StopAnimations()`；`TitleMenu`/`OptionPanel` 异步就绪补齐 `_pageSessionId` 校验。
+- [x] 公共静态外观继续由 Theme / 场景资源定义，组件按需应用局部细节。
+- [x] 核查 `MainPage` 中 `WorldLayer (CanvasLayer)` / `Node2D` 节点树边界：各房间与背景按独立场景/节点显式配置样式，不依赖页面根 Theme 跨 `CanvasLayer`/`Node2D` 隐式透传。
+- [x] 清理 `Grid`、`GridCell`、`Tile`、`TitleMenu`、`MainPage`、`OptionPanel` 及三间子菜单共计 21 个纯空占位分部文件（含 `.cs.uid`）及废弃模板注释，仅按真实职责保留分部。
 
 验收：组件能够独立展示；两个实例互不污染样式；反复点击、动画替换和页面退出无迟到修改或表现残留。
 
@@ -152,4 +152,4 @@
 
 ## 5 当前推进顺序
 
-第一批、第二批（棋盘完整闭环）、第三批（菜单导航去 CLR 事件）、第六批（命名、资源后缀与格式统一）及全部 9 项新增静态架构守卫已通过实测验证。剩余按需推进：第四批（设置链路）、第五批（组件表现拆分）及第七批剩余注释收尾。
+第一批、第二批（棋盘完整闭环）、第三批（菜单导航去 CLR 事件）、第五批（组件表现与样式装配）、第六批（命名、资源后缀与格式统一）及全部 9 项新增静态架构守卫均已通过实测验证。剩余仅两批：第四批（设置链路）与第七批剩余注释收尾。

@@ -17,6 +17,7 @@ public sealed class TileGenerateNativeTest : INativeTest
         await context.WaitFrames(2);
         VerifyHoverPriority(context, viewport, tile, player);
         await VerifyConcurrentSlide(context, tile, player);
+        VerifyStyleIsolationAndThemeRefresh(context, viewport);
         VerifyCleanup(context, viewport, tile, player);
     }
 
@@ -50,6 +51,36 @@ public sealed class TileGenerateNativeTest : INativeTest
         context.True(await slide, "slide completes while generation is active");
         context.Equal(target, tile.Position, "slide reaches its target");
         context.Equal(Vector2.One, tile.OffsetTransformScale, "generation finishes at normal scale");
+    }
+
+    private static void VerifyStyleIsolationAndThemeRefresh(NativeTestContext context, SubViewport viewport)
+    {
+        var sharedNormal = new StyleBoxFlat { BgColor = Colors.Black, CornerRadiusTopLeft = 4 };
+        var themeA = new Theme();
+        themeA.SetStylebox("normal", "Button", sharedNormal);
+
+        var tileA = context.AddNode(new Tile { Theme = themeA });
+        var tileB = context.AddNode(new Tile { Theme = themeA });
+        TileTestResources.AddTile(viewport, tileA);
+        TileTestResources.AddTile(viewport, tileB);
+
+        tileA.SetValue(2);
+        tileB.SetValue(2048);
+
+        var styleA = (StyleBoxFlat)tileA.GetThemeStylebox("normal");
+        var styleB = (StyleBoxFlat)tileB.GetThemeStylebox("normal");
+        context.False(ReferenceEquals(styleA, sharedNormal), "tile duplicates shared theme stylebox");
+        context.False(ReferenceEquals(styleA, styleB), "two tile instances do not share mutable stylebox overrides");
+        context.Equal(Colors.Black, sharedNormal.BgColor, "shared theme stylebox remains unmodified");
+        context.False(styleA.BgColor.IsEqualApprox(styleB.BgColor), "distinct tile tiers preserve distinct colors");
+
+        // 切换主题触发 NotificationThemeChanged：应失效旧副本缓存并按新主题重算且无递归重入
+        var themeB = new Theme();
+        themeB.SetStylebox("normal", "Button", new StyleBoxFlat { CornerRadiusTopLeft = 12 });
+        tileA.Theme = themeB;
+        var refreshedA = (StyleBoxFlat)tileA.GetThemeStylebox("normal");
+        context.False(ReferenceEquals(refreshedA, styleA), "theme change invalidates cached stylebox");
+        context.Equal(12, refreshedA.CornerRadiusTopLeft, "refreshed stylebox inherits new theme geometry");
     }
 
     private static void VerifyCleanup(

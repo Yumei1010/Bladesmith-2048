@@ -30,12 +30,4 @@ public partial class OptionPanel
 
     [BindNodeSignal(nameof(CancelButton), nameof(Button.MouseEntered))]
     private void OnCancelButtonMouseEntered() => PlayHover(CancelButton);
-
-    /// <summary>悬停：横向挤扁再弹回（和标题菜单同一套手感）。</summary>
-    private void PlayHover(Button button)
-    {
-        var tween = CreateTween().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
-        tween.TweenProperty(button, "offset_transform_scale", new Vector2(0.8f, 1.2f), 0.1f);
-        tween.TweenProperty(button, "offset_transform_scale", Vector2.One, 0.1f);
-    }
 }

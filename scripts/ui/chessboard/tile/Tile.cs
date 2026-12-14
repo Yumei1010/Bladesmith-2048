@@ -23,14 +23,23 @@ public partial class Tile : Button
 
     public override void _ExitTree()
     {
-        StopSlide();
-        ResetHoverInteraction();
+        StopAllAnimations();
+        ClearStyleCaches();
         __UnbindNodeSignals_Generated();
     }
 
-    /// <summary>设置显示数值：文本、冶金阶梯色、三态边框、像素表面层与材料代号一起更新。</summary>
+    public override void _Notification(int what)
+    {
+        if (what == NotificationThemeChanged)
+        {
+            OnThemeChanged();
+        }
+    }
+
+    /// <summary>设置显示数值：文本、阶梯色、三态边框、表面材质层与材料代号一起更新。</summary>
     public void SetValue(int value)
     {
+        _currentValue = value;
         Text = value.ToString();
         ApplyValueStyle(value);
     }

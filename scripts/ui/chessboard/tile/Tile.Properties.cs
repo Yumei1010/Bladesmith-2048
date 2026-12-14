@@ -11,6 +11,8 @@ public partial class Tile
 
     [Export] public Tween.EaseType SlideEase { get; set; } = Tween.EaseType.Out;
 
+    private int _currentValue;
+    private bool _isApplyingStyle;
     private bool _awaitingHoverDirection;
     private Tween? _slideTween;
     private TaskCompletionSource<bool>? _slideCompletion;

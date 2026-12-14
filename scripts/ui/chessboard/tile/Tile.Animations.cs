@@ -35,6 +35,12 @@ public partial class Tile
 
     private static readonly NodePath _positionPath = new("position");
 
+    public void StopAllAnimations()
+    {
+        StopSlide();
+        ResetHoverInteraction();
+    }
+
     public void StopSlide()
     {
         var tween = _slideTween;

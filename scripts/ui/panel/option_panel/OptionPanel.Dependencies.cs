@@ -16,7 +16,7 @@ public partial class OptionPanel
     [GetNode] private Button UndoButton = null!;
     [GetNode] private Button CancelButton = null!;
 
-    private async Task ReadyAsync()
+    private async Task ReadyAsync(int session)
     {
         try
         {
@@ -24,6 +24,10 @@ public partial class OptionPanel
 
             // 交回主线程再碰节点（await 之后可能已在池线程）
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (!GodotObject.IsInstanceValid(this) || !IsInsideTree() || _pageSessionId != session)
+            {
+                return;
+            }
 
             TitleLabel.Text = _localization.GetText("common", "option_panel.title");
             DoneButton.Text = _localization.GetText("common", "option_panel.done");
@@ -33,11 +37,11 @@ public partial class OptionPanel
             // 标签名走本地化（tab 无独立场景资源，默认显示子节点名，运行时用 API 覆盖）
             Tabs.SetTabTitle(0, _localization.GetText("common", "option_panel.tab_audio"));
             Tabs.SetTabTitle(1, _localization.GetText("common", "option_panel.tab_game"));
-            _log.Debug("OptionPanel Initialize Done");
+            _log.Debug("OptionPanel initialized.");
         }
         catch (Exception ex)
         {
-            _log.Error("OptionPanel Initialize Failed", ex);
+            _log.Error("OptionPanel initialization failed.", ex);
         }
     }
 }

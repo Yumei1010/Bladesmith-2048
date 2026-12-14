@@ -2,6 +2,7 @@
 using Bladesmith2048.scripts.framework.events;
 using Bladesmith2048.scripts.framework.execution;
 using Bladesmith2048.scripts.framework.random;
+using Bladesmith2048.scripts.gate;
 using Bladesmith2048.scripts.model.chessboard;
 using Bladesmith2048.scripts.system.chessboard;
 using GFramework.Core.Abstractions.Architectures;

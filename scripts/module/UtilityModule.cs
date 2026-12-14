@@ -8,8 +8,7 @@ using GFramework.Godot.UI;
 using Bladesmith2048.scripts.component.input_rebind;
 using Bladesmith2048.scripts.framework.input;
 using Bladesmith2048.scripts.framework.random;
-using Bladesmith2048.scripts.model.chessboard;
-using Bladesmith2048.scripts.model.setting;
+using Bladesmith2048.scripts.gate;
 
 namespace Bladesmith2048.scripts.module;
 

@@ -8,7 +8,7 @@ using Bladesmith2048.scripts.cqrs.setting.query;
 using Bladesmith2048.scripts.cqrs.setting.query.result;
 using Bladesmith2048.scripts.framework.events;
 using Bladesmith2048.scripts.framework.execution;
-using Bladesmith2048.scripts.model.setting;
+using Bladesmith2048.scripts.gate;
 using GFramework.Core.Systems;
 using GFramework.Game.Abstractions.Setting.Data;
 

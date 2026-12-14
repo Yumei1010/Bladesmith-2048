@@ -12,6 +12,7 @@ using GFramework.Core.Abstractions.Localization;
 using GFramework.Core.Abstractions.Model;
 using GFramework.Core.Abstractions.State;
 using GFramework.Core.Abstractions.Systems;
+using GFramework.Core.Abstractions.Utility;
 using GFramework.Core.Model;
 using GFramework.Core.SourceGenerators.Abstractions.Logging;
 using GFramework.Core.SourceGenerators.Abstractions.Rule;
@@ -553,6 +554,28 @@ public class RepositoryConsistencyTests
 
         Assert.True(offenders.Length == 0,
             $"scripts/system 下只允许 ISystem 实现，以下类型应移到 scripts/model 或 scripts/entities：{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}");
+    }
+
+    [Fact]
+    public void 执行门目录_只允许_sealed_IUtility_且以Gate结尾()
+    {
+        var gateTypes = TemplateAssembly.GetTypes()
+            .Where(static t => t.Namespace is not null &&
+                               t.Namespace.StartsWith("Bladesmith2048.scripts.gate", StringComparison.Ordinal))
+            .Where(static t => !t.Name.StartsWith("<", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.NotEmpty(gateTypes);
+        Assert.All(gateTypes, static t =>
+        {
+            Assert.True(t is { IsClass: true, IsAbstract: false, IsSealed: true },
+                $"执行门 {t.FullName} 必须为 sealed class");
+            Assert.True(typeof(IUtility).IsAssignableFrom(t),
+                $"scripts/gate 下仅允许 IUtility 执行门，禁止放入非 Utility 类型 {t.FullName}");
+            Assert.False(typeof(ISystem).IsAssignableFrom(t) || typeof(IModel).IsAssignableFrom(t),
+                $"执行门 {t.FullName} 不得实现 ISystem 或 IModel");
+            Assert.EndsWith("Gate", t.Name, StringComparison.Ordinal);
+        });
     }
 
     [Fact]

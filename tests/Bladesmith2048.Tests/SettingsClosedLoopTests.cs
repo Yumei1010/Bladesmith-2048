@@ -20,7 +20,7 @@ using Bladesmith2048.scripts.data.setting;
 using Bladesmith2048.scripts.framework.events;
 using Bladesmith2048.scripts.framework.execution;
 using Bladesmith2048.scripts.framework.logging;
-using Bladesmith2048.scripts.model.setting;
+using Bladesmith2048.scripts.gate;
 using Bladesmith2048.scripts.system.setting;
 using Bladesmith2048.Tests.research.cqrs;
 using GFramework.Core.Abstractions.Data;

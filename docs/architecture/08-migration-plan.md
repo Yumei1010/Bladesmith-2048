@@ -82,7 +82,7 @@
 - [x] 页面进场严格按「递增 `pageSessionId` → 屏蔽输入 → 订阅 → 等架构与展示资源就绪 → 请求快照」顺序执行；初始化中途退出或迟到主线程回调按 `MainThread.PostIfValid`（`IsInstanceValid && IsInsideTree && session == _pageSessionId`）拦截；旧版本快照不覆盖高版本状态。
 - [x] 移除页面主动查询 `GetChessboardQuery` 与 `SendMoveAsync` 的 `try/finally CompleteMoveRequest` 等待逻辑，统一通过快照就绪、变化事件与请求结果事件闭环驱动，并保持单槽输入预缓存与重置立即打断清空。
 - [x] 保护公共事件快照的集合所有权（`ChessboardView.Cells`、`Movements` 改用 `ImmutableArray<T>`），区分域内计算缓冲与共享事件快照。
-- [x] 落实 `ChessboardOperationGate`（位于 `scripts/model/chessboard/` 并由 `UtilityModule` 注册）串行排队、`AsyncLocal` 上下文、内部无门步骤拆分（`ResetBoardAndSpawnInsideGateAsync` 使 `ApplyProfileAsync` 不重入顶层门）、写前 `ChessboardMemento` 自动回滚与门内按序发布事件，覆盖移动、重开、规则切换、快照请求及控制台入口。
+- [x] 落实 `ChessboardOperationGate`（位于 `scripts/gate/` 并由 `UtilityModule` 注册）串行排队、`AsyncLocal` 上下文、内部无门步骤拆分（`ResetBoardAndSpawnInsideGateAsync` 使 `ApplyProfileAsync` 不重入顶层门）、写前 `ChessboardMemento` 自动回滚与门内按序发布事件，覆盖移动、重开、规则切换、快照请求及控制台入口。
 - [x] 将 `SetChessboardRulesCommand` 的开发环境准入判定移入 `ChessboardStartSystem`，使入口命令保持纯粹路由并统一产出 `Rejected("EnvironmentNotAllowed")` 结果事件。
 - [x] 补齐 `SetChessboardCellCommand`、`SetChessboardRemainingCommand`、`AdvanceChessboardVersionCommand`、`RestoreChessboardMementoCommand`、`GetChessboardRemainingQuery`、`CaptureChessboardMementoQuery`；保留整盘操作，派生属性不增加独立可写副本。
 - [x] 按主题 10 将 `ChessboardGeometrySystem`、`ChessboardMergeSystem`、`ChessboardSpawnSystem` 迁至 `scripts/domain/chessboard/` 并去掉 `System` 后缀（`ChessboardGeometry`、`ChessboardMerger`、`ChessboardTileSpawner`），几何缓存改为 `ImmutableArray<ImmutableArray<int>>`，Utility 由调用方传入，移除测试注入后门并同步更新命令与测试。

@@ -10,6 +10,7 @@ using Bladesmith2048.scripts.enums.move_direction;
 using Bladesmith2048.scripts.enums.move_outcome;
 using Bladesmith2048.scripts.framework.events;
 using Bladesmith2048.scripts.framework.execution;
+using Bladesmith2048.scripts.gate;
 using Bladesmith2048.scripts.model.chessboard;
 using GFramework.Core.Systems;
 

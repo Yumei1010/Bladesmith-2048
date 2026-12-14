@@ -15,7 +15,7 @@
    - 内部嵌套的原子 Command / Query 识别已持有租约后直接放行，绝不重新排队自锁；
    - **严禁在同一门内再次调用另一个顶层入口**（复用流程必须抽为无门内部编排方法），误重入必须立即抛出 `InvalidOperationException`。
 3. **事件在状态提交后、释放门前按序发出**：领域变化事件与请求结果事件必须在状态提交完成且释放执行门之前按序发布，确保事件顺序与 `StateVersion` 严格一致。
-4. **执行门不持有业务事实**：`OperationGate` 仅保存互斥信号量、当前租约与执行阶段等非业务协调态。
+4. **执行门不持有业务事实且独立建域**：`OperationGate` 仅保存互斥信号量、当前租约与执行阶段等非业务协调态；具体域门（如 `ChessboardOperationGate`、`SettingsOperationGate`）统一归置于独立目录 `scripts/gate/`（`IUtility`，由 `UtilityModule` 注册），不混入 `scripts/model/` 或 `scripts/system/`。
 5. **严禁跨独立门互相嵌套申请**：持有域 A 的执行门时，严禁等待域 B 的执行门，彻底消灭 AB/BA 死锁。
 
 ## 3 作用域与并发到达模式（分品类选型）

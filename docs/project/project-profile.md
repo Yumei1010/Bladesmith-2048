@@ -29,7 +29,7 @@
 | L3 权威 Model | `ChessboardModel`（含 `StateVersion`、`ChessboardMemento`，剥离 `Configure` 预算重置）；框架 `SettingsModel` | 移除空壳 `GridCellsModel`、`TilesModel`（第二批） |
 | L4 纯领域算法（`scripts/domain/chessboard/`） | `ChessboardGeometry`（不可变线表缓存）、`ChessboardMerger`、`ChessboardTileSpawner`（返回 `ChessboardSpawnResult`） | 取消 System 注册并去掉 `System` 后缀，Utility 改为显式传参（第二批） |
 | L2 业务 System | `ChessboardMoveSystem`、`ChessboardStartSystem`、设置编排 System、主页面导航协调器 | 接入 `ChessboardOperationGate`、迁入 `SetChessboardRulesCommand` 环境校验（第二、三、四批） |
-| L6 基础设施（`InfrastructureModule`） | `ChannelEventBus`、追踪 `ICommandExecutor` / `IAsyncQueryExecutor`、`LocalizationManager`、`UiRouter`、`SceneRouter`、`SettingsSystem` | 从 `SystemModule` 拆出并调整安装顺序（结合迁移批次落地） |
+| L6 基础设施（`InfrastructureModule`） | `ChannelEventBus`、追踪管道 `ExecutionTracingBehavior<,>`、`LocalizationManager`、`UiRouter`、`SceneRouter`、`SettingsSystem` | 从 `SystemModule` 拆出并调整安装顺序（结合迁移批次落地） |
 | 资源与资产目录 | `resource/{theme,font,material,animation,bus}`、`assets/audio/{bgm,sfx,ambience}`；全量 `.tres`/`.res` 主体前缀 + 完整角色后缀 | 整理原 `resource/style/` 与空 `assets/music|sound`（第六批） |
 
 ## 3 实施与迁移入口

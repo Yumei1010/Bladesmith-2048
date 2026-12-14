@@ -25,9 +25,13 @@ public static class CommandDispatchExtensions
         {
             await owner.SendCommandAsync(command);
         }
+        catch (OperationCanceledException)
+        {
+            logger.Trace($"Detached command canceled: {command.GetType().Name}.");
+        }
         catch (Exception exception)
         {
-            logger.Error($"命令执行失败：{command.GetType().Name}", exception);
+            logger.Error($"Detached command failed: {command.GetType().Name}.", exception);
         }
     }
 }

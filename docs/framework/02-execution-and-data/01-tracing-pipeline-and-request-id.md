@@ -14,12 +14,14 @@
 2. **`RequestId` 全链路唯一贯穿**：同一顶层业务请求触发的所有嵌套 Command 与 Query 必须继承同一个 `RequestId`，并在发布快照就绪事件、请求结果事件与结构化日志时原样携带。
 3. **追踪零副作用**：采集输入输出摘要只能使用当前执行点已持有的数据，**严禁为打日志额外发 Query、消费随机数或改变业务执行顺序**。
 
-## 3 框架注入点（GFramework 0.7.1 适配）
+## 3 框架注入点（GFramework 0.7.1 实测验证）
+
+优先在架构装配层统一拦截 CQRS 调用，避免在大量 Command / Query 中复制日志代码：
 
 | 框架路径 | 标准注入机制 | 说明 |
 | --- | --- | --- |
-| **GFramework.Core**（`AbstractAsyncCommand` / `AbstractAsyncQuery`） | 在 `Architecture.Configurator` 中装饰 `ICommandExecutor`、`IAsyncQueryExecutor`（及必要时的 `IQueryExecutor`） | 与替换 `IEventBus` 为频段总线采用完全相同的 DI 替换机制，覆盖全部顶层与嵌套派发 |
-| **GFramework.Cqrs**（中介者管线） | 注册全局 `IPipelineBehavior<TRequest, TResponse>` | 与装饰执行器语义等价，按相同 `AsyncLocal` 作用域协议实现 |
+| **GFramework 0.7.1 统一入口**（含 `AbstractAsyncCommand` / `AbstractAsyncQuery` 及原生 CQRS） | 在 `Architecture.Configurator` 注册开放泛型 `IPipelineBehavior<TRequest, TResponse>`（如 `ExecutionTracingBehavior<,>`） | 实测确认：`CommandExecutor` 与 `AsyncQueryExecutor` 在存在 `CqrsRuntime` 时会自动通过 `Legacy*DispatchRequest` 桥接至 `CqrsRuntime`；在 Behavior 中拆包 `Target`/`Command` 属性即可统一拦截全部顶层与嵌套请求 |
+| **无 `CqrsRuntime` 极简宿主** | 自定义或装饰命令/查询分发入口 | 仅当项目未引用 `GFramework.Cqrs` 时使用 |
 
 ## 4 `AsyncLocal` 作用域与可选接口契约
 

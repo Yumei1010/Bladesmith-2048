@@ -60,12 +60,9 @@ public partial class GameEntryPoint : Node
 
         // 初始化会话日志文件（先于架构创建，供 LoggerProperties 引用）
         var logDirectory = ProjectSettings.GlobalizePath("user://logs/");
-        SessionLogFileHelper.PruneOldSessions(logDirectory);   // 清理历史会话日志，只保留最近若干份
+        SessionLogFileHelper.PruneOldSessions(logDirectory);   // 按数量与总容量清理历史会话日志
         SessionLogFile = SessionLogFileHelper.CreateNow(logDirectory);
-        _logProvider = new SessionFileLoggerFactoryProvider(SessionLogFile.FullPath)
-        {
-            MinLevel = LogLevel.Debug
-        };
+        _logProvider = new SessionFileLoggerFactoryProvider(SessionLogFile.FullPath, isDevelopment: IsDev);
         LogOpenHelper.PrintSessionLogPath(SessionLogFile.FullPath);
 
         var arch = new GameArchitecture(new ArchitectureConfiguration
@@ -172,8 +169,23 @@ public partial class GameEntryPoint : Node
     /// <inheritdoc />
     public override void _ExitTree()
     {
-        _logProvider?.Flush();
-        // 退出时不能 await：用扩展方法兜住异常并写日志，而不是把 Task 丢掉
-        this.SendCommandDetached(new SaveSettingsCommand(), _log);
+        // 退出收尾顺序：先完成受管理的设置保存，最后再 Flush 并 Dispose 日志输出端
+        try
+        {
+            var saveTask = this.SendCommandAsync(new SaveSettingsCommand());
+            if (!saveTask.Wait(TimeSpan.FromSeconds(2)))
+            {
+                _log.Warn("Timed out waiting for SaveSettingsCommand during shutdown.");
+            }
+        }
+        catch (Exception ex)
+        {
+            _log.Error("Failed to save settings during shutdown.", ex);
+        }
+        finally
+        {
+            _logProvider?.Flush();
+            _logProvider?.Dispose();
+        }
     }
 }

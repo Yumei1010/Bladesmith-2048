@@ -1,4 +1,4 @@
-using System;
+using Bladesmith2048.scripts.framework.execution;
 using GFramework.Core.Abstractions.Logging;
 using GFramework.Core.Logging;
 using GFramework.Core.Logging.Appenders;
@@ -8,31 +8,42 @@ using GFramework.Godot.Logging;
 namespace Bladesmith2048.scripts.framework.logging;
 
 /// <summary>
-///     会话文件日志工厂提供者：让每条日志同时输出到 Godot 控制台与本次会话的日志文件。
+///     会话文件日志工厂提供者：Godot 控制台 + JSON 会话文件双路输出，
+///     在 Appender 层按环境独立过滤级别并支持运行时动态调级。
 /// </summary>
-/// <remarks>
-///     组合了框架自带的 Godot 输出端与文件输出端（JSON 格式），走 Core 多 Appender 管线。
-///     文件路径必须是真实文件系统路径（先经 <c>ProjectSettings.GlobalizePath</c> 转换，<c>FileAppender</c> 不认 <c>user://</c>）。
-/// </remarks>
 public sealed class SessionFileLoggerFactoryProvider : ILoggerFactoryProvider, IDisposable
 {
     private readonly ILogAppender[] _appenders;
     private readonly CachedLoggerFactory _factory;
+    private readonly FilteringLogAppender? _consoleFilter;
+    private readonly FilteringLogAppender? _fileFilter;
 
     /// <summary>
-    ///     创建会话文件日志提供者：Godot 控制台 + JSON 会话文件双路输出。
+    ///     创建默认双路日志提供者：控制台按 Dev=Debug / Release=Info 过滤；
+    ///     会话文件常开 CQRS Trace，其他类别按 Dev=Debug / Release=Info，并受单文件容量上限保护。
     /// </summary>
-    public SessionFileLoggerFactoryProvider(string sessionFilePath)
-        : this(
-            new GodotLogAppender(),
-            new FileAppender(sessionFilePath, new JsonLogFormatter()))
+    public SessionFileLoggerFactoryProvider(
+        string sessionFilePath,
+        bool isDevelopment = true,
+        long maxFileBytes = SizeLimitedLogAppender.DefaultMaxFileBytes)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sessionFilePath);
+
+        var defaultLevel = isDevelopment ? LogLevel.Debug : LogLevel.Info;
+        _consoleFilter = new FilteringLogAppender(new GodotLogAppender(), defaultLevel);
+        _fileFilter = new FilteringLogAppender(
+            new SizeLimitedLogAppender(new FileAppender(sessionFilePath, new JsonLogFormatter()), maxFileBytes),
+            defaultLevel,
+            ExecutionTraceScope.TraceLoggerCategory);
+
+        _appenders = [_consoleFilter, _fileFilter];
+        _factory = new CachedLoggerFactory(new CompositeLoggerFactory(_appenders));
         SessionFilePath = sessionFilePath;
+        // 采集端放行 Trace，可见性完全交由双端 Appender 过滤器动态控制
+        MinLevel = LogLevel.Trace;
     }
 
-    /// <summary>
-    ///     使用显式输出器集合创建提供者（供测试注入，避免依赖 Godot 输出端）。
-    /// </summary>
+    /// <summary>使用显式输出器集合创建提供者（供测试注入，避免依赖 Godot 输出端）。</summary>
     internal SessionFileLoggerFactoryProvider(params ILogAppender[] appenders)
     {
         ArgumentNullException.ThrowIfNull(appenders);
@@ -45,28 +56,39 @@ public sealed class SessionFileLoggerFactoryProvider : ILoggerFactoryProvider, I
         _factory = new CachedLoggerFactory(new CompositeLoggerFactory(appenders));
     }
 
-    /// <summary>
-    ///     获取或设置日志器的最小日志级别，低于此级别的日志将被忽略。
-    /// </summary>
+    /// <summary>采集端最低级别；双路构造默认为 <see cref="LogLevel.Trace" />。</summary>
     public LogLevel MinLevel { get; set; } = LogLevel.Info;
 
-    /// <summary>
-    ///     获取本次会话日志文件的完整路径（公共构造创建时为非空）。
-    /// </summary>
-    public string? SessionFilePath { get; }
-
-    /// <summary>
-    ///     获取或创建指定名称的组合日志器实例（带缓存）。
-    /// </summary>
-    /// <returns>组合日志器实例。</returns>
-    public ILogger CreateLogger(string name)
+    /// <summary>控制台 Appender 的动态最低级别（修改后对已缓存日志器立即生效）。</summary>
+    public LogLevel ConsoleMinLevel
     {
-        return _factory.GetLogger(name, MinLevel);
+        get => _consoleFilter?.MinLevel ?? MinLevel;
+        set
+        {
+            if (_consoleFilter is not null)
+            {
+                _consoleFilter.MinLevel = value;
+            }
+        }
     }
 
-    /// <summary>
-    ///     刷新所有输出器的缓冲区，确保日志已落盘。
-    /// </summary>
+    /// <summary>会话文件 Appender（非 CQRS Trace 类别）的动态最低级别。</summary>
+    public LogLevel FileMinLevel
+    {
+        get => _fileFilter?.MinLevel ?? MinLevel;
+        set
+        {
+            if (_fileFilter is not null)
+            {
+                _fileFilter.MinLevel = value;
+            }
+        }
+    }
+
+    public string? SessionFilePath { get; }
+
+    public ILogger CreateLogger(string name) => _factory.GetLogger(name, MinLevel);
+
     public void Flush()
     {
         foreach (var appender in _appenders)
@@ -75,18 +97,13 @@ public sealed class SessionFileLoggerFactoryProvider : ILoggerFactoryProvider, I
         }
     }
 
-    /// <summary>
-    ///     释放所有输出器持有的资源。
-    /// </summary>
     public void Dispose()
     {
         foreach (var appender in _appenders)
         {
-            switch (appender)
+            if (appender is IDisposable disposable)
             {
-                case IDisposable disposable:
-                    disposable.Dispose();
-                    break;
+                disposable.Dispose();
             }
         }
     }

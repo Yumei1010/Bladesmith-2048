@@ -35,6 +35,26 @@ public static class MainThread
         return completion.Task;
     }
 
+    /// <summary>
+    ///     将事件或异步回调延迟投递到 Godot 主线程，并在执行前统一执行节点有效性与会话守卫。
+    /// </summary>
+    public static void PostIfValid(Node node, Func<bool> sessionGuard, Action action)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        ArgumentNullException.ThrowIfNull(sessionGuard);
+        ArgumentNullException.ThrowIfNull(action);
+
+        Callable.From(() =>
+        {
+            if (!GodotObject.IsInstanceValid(node) || !node.IsInsideTree() || !sessionGuard())
+            {
+                return;
+            }
+
+            action();
+        }).CallDeferred();
+    }
+
     private static async Task RunStepAsync(Func<Task> step, TaskCompletionSource completion)
     {
         try

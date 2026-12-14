@@ -2,19 +2,19 @@
 
 记录日期：2026-12-01。
 
-状态：建议稿。原始素材、Godot 资源与 Theme 内部名称分别约定，资产改名按主题 08 实施。
+更新日期：2026-12-14。
 
-## 1 记录时的资源结构
+状态：已确认规范（2026-12-14）。原始素材、Godot 资源与 Theme 内部名称分别约定，现有目录整理与资产改名按主题 08 实施。
 
-- 原始素材主要位于 `assets/texture`、`assets/fonts`、`assets/shaders`。
-- Godot 配置资源主要位于 `resource/theme`、`resource/bus`。
-- `resource/theme/project_theme.tres` 的资源类型是 `Theme`。
-- `resource/theme/common/rounded_button_*.tres` 的资源类型是 `StyleBoxFlat`，分别表示 normal、hover、pressed 状态的按钮样式。
-- [project_bus_layout.tres](../../resource/bus/project_bus_layout.tres) 的资源类型是 `AudioBusLayout`。
+## 1 迁移前资源结构（2026-12-14 核对）
 
-这些资源共用 `.tres` 扩展名，文件名通过角色后缀区分用途。
+- 原始素材位于 `assets/texture`、`assets/fonts`、`assets/shaders`，以及尚未放置音频文件的 `assets/music`、`assets/sound`、`assets/data`。
+- Godot 配置与表现资源目前分布在 `resource/style`（含 `project_theme.tres`、`common/rounded_button_*.tres`、`fonts/*.tres` 及 `grid|grid_cell|tile/dev/*.tres`）、`resource/animation`（`.res` 动画资源）和 `resource/bus`（[project_bus_layout.tres](../../resource/bus/project_bus_layout.tres)）。
+- 业务配置、本地化与 Schema 分别位于 `resource/config`、`resource/localization`、`resource/schemas`。
 
-## 2 文件名的通用建议
+上述 `resource/style` 及空目录 `assets/music`、`assets/sound` 将按第 3—4 节已确认规范分批整理。
+
+## 2 文件名的通用规范
 
 自有资产的目录和文件名采用小写 `snake_case`，使用清楚的英文语义。避免空格、仅靠大小写区分的名称，以及 `new`、`final`、`copy` 等临时描述。
 
@@ -44,19 +44,19 @@
 
 正式文件名不以 `v2`、`final2` 追踪编辑历史，版本由 Git 管理。分辨率、尺寸、语言或实际风格若是需要同时保留的区别，可以作为有意义的变体写入名称。
 
-第三方字体、素材包及其许可证保留可追溯的上游名称。例如现有 `ark-pixel-12px-proportional-zh_hans.ttf` 和 `LICENSE.txt` 不为统一外观而直接改名。
+第三方字体、素材包及其许可证保留可追溯的上游名称。例如现有 `ark-pixel-12px-proportional-zh_hans.ttf`、`SpaceGrotesk.ttf`、`JetBrainsMono.ttf` 及其 `LICENSE.txt` / `OFL.txt` 不为统一外观而直接改名。
 
-## 3 `.tres` 资源增加角色后缀
+## 3 `.tres` 与 `.res` 资源统一主体前缀和完整角色后缀
 
-建议基本形式为：
+统一采用以下基本形式：
 
 ```text
 主体或作用域_用途或变体_状态_资源角色.tres
 ```
 
-保留资源角色，其他段按需添加。角色名称使用简洁的用途描述。
+始终保留主体前缀与完整资源角色后缀，避免快速搜索重名与类型歧义；即使位于组件或皮肤子目录下，也不省略主体前缀和角色后缀（例如不使用裸 `normal.tres`）。
 
-| Godot 资源 | 建议文件名 |
+| Godot 资源 | 规范文件名示例 |
 | --- | --- |
 | 全项目使用的 Theme | `project_theme.tres` |
 | 标题菜单 Theme | `title_menu_theme.tres` |
@@ -64,40 +64,47 @@
 | 圆角按钮正常态 StyleBox | `button_rounded_normal_style_box.tres` |
 | 圆角按钮悬停态 StyleBox | `button_rounded_hover_style_box.tres` |
 | 圆角按钮按下态 StyleBox | `button_rounded_pressed_style_box.tres` |
+| 方块开发态正常 StyleBox | `tile_dev_normal_style_box.tres` |
 | 棋盘面板 StyleBox | `chessboard_panel_style_box.tres` |
 | 蓝图网格 ShaderMaterial | `blueprint_grid_material.tres` |
-| UI 正文字体 FontVariation | `ui_body_font_variation.tres` |
+| 字体变体 FontVariation | `space_grotesk_bold_font_variation.tres` |
 | 锻炉热度 Gradient | `forge_heat_gradient.tres` |
 | 方块合并缩放 Curve | `tile_merge_scale_curve.tres` |
+| 方块悬停动画 Animation | `tile_hover_h_animation.res` |
 | 项目 AudioBusLayout | `project_bus_layout.tres` |
 
-`.res` 等 Godot 资源格式如果采用相同用途，也延续相同文件名主体与角色，只使用实际文件格式的扩展名。
+`.res` 等二进制 Godot 资源延续相同的主体前缀与角色后缀规则，仅扩展名使用实际格式。
 
-Theme、StyleBox、材质和业务配置分别使用对应角色名称，便于搜索和识别。
+Theme、StyleBox、材质、字体变体、动画和音频总线布局分别使用对应角色名称，便于搜索和识别。
 
-候选迁移保留 `project_theme.tres`、`project_bus_layout.tres`，将 `rounded_button_normal.tres` 等名称调整为表中的形式。
+现有 `resource/style/` 下的 `rounded_button_*.tres`、`fonts/*.tres`、`grid|grid_cell|tile/dev/*.tres` 与 `resource/animation/` 下的动画资源按主题 08 同步迁移；`project_theme.tres` 与 `project_bus_layout.tres` 保留现名。
 
 ## 4 目录承载归属，文件名承载用途
 
-建议沿用项目现有的 `assets` 与 `resource` 分工：
+采用 `assets` 与 `resource` 分工，并按资源类别拆分顶层目录：
 
-- `assets` 放图像、音频、字体和着色器源码等素材。
-- `resource` 放项目组织的 Godot 资源与配置；Theme、StyleBox、材质等按职责继续分组。
-- 目录表达领域或页面归属，文件名表达对象、用途和资源角色。
+- `assets` 放原始素材：`texture`、`audio/{bgm,sfx,ambience}`（替代原空的 `music` 与 `sound`）、`fonts`、`shaders`、`data`。
+- `resource` 放 Godot 资源与项目配置：表现类资源按类别拆分为 `theme`、`material`、`font`、`animation`、`bus`（原 `resource/style/` 中的主题、StyleBox 与字体变体按类别分别迁入 `resource/theme/` 与 `resource/font/`）；数据与文案类保持 `config`、`localization`、`schemas`。
+- 目录表达资源类别与页面/组件归属，文件名独立表达主体、变体、状态与资源角色。
 
-建议目录示例：
+规范目录示例：
 
 ```text
 assets/
     texture/ui/menu/title_menu/
         title_menu_background.png
         title_menu_knife_decoration.png
-    audio/sfx/ui/
-        button_confirm_01.wav
+    audio/
+        bgm/
+            title_menu_bgm.ogg
+        sfx/ui/
+            button_confirm_01.wav
+        ambience/
+            forge_ambience_loop.ogg
     shaders/
         blueprint_grid.gdshader
     fonts/
-        ...保留上游字体名称...
+        ...保留上游字体名称与许可证...
 
 resource/
     theme/
@@ -108,10 +115,15 @@ resource/
             button_rounded_pressed_style_box.tres
         title_menu/
             title_menu_theme.tres
+        tile/dev/
+            tile_dev_normal_style_box.tres
     material/ui/
         blueprint_grid_material.tres
     font/
-        ui_body_font_variation.tres
+        space_grotesk_bold_font_variation.tres
+    animation/
+        tile/hover/
+            tile_hover_h_animation.res
     bus/
         project_bus_layout.tres
 ```
@@ -120,7 +132,7 @@ resource/
 
 ## 5 Theme 内部名称与文件名分别约定
 
-| 对象 | 建议规则 | 示例 |
+| 对象 | 规范规则 | 示例 |
 | --- | --- | --- |
 | Theme 文件 | `snake_case` + `_theme` | `title_menu_theme.tres` |
 | Godot 内置控件类型 | 保持引擎规定的名称 | `Button`、`Label`、`PanelContainer` |
@@ -150,3 +162,4 @@ resource/
 | 日期 | 记录 |
 | --- | --- |
 | 2026-12-01 | 讨论素材资产与 `.tres` Theme 等资源命名；核对现有 Theme、StyleBox、AudioBusLayout 及原始素材，提出角色后缀与内部名称建议，尚未实施重命名 |
+| 2026-12-14 | 确认全篇资源与资产命名规范：目录按类别拆分 `resource/theme/`、`resource/font/`、`resource/material/`、`resource/animation/`、`resource/bus/`，音频目录统一为 `assets/audio/{bgm,sfx,ambience}`；`.tres`/`.res` 文件统一采用“主体前缀 + 完整角色后缀”（方案 A）；第三方素材保留上游文件名与许可证；Theme Type Variation 用 `PascalCase`、自定义主题项用 `snake_case` |

@@ -2,13 +2,15 @@
 
 记录日期：2026-12-01。
 
-更新日期：2026-12-11。
+更新日期：2026-12-14。
 
 状态：迁移准备。各主题记录决策状态，本清单组织契约收敛、代码迁移与验收；勾选项按条目说明区分规范确认和代码实施。
 
 核对基线：下列差异保留原迁移准备时的记录。2026-12-07 补充 Ore 视图脚本与遗留场景移除情况。
 
 2026-12-11 补充：[主题 10](10-domain-calculation-and-system-boundaries.md) 已确认纯算法无需强制注册为 System，以及 System 聚焦业务编排的方向；几何 / 合并计算的相关注册和调用已重新核对，尚未迁移。其他代码差异仍沿用各自原基线。
+
+2026-12-14 补充：全部 9 篇规范文档（`01`–`07`、`09`、`10`）均已全篇确认为现行规范，第一批契约收敛全部达成，后续按第二至第七批逐批实施与验收。
 
 ## 1 历史验证基线
 
@@ -33,51 +35,49 @@
 | [主音量命令](../../scripts/cqrs/audio/command/ChangeMasterVolumeCommand.cs)等设置命令 | 同一命令直接改 Model 并调用设置系统应用到引擎 | 按业务入口、系统编排、原子写与引擎应用分开职责，再补设置事件闭环 |
 | [全屏命令](../../scripts/cqrs/graphics/command/ToggleFullscreenCommand.cs) | 接收目标布尔值，实际执行 Set | 与输入类型、引用及测试一起改为表达设置目标的名称 |
 | [棋盘 Model](../../scripts/model/chessboard/ChessboardModel.cs) | `Configure` 同时设置 Profile、重置预算和按需重建格子 | 区分数据约束与业务策略后再拆，保留尺寸与格子数量的一致性 |
-| [几何计算](../../scripts/system/chessboard/ChessboardGeometrySystem.cs)、[合并计算](../../scripts/system/chessboard/ChessboardMergeSystem.cs)与[合并命令](../../scripts/cqrs/chessboard/command/MergeChessboardCommand.cs) | 2026-12-11 核对：计算类仍注册为 System，合并命令经 GetSystem 取得它们，计算后通过命令写回 | 依据主题 10 评估独立领域类 / 计算组件；保留操作语义，调用与缓存装配方式待收敛 |
+| [几何计算](../../scripts/system/chessboard/ChessboardGeometrySystem.cs)、[合并计算](../../scripts/system/chessboard/ChessboardMergeSystem.cs)、[生成计算](../../scripts/system/chessboard/ChessboardSpawnSystem.cs)与[合并命令](../../scripts/cqrs/chessboard/command/MergeChessboardCommand.cs) | 三个纯计算类仍注册为 System 且带 `System` 后缀；几何缓存直接返回可变 `int[][]`，生成依赖后门方法注入 | 按主题 10 迁至 `scripts/domain/chessboard/` 并去掉 `System` 后缀（`ChessboardGeometry`、`ChessboardMerger`、`ChessboardTileSpawner`）；几何返回不可变线表，生成返回 `ChessboardSpawnResult` 并由调用方传入 Utility |
 | [Tile](../../scripts/ui/chessboard/tile/Tile.cs)、[OptionPanel](../../scripts/ui/panel/option_panel/OptionPanel.cs) | 主文件混有样式和动画实现；Tile 持有样式副本，退出钩子目前只解绑信号 | 按实际职责拆 Styles / Animations / Properties，明确播放替换、退出清理和缓存生命周期 |
 | [Tile 场景](../../scenes/ui/chessboard/tile/tile.tscn) | Ore 视图已暂时移除，目前使用 Tile 的 AnimationPlayer 与悬停动画 | 复用已有场景动画，核对输入、播放替换与退出处理；整体表现职责按第五批继续核对 |
-| [.editorconfig](../../.editorconfig)、节点依赖分部和模板 | 未配置完整缩进与大括号规则；私有节点字段有 PascalCase 和 `_camelCase` 两种写法 | 配置格式规则，逐组迁移字段并验证生成代码与节点路径；模板单独检查 |
-| 公共按钮资源（原 `resource/theme/common`）、[菜单装饰](../../assets/texture/ui/menu/title_menu/knife_0.png) | `rounded_button_*.tres` 缺少资源角色后缀，`knife_0.png` 用途不清 | 建立改名映射，同步场景、路径引用与导入信息 |
+| [.editorconfig](../../.editorconfig)、节点依赖分部和模板 | 未配置完整缩进与大括号规则；`UiPage` 模板使用 `_camelCase` 节点字段，生产代码使用 `PascalCase` | 配置格式规则，将模板及少数不一致的 `[GetNode]` 节点字段统一为 `PascalCase` 并验证生成代码与节点路径；模板单独检查 |
+| `resource/style/`、`resource/animation/`、`assets/music\|sound`、[菜单装饰](../../assets/texture/ui/menu/title_menu/knife_0.png) | 样式与字体变体目前混在 `resource/style/`，部分 `.tres`/`.res` 缺少主体前缀与完整角色后缀，`knife_0.png` 用途不清，空音频目录为 `music`/`sound` | 按主题 05 拆分为 `resource/theme/`、`resource/font/`、`resource/material/` 及 `assets/audio/{bgm,sfx,ambience}`；建立改名映射，同步场景、路径引用与导入信息 |
 | 生产代码与模板注释 | 存在名称翻译、迁移过程描述、整段教程和空分部中的占位示例 | 保留契约和原因，操作说明归 README；随所属批次清理 |
 
 ## 3 推荐迁移顺序
 
 每批完成实现和对应验证后再进入下一批。行为修改、纯重命名和整段格式化分别组织差异。
 
-### 第一批：收敛会影响实现的最小契约
+### 第一批：收敛会影响实现的最小契约（规范决策已全部完成）
 
-- [x] 确认职责方向：纯计算、纯规则算法可独立实现，不强制注册为 System；System 优先聚焦业务编排、跨原子步骤协调、状态变更与事件发布（主题 10 的规范确认项）。
-- [ ] 细化算法的调用与装配、System 的执行协调边界，以及 Command、Query 对 Model 的访问边界。
-- [ ] 采用“业务事实由事件交付，本地悬停、输入草稿、布局和动效由组件维护”的范围划分。
-- [ ] 定义首次快照的请求标识、页面会话、状态版本分别解决什么问题，不以请求标识代替版本。
-- [ ] 明确同一棋盘的移动、新局、规则切换和对外快照读取如何排序；建议覆盖整个顶层请求，嵌套原子命令沿当前请求执行。
-- [ ] 定义拒绝、无变化、异常和部分写入失败的结果语义；仅在完成实际变化后发送变化事件，需要结束 UI 等待时另发请求结果。
-- [ ] 结合 [运行日志与错误处理建议](09-logging-and-errors.md)，明确每类请求的异常记录责任、取消结算及初始化失败后的状态；未确认的建议不直接作为实施约束。
-- [ ] 落实已确认的英文诊断与原子步骤日志方向；核对嵌套执行追踪入口，确定请求和步骤标识、输入输出、随机决策及文件保留策略，具体采集方案先按 09 的状态收敛。
-- [ ] 明确 UI 主线程投递入口和退出检查；节点更新显式投递至 Godot 主线程。
+- [x] 确认职责方向与领域计算剥离（[主题 10](10-domain-calculation-and-system-boundaries.md)）：纯计算/纯规则算法独立放 `scripts/domain/<domain>/`、不注册 System 且去 `System` 后缀；几何缓存不可变，生成返回 `ChessboardSpawnResult` 并由调用方传入 Utility；System 聚焦编排且仅允许持有非业务执行态。
+- [x] 确认 Command / Query 三层分层与访问边界（[主题 02](02-command-query-granularity.md)）及 Model 边界（[主题 04](04-model-responsibility-and-boundaries.md)）：入口命令仅路由、操作命令不发事件、原子读写唯一访问 Model；剥离 `Configure` 预算重置策略；移除空壳 `GridCellsModel`/`TilesModel`；`StateVersion` 按顶层有效变更递增 1。
+- [x] 确认顶层执行门、并发串行与失败恢复（[主题 10](10-domain-calculation-and-system-boundaries.md)）：`ChessboardOperationGate` 串行排队、`AsyncLocal` 上下文防嵌套自锁、禁重入顶层入口、Gate 内提交后按序发事件；写前轻量 `ChessboardMemento` 异常自动回滚；写入前可取消、纯内存提交期不可打断；顶层入口产出 `Applied`/`NoChange`/`Rejected(reason)`/`Canceled`/`Failed`。
+- [x] 确认日志与错误处理策略（[主题 09](09-logging-and-errors.md)）：三分法与单点异常记录、双端 Appender 过滤（控制台 Dev Debug/Release Info，文件常开 CQRS Trace）、`yyyyMMdd_HHmmss_fff_<pid>.log` 与 20 会话/10 MB/100 MB 容量、Command 双记录 + Query 单记录、UI 三级初始化失败、控制台边界及退出先收尾后 Flush/Dispose。
+- [x] 确认业务事实 vs 本地展示状态边界、首次快照与三标识分工、载荷不可变及统一请求结果事件（[主题 01](01-ui-event-cqrs.md)）：`pageSessionId` 拦截旧会话回调、`requestId` 匹配回执、`stateVersion` 防旧快照倒退；完整快照优先且共享集合用 `ImmutableArray<T>`；所有顶层入口统一发轻量请求结果事件（方案 A）。
+- [x] 确认 UI 主线程投递、初始化中途退出防呆、展示导航、动画期单槽输入预缓存及 Grid 扩缩方案（[主题 01](01-ui-event-cqrs.md) / [主题 06](06-ui-presentation-and-style-ownership.md)）。
+- [ ] 实施前工程核对：确认框架 CQRS 公共执行入口/基类扩展点，落实主题 09 的嵌套步骤追踪与 `requestId`/`stepId`/`parentStepId` 传播。
 
-产物：更新对应规范中的实施决定，并为相关边界安排验收用例。执行机制按当前业务边界设计。
+产物：全部规范文档已确认定案；完成上述框架追踪扩展点核对后，即刻进入第二批实施。
 
 ### 第二批：迁移棋盘完整链路
 
-- [ ] 增加快照请求命令、系统交付入口和快照就绪事件；类型名称在本批确定。
-- [ ] 页面先订阅、准备局部展示资源，再请求初始快照；资源未就绪时收到的业务快照按契约暂存。
-- [ ] 移除页面主动查询业务状态的刷新通路，首次展示和后续变化共用事件适配与渲染入口。
-- [ ] 保护公共事件快照的集合所有权，并区分域内计算用副本与多个消费者共享的快照。
-- [ ] 落实顶层顺序和读取边界，覆盖移动、重开、规则切换、快照请求及控制台入口。
-- [ ] 按实际组合需求补剩余次数、单格等细粒度 Command / Query；保留整盘操作，派生属性不增加独立可写副本。
-- [ ] 依据主题 10 评估几何、合并计算的独立实现，按确定范围调整操作命令依赖、系统注册与相关测试；保持计算规则、移动轨迹和业务事件语义，具体类型名与缓存策略在实施前明确。
-- [ ] 保持 `ChessboardModel` 为当前棋盘事实的拥有者，评估 `Configure` 中预算重置的归属；`GridCellsModel`、`TilesModel` 先记录状态归属，不因已有空文件而制造第二份事实。
+- [ ] 增加 `RequestChessboardSnapshotCommand`、系统交付入口、`ChessboardSnapshotReadyEvent` 与轻量 `ChessboardRequestResultEvent`（覆盖 `Applied`/`NoChange`/`Rejected`/`Canceled`/`Failed`）。
+- [ ] 页面进场严格按「递增 `pageSessionId` → 订阅 → 等架构与展示资源就绪 → 请求快照」顺序执行；初始化中途退出或迟到主线程回调按 `IsInstanceValid && IsInsideTree && session == _pageSessionId` 拦截；旧版本快照不覆盖高版本状态。
+- [ ] 移除页面主动查询 `GetChessboardQuery` 与 `SendMoveAsync` 的 `try/finally CompleteMoveRequest` 等待逻辑，统一通过快照就绪、变化事件与请求结果事件闭环驱动，并保持单槽输入预缓存与重置立即打断清空。
+- [ ] 保护公共事件快照的集合所有权（`ChessboardView.Cells`、`Movements` 改用 `ImmutableArray<T>` 等不可变集合），区分域内计算缓冲与共享事件快照。
+- [ ] 落实 `ChessboardOperationGate` 串行排队、`AsyncLocal` 上下文、内部无门步骤拆分（如 `ApplyProfileAsync` 不重入顶层 `StartAsync`）、写前 `ChessboardMemento` 自动回滚与 Gate 内按序发布事件，覆盖移动、重开、规则切换、快照请求及控制台入口。
+- [ ] 将 `SetChessboardRulesCommand` 的开发环境准入判定移入业务 System，使入口命令保持纯粹路由并统一产出拒绝结果。
+- [ ] 按实际组合需求补剩余次数、单格写入（配合 `ChessboardSpawnResult`）等细粒度 Command / Query；保留整盘操作，派生属性不增加独立可写副本。
+- [ ] 按主题 10 将 `ChessboardGeometrySystem`、`ChessboardMergeSystem`、`ChessboardSpawnSystem` 迁至 `scripts/domain/chessboard/` 并去掉 `System` 后缀（`ChessboardGeometry`、`ChessboardMerger`、`ChessboardTileSpawner`），几何缓存改为不可变只读线表，Utility 由调用方传入，移除测试注入后门并同步更新命令与测试。
+- [ ] 在 `ChessboardModel` 中新增按顶层有效变更递增 1 的 `StateVersion` 与轻量 `ChessboardMemento`；将 `Configure` 中的预算重置剥离至 `ChessboardStartSystem` 显式组合；移除未注册的空壳 `GridCellsModel` 与 `TilesModel`。
 
-验收：真实分发链路中的写入先于通知；无效移动不生成、不扣次数、不伪报变化；首帧无需视图查询；旧快照和退出后的回调不更新新会话；共享载荷不能被订阅者改写。
+验收：真实分发链路中的写入先于通知；无效移动不生成、不扣次数、不伪报变化但产出拒绝结果事件；首帧无需视图查询；旧快照和退出后的回调不更新新会话；共享载荷不能被订阅者改写；中途异常自动回滚无残留。
 
 先实施首次展示的事件闭环，再补执行顺序、载荷与生命周期边界。
 
 ### 第三批：迁移菜单导航
 
-- [ ] 移除 TitleMenu 的三个 CLR 请求事件及 MainPage 的相应订阅。
-- [ ] 明确纯展示导航的调用方式。建议菜单发送导航意图命令，交给展示导航协调能力处理，再由主页消费导航事件；这一建议需在本批写入实施决定。
-- [ ] 导航事件传递视图标识等数据，业务或协调层不持有 Godot 节点；主页保留镜头目标和全页呈现时序。
+- [ ] 移除 `TitleMenu` 的三个 CLR 请求事件及 `MainPage` 的相应订阅。
+- [ ] 按 [主题 06](06-ui-presentation-and-style-ownership.md) 已确认的方案 A 落地展示导航通道：菜单发送 `NavigateMainPageSectionCommand(section)` → 轻量导航协调器/系统（不持有任何 Godot 节点）→ 发布 `MainPageSectionChangedEvent(section)` → `MainPage.Events.cs` 消费事件并驱动镜头移至对应房间锚点。
 - [ ] 统一检查开始游戏、返回主菜单、打开与关闭设置弹窗等入口，保留原有交互结果。
 
 验收：继续、图鉴、选项、返回及打开棋盘均可用；UI 不发布自定义请求事件；反复打开、关闭页面不累积订阅。
@@ -107,11 +107,12 @@
 
 ### 第六批：统一名称、资源与格式
 
-- [ ] 私有节点字段统一为 `_camelCase`，同步 `nameof`、所有分部和生成器输入；场景节点名称保持明确的 PascalCase。
+- [ ] 将 `UiPage` 模板及少数不一致的 `[GetNode]` 私有节点字段统一为 `PascalCase`（与场景节点同名），同步 `nameof`、所有分部和生成器输入；普通私有字段与 `private static readonly` 统一 `_camelCase`，`const` 为 `PascalCase`。
 - [ ] 统一命令语义，例如 `ToggleFullscreenCommand` 改用 Set 名称，`MoveCommand` 及输入补足棋盘领域语义；保持命名空间与目录一致。
-- [ ] 将 `rounded_button_<state>.tres` 迁移为 `button_rounded_<state>_style_box.tres`，将 `knife_0.png` 改为表达菜单装饰用途的名称；保留 `project_theme.tres`、`project_bus_layout.tres` 和上游字体名称。
+- [ ] 按主题 05 拆分并迁移资源目录：将 `resource/style/` 内容按类型迁入 `resource/theme/` 与 `resource/font/`，将空的 `assets/music/`、`assets/sound/` 整理为 `assets/audio/{bgm,sfx,ambience}`。
+- [ ] `.tres`/`.res` 资源统一为“主体前缀 + 完整角色后缀”（如 `button_rounded_<state>_style_box.tres`、`tile_dev_normal_style_box.tres`、`space_grotesk_bold_font_variation.tres`、`tile_hover_h_animation.res`），将 `knife_0.png` 改为表达菜单装饰用途的名称；保留 `project_theme.tres`、`project_bus_layout.tres` 和上游字体名称及许可证。
 - [ ] 每项资源改名维护旧路径、新路径及引用清单，保留正确的资源身份，同步场景、配置、代码字符串和导入关系。
-- [ ] 保留已有分析器配置，补充 C# 四空格、Allman、大括号、LF 和行尾规则；JSON / YAML 等按各自文件类型配置。
+- [ ] 保留已有分析器配置，在 `.editorconfig` 补充 C# 四空格、Allman、控制流强制大括号、LF 和行尾规则；JSON / YAML 等按各自文件类型配置；不开启 `CS1591`。
 - [ ] 单独检查标记为生成代码的 C# 模板及 `.cs.template`，同时覆盖 UiPage 模板；GDScript 按自身格式维护，不套用 C# 缩进规则。
 - [ ] 缩进与格式整理独立进行，排除第三方和生成输出；已改过的逻辑再次验证后再扩大格式化范围。
 
@@ -133,4 +134,4 @@
 
 ## 5 当前推进顺序
 
-先收敛第一批契约，再从棋盘首次快照的事件闭环开始实施。
+全部规范契约已确认完毕；先完成第一批最后一项框架 CQRS 追踪扩展点核对，随后即可从第二批棋盘完整链路开始实施（或先提交本轮架构规范确认记录）。

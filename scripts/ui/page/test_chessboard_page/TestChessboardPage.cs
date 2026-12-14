@@ -11,11 +11,8 @@ using Bladesmith2048.scripts.ui.chessboard.tile;
 namespace Bladesmith2048.scripts.ui.page.test_chessboard_page;
 
 /// <summary>
-///     2048 棋盘页面：把输入翻译成命令，把事件翻成方块渲染。
+///     2048 棋盘页面：把输入桥接为入口命令，完全通过事件驱动渲染与等待解除。
 /// </summary>
-/// <remarks>
-///     页面不持有棋盘状态：读数走 <c>GetChessboardQuery</c>，变化靠 <see cref="ChessboardChangedEvent" />。
-/// </remarks>
 [Log]
 [ContextAware]
 [AutoUiPage(nameof(UiKey.Chessboard), nameof(UiLayer.Page))]
@@ -31,7 +28,8 @@ public partial class TestChessboardPage : Control, IController, IUiPageBehaviorP
     {
         __InjectGetNodes_Generated();
 
-        // 状态就绪前不接输入：_Ready 里先关掉，ReadyAsync 渲染完再开
+        // 进场顺序：递增页面会话 → 屏蔽输入 → 绑定局部控件 → 先建事件订阅 → 异步就绪并请求快照
+        var session = ++_pageSessionId;
         SetProcessInput(false);
 
         // 窗口尺寸变了要把格子坐标重算一遍，否则方块会错位
@@ -39,16 +37,23 @@ public partial class TestChessboardPage : Control, IController, IUiPageBehaviorP
         SyncBlueprintBackground();
         BindBlueprintToolbar();
 
-        RegisterEvents();
+        RegisterEvents(session);
 
-        _ = ReadyAsync();
+        _ = ReadyAsync(session);
     }
 
     public override void _ExitTree()
     {
+        _pageSessionId++;
+        _pendingSnapshotRequestId = null;
+        _pendingMoveRequestId = null;
+        _moveRequestPending = false;
         UnbindBlueprintToolbar();
         if (IsConnected(SignalName.Resized, Callable.From(OnResized)))
+        {
             Resized -= OnResized;
+        }
+
         _renderQueue.Clear();
         _queuedDirection = null;
         CancelActiveMove();

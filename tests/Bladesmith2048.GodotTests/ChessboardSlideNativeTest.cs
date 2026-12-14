@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Reflection;
 using Bladesmith2048.scripts.cqrs.chessboard.events;
 using Bladesmith2048.scripts.cqrs.chessboard.query.result;
@@ -26,6 +27,7 @@ public sealed class ChessboardSlideNativeTest : INativeTest
         await VerifyMergeAndBufferedInput(context, page, (ChessboardSwipeNativeTest.CommandProbe)(object)dispatch);
         await VerifyOrderedEvents(context, page);
         await VerifyResetAndResize(context, page);
+        VerifySnapshotVersionGuard(context, page);
 
         var before = Field<ChessboardView>(page, "_displayedView");
         var after = View((12, 16), (3, 2), (4, 2));
@@ -117,6 +119,26 @@ public sealed class ChessboardSlideNativeTest : INativeTest
         context.Equal(2, Layer(page).GetChildCount(), "resize also completes the pending spawn");
     }
 
+    private static void VerifySnapshotVersionGuard(NativeTestContext context, ChessboardSwipeTestPage page)
+    {
+        var current = View(stateVersion: 12, (0, 16), (3, 2));
+        Apply(page, new ChessboardChangedEvent { View = current });
+        context.Equal("16", Tiles(page)[0]!.Text, "newer version event renders normally");
+
+        // 模拟初始化期迟到的旧版本快照：StateVersion=11 < _lastAppliedVersion=12 必须丢弃
+        SetField(page, "_pendingSnapshotRequestId", "req-stale-snap");
+        Invoke(page, "ReceiveSnapshot", new ChessboardSnapshotReadyEvent
+        {
+            RequestId = "req-stale-snap",
+            StateVersion = 11,
+            ProfileId = ChessboardProfile.Classic4Endless.Id,
+            View = View(stateVersion: 11, (5, 32))
+        });
+
+        context.Equal("16", Tiles(page)[0]!.Text, "stale snapshot must not overwrite newer board state");
+        context.True(Tiles(page)[5] is null, "stale snapshot tiles must not be created");
+    }
+
     private static ChessboardSwipeTestPage CreatePage(NativeTestContext context)
     {
         var viewport = context.AddNode(new SubViewport { Size = new Vector2I(1000, 800) });
@@ -158,17 +180,27 @@ public sealed class ChessboardSlideNativeTest : INativeTest
         return scene;
     }
 
-    private static ChessboardView View(params (int Index, int Value)[] tiles)
+    private static ChessboardView View(params (int Index, int Value)[] tiles) =>
+        View(stateVersion: 0, tiles);
+
+    private static ChessboardView View(long stateVersion, params (int Index, int Value)[] tiles)
     {
         var cells = new int[16];
         foreach (var tile in tiles)
             cells[tile.Index] = tile.Value;
-        return new ChessboardView { Rows = 4, Cols = 4, Cells = cells, Remaining = -1 };
+        return new ChessboardView
+        {
+            Rows = 4,
+            Cols = 4,
+            Cells = [.. cells],
+            Remaining = -1,
+            StateVersion = stateVersion
+        };
     }
 
     private static ChessboardChangedEvent Move(ChessboardView before, ChessboardView after,
         params ChessboardTileMovement[] movements) => new()
-        { View = after, PreviousView = before, Movements = movements };
+        { View = after, PreviousView = before, Movements = [.. movements] };
 
     private static Tile?[] Tiles(TestChessboardPage page) => Field<Tile?[]>(page, "_tiles");
     private static Control Layer(TestChessboardPage page) => Field<Control>(page, "TileLayer");

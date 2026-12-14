@@ -8,10 +8,10 @@ public partial class TestChessboardPage
     private bool CanAnimateMove(ChessboardChangedEvent @event)
     {
         var before = @event.PreviousView;
-        if (before is null || _displayedView is null || @event.Movements.Count == 0
+        if (before is null || _displayedView is null || @event.Movements.IsDefaultOrEmpty
             || before.Rows != _displayedView.Rows || before.Cols != _displayedView.Cols
             || @event.View.Rows != before.Rows || @event.View.Cols != before.Cols
-            || !_displayedView.Cells.AsSpan().SequenceEqual(before.Cells)
+            || !_displayedView.Cells.AsSpan().SequenceEqual(before.Cells.AsSpan())
             || _tiles.Length != before.CellCount)
             return false;
 

@@ -1,26 +1,28 @@
-using GFramework.Core.Abstractions.Environment;
-using GFramework.Core.Command;
-using Bladesmith2048.scripts.constants;
 using Bladesmith2048.scripts.cqrs.chessboard.command.input;
+using Bladesmith2048.scripts.framework.execution;
 using Bladesmith2048.scripts.system.chessboard;
+using GFramework.Core.Command;
 
 namespace Bladesmith2048.scripts.cqrs.chessboard.command;
 
 /// <summary>
-///     开发环境切换棋盘规则预设；生产环境直接忽略。事件由 <see cref="ChessboardStartSystem" /> 广播。
+///     切换棋盘规则入口命令：纯路由转发至 <see cref="ChessboardStartSystem" />，
+///     开发环境准入校验由业务系统统一判定并产出结果事件。
 /// </summary>
-/// <remarks>必须是异步命令：Godot 侧禁止同步 CQRS 入口。</remarks>
-public sealed class SetChessboardRulesCommand(SetChessboardRulesCommandInput input)
-    : AbstractAsyncCommand<SetChessboardRulesCommandInput>(input)
+public sealed class SetChessboardRulesCommand(SetChessboardRulesCommandInput input, string? requestId = null)
+    : AbstractAsyncCommand<SetChessboardRulesCommandInput>(input), IIdentifiableRequest, ITraceSummaryProvider
 {
-    protected override async Task OnExecuteAsync(SetChessboardRulesCommandInput input)
-    {
-        var environment = this.GetService<IEnvironment>();
-        if (!string.Equals(environment?.Name, GameConstants.Development, StringComparison.Ordinal))
-            return;
+    private readonly SetChessboardRulesCommandInput _input = input;
 
+    public string RequestId { get; } = string.IsNullOrWhiteSpace(requestId)
+        ? ExecutionTraceScope.NewRequestId()
+        : requestId;
+
+    public IReadOnlyDictionary<string, object?> GetInputSummary() =>
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["profileId"] = _input.ProfileId };
+
+    protected override async Task OnExecuteAsync(SetChessboardRulesCommandInput input) =>
         await this.GetSystem<ChessboardStartSystem>()!
-            .ApplyProfileAsync(input.ProfileId)
+            .ApplyProfileAsync(input.ProfileId, RequestId)
             .ConfigureAwait(false);
-    }
 }

@@ -1,7 +1,6 @@
 using Bladesmith2048.scripts.enums.element;
 using Bladesmith2048.scripts.model.chessboard;
 using Bladesmith2048.scripts.framework.random;
-using Bladesmith2048.scripts.system.chessboard;
 
 
 namespace Bladesmith2048.Tests;
@@ -33,10 +32,10 @@ public class SeedSystemTests
         var seedSystem = new GameRandom();
         seedSystem.Reseed(seed);
 
-        var spawn = Boards.SpawnSystem(seedSystem.Random);
+        var catalog = Boards.CreateRecipeCatalog();
         var cells = new ChessboardTile[16];
-        spawn.TrySpawn(cells, ChessboardProfile.Classic4Endless.TwoChance);
-        spawn.TrySpawn(cells, ChessboardProfile.Classic4Endless.TwoChance);
+        Boards.TrySpawn(cells, ChessboardProfile.Classic4Endless.TwoChance, seedSystem.Random, catalog);
+        Boards.TrySpawn(cells, ChessboardProfile.Classic4Endless.TwoChance, seedSystem.Random, catalog);
 
         var model = new ChessboardModel();
         model.SetCells(cells);

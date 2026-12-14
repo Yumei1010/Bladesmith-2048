@@ -1,11 +1,10 @@
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.move_direction;
-using Bladesmith2048.scripts.model.chessboard;
-using Bladesmith2048.scripts.system.chessboard;
 
 namespace Bladesmith2048.Tests;
 
 /// <summary>
-///     几何系统测试：线表数量/长度、每方向覆盖全格子、方位向量与按尺寸缓存。
+///     几何纯领域算法测试：线表数量/长度、每方向覆盖全格子、方位向量与按尺寸不可变缓存。
 /// </summary>
 public class ChessboardGeometrySystemTests
 {
@@ -15,8 +14,6 @@ public class ChessboardGeometrySystemTests
     private static readonly MoveDirection[] Diagonal =
         [MoveDirection.LeftUp, MoveDirection.LeftDown, MoveDirection.RightUp, MoveDirection.RightDown];
 
-    private static readonly ChessboardGeometrySystem Geometry = new();
-
     [Fact]
     public void Square4_OrthogonalHasFourLinesOfLengthFour()
     {
@@ -25,7 +22,7 @@ public class ChessboardGeometrySystemTests
 
         foreach (var direction in Orthogonal)
         {
-            var lines = Geometry.Lines(rows, cols, direction);
+            var lines = ChessboardGeometry.Lines(rows, cols, direction);
 
             Assert.Equal(4, lines.Length);
             Assert.All(lines, line => Assert.Equal(4, line.Length));
@@ -39,7 +36,7 @@ public class ChessboardGeometrySystemTests
         const int cols = 4;
 
         foreach (var direction in Diagonal)
-            Assert.Equal(7, Geometry.Lines(rows, cols, direction).Length);
+            Assert.Equal(7, ChessboardGeometry.Lines(rows, cols, direction).Length);
     }
 
     [Fact]
@@ -50,7 +47,7 @@ public class ChessboardGeometrySystemTests
 
         foreach (var direction in new[] { MoveDirection.Up, MoveDirection.Down })
         {
-            var lines = Geometry.Lines(rows, cols, direction);
+            var lines = ChessboardGeometry.Lines(rows, cols, direction);
 
             Assert.Equal(5, lines.Length);                       // 每列一条线
             Assert.All(lines, line => Assert.Equal(4, line.Length));
@@ -58,7 +55,7 @@ public class ChessboardGeometrySystemTests
 
         foreach (var direction in new[] { MoveDirection.Left, MoveDirection.Right })
         {
-            var lines = Geometry.Lines(rows, cols, direction);
+            var lines = ChessboardGeometry.Lines(rows, cols, direction);
 
             Assert.Equal(4, lines.Length);                       // 每行一条线
             Assert.All(lines, line => Assert.Equal(5, line.Length));
@@ -72,7 +69,7 @@ public class ChessboardGeometrySystemTests
         const int cols = 5;
 
         foreach (var direction in Diagonal)
-            Assert.Equal(4 + 5 - 1, Geometry.Lines(rows, cols, direction).Length);
+            Assert.Equal(4 + 5 - 1, ChessboardGeometry.Lines(rows, cols, direction).Length);
     }
 
     [Fact]
@@ -84,7 +81,7 @@ public class ChessboardGeometrySystemTests
 
         foreach (var direction in Enum.GetValues<MoveDirection>())
         {
-            var covered = Geometry.Lines(rows, cols, direction)
+            var covered = ChessboardGeometry.Lines(rows, cols, direction)
                 .SelectMany(static line => line)
                 .Order()
                 .ToArray();
@@ -98,29 +95,31 @@ public class ChessboardGeometrySystemTests
     {
         const int rows = 3;
         const int cols = 4;
-        var line = Geometry.Lines(rows, cols, MoveDirection.Up).Single(candidate => candidate.Contains(0 * cols + 2));
+        var line = ChessboardGeometry.Lines(rows, cols, MoveDirection.Up).Single(candidate => candidate.Contains(0 * cols + 2));
 
         // Up 的线从最上排出发，向下逐个相邻，且长度等于行数
         Assert.Equal(new[] { 2, 6, 10 }, line);
     }
 
     [Fact]
-    public void Lines_ReturnSameArrayForSameSize()
+    public void Lines_ReturnSameImmutableBackingArrayForSameSize()
     {
-        Assert.Same(
-            Geometry.Lines(4, 4, MoveDirection.Left),
-            Geometry.Lines(4, 4, MoveDirection.Left));
+        var firstDirection = ChessboardGeometry.Lines(4, 4, MoveDirection.Left);
+        var secondDirection = ChessboardGeometry.Lines(4, 4, MoveDirection.Left);
+        Assert.True(firstDirection.Equals(secondDirection));
 
-        Assert.Same(Geometry.Lines(4, 4), Geometry.Lines(4, 4));
+        var firstAll = ChessboardGeometry.Lines(4, 4);
+        var secondAll = ChessboardGeometry.Lines(4, 4);
+        Assert.True(firstAll.Equals(secondAll));
     }
 
     [Fact]
     public void Lines_AreIndependentBetweenSizes()
     {
-        var small = Geometry.Lines(4, 4, MoveDirection.Up);
-        var large = Geometry.Lines(5, 5, MoveDirection.Up);
+        var small = ChessboardGeometry.Lines(4, 4, MoveDirection.Up);
+        var large = ChessboardGeometry.Lines(5, 5, MoveDirection.Up);
 
-        Assert.NotSame(small, large);
+        Assert.False(small.Equals(large));
         Assert.Equal(4, small.Length);
         Assert.Equal(5, large.Length);
     }
@@ -128,7 +127,7 @@ public class ChessboardGeometrySystemTests
     [Fact]
     public void VectorOf_CoversAllDirectionsWithDistinctVectors()
     {
-        var vectors = Enum.GetValues<MoveDirection>().Select(ChessboardGeometrySystem.VectorOf).ToArray();
+        var vectors = Enum.GetValues<MoveDirection>().Select(ChessboardGeometry.VectorOf).ToArray();
 
         Assert.All(vectors, static vector => Assert.NotEqual((0, 0), vector));
         Assert.Equal(vectors.Length, vectors.Distinct().Count());
@@ -139,6 +138,6 @@ public class ChessboardGeometrySystemTests
     [InlineData(4, 17)]
     public void Lines_RejectOutOfRangeSize(int rows, int cols)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => Geometry.Lines(rows, cols));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ChessboardGeometry.Lines(rows, cols));
     }
 }

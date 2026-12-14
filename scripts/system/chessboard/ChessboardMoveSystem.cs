@@ -1,3 +1,4 @@
+using System.Threading;
 using Bladesmith2048.scripts.constants;
 using Bladesmith2048.scripts.cqrs.chessboard.command;
 using Bladesmith2048.scripts.cqrs.chessboard.command.input;
@@ -8,66 +9,137 @@ using Bladesmith2048.scripts.cqrs.chessboard.query.result;
 using Bladesmith2048.scripts.enums.move_direction;
 using Bladesmith2048.scripts.enums.move_outcome;
 using Bladesmith2048.scripts.framework.events;
+using Bladesmith2048.scripts.framework.execution;
+using Bladesmith2048.scripts.model.chessboard;
 using GFramework.Core.Systems;
 
 namespace Bladesmith2048.scripts.system.chessboard;
 
 /// <summary>
-///     棋盘移动系统：一回合的业务判定与编排，处理完广播 <see cref="ChessboardChangedEvent" />。
+///     棋盘移动系统：在 <see cref="ChessboardOperationGate" /> 内完成准入判定、写前 Memento 备份、
+///     合并、生成、扣次数、版本递增与门内按序事件发布；中途异常自动原子回滚。
 /// </summary>
-/// <remarks>
-///     <para>本系统不引用任何其它系统：读走查询、算走命令（<see cref="MergeChessboardCommand" /> /
-///     <see cref="SpawnChessboardTileCommand" /> / <see cref="ConsumeChessboardMoveCommand" />），
-///     Model 同时充当各步骤之间交换数据的媒介。</para>
-///     <para>时序要求：每个嵌套命令都要 await 完再查询，否则会读到中间态；
-///     被顶死时（合并前后盘面一致）不生成、不扣次数、不发事件。</para>
-/// </remarks>
 public sealed class ChessboardMoveSystem : AbstractSystem
 {
-    /// <inheritdoc />
+    private ChessboardOperationGate _gate = null!;
+
     protected override void OnInit()
     {
+        _gate = this.GetUtility<ChessboardOperationGate>() ?? new ChessboardOperationGate();
     }
 
     /// <summary>
-    ///     走一步：判定 → 合并 → 生成 → 扣次数 → 广播变化。
+    ///     走一步：串行进门 → 判定 → 备份 → 合并 → 生成 → 扣次数 → 递增版本 → 广播事件。
     /// </summary>
-    /// <param name="direction">移动方向。</param>
-    /// <returns>移动结果；只有 <see cref="MoveOutcome.Moved" /> 会写库并广播。</returns>
-    public async Task<MoveOutcome> TryMoveAsync(MoveDirection direction)
+    public Task<MoveOutcome> TryMoveAsync(
+        MoveDirection direction,
+        string? requestId = null,
+        CancellationToken cancellationToken = default)
     {
-        var state = await this.SendQueryAsync(new GetChessboardTilesQuery()).ConfigureAwait(false);
-
-        if (!state.Profile.Allows(direction))
-            return MoveOutcome.DirectionNotAllowed;
-
-        if (!state.CanMove)
-            return MoveOutcome.NoMovesLeft;
-
-        var merge = await this.SendCommandAsync(
-            new MergeChessboardCommand(new MoveCommandInput { Direction = direction })).ConfigureAwait(false);
-        if (!merge.Moved)
-            return MoveOutcome.Blocked;
-
-        await this.SendCommandAsync(new SpawnChessboardTileCommand()).ConfigureAwait(false);
-        await this.SendCommandAsync(new ConsumeChessboardMoveCommand()).ConfigureAwait(false);
-
-        var final = await this.SendQueryAsync(new GetChessboardTilesQuery()).ConfigureAwait(false);
-        Publish(state, final, merge);
-        return MoveOutcome.Moved;
+        var effectiveRequestId = ResolveRequestId(requestId);
+        return TryMoveGatedAsync(direction, effectiveRequestId, cancellationToken);
     }
 
-    /// <summary>广播棋盘变化；单测里手工装配的系统没有架构上下文，此时跳过广播。</summary>
-    private void Publish(ChessboardTilesView before, ChessboardTilesView state, ChessboardMergeResult merge)
+    private async Task<MoveOutcome> TryMoveGatedAsync(
+        MoveDirection direction,
+        string requestId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _gate.ExecuteAsync(
+                _ => ExecuteMoveInsideGateAsync(direction, requestId),
+                cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            PublishResult(requestId, OperationOutcome.Canceled, "Canceled");
+            throw;
+        }
+    }
+
+    private async Task<MoveOutcome> ExecuteMoveInsideGateAsync(MoveDirection direction, string requestId)
+    {
+        var before = await this.SendQueryAsync(new GetChessboardTilesQuery()).ConfigureAwait(false);
+
+        if (!before.Profile.Allows(direction))
+        {
+            PublishResult(requestId, OperationOutcome.Rejected, "DirectionNotAllowed");
+            return MoveOutcome.DirectionNotAllowed;
+        }
+
+        if (!before.CanMove)
+        {
+            PublishResult(requestId, OperationOutcome.Rejected, "NoMovesLeft");
+            return MoveOutcome.NoMovesLeft;
+        }
+
+        var memento = await this.SendQueryAsync(new CaptureChessboardMementoQuery()).ConfigureAwait(false);
+        try
+        {
+            var merge = await this.SendCommandAsync(
+                new MergeChessboardCommand(new MoveCommandInput { Direction = direction })).ConfigureAwait(false);
+            if (!merge.Moved)
+            {
+                PublishResult(requestId, OperationOutcome.NoChange, "Blocked");
+                return MoveOutcome.Blocked;
+            }
+
+            await this.SendCommandAsync(new SpawnChessboardTileCommand()).ConfigureAwait(false);
+            await this.SendCommandAsync(new ConsumeChessboardMoveCommand()).ConfigureAwait(false);
+            await this.SendCommandAsync(new AdvanceChessboardVersionCommand()).ConfigureAwait(false);
+
+            var final = await this.SendQueryAsync(new GetChessboardTilesQuery()).ConfigureAwait(false);
+            PublishChanged(before, final, merge);
+            PublishResult(requestId, OperationOutcome.Applied, null);
+            return MoveOutcome.Moved;
+        }
+        catch
+        {
+            await this.SendCommandAsync(new RestoreChessboardMementoCommand { Memento = memento }).ConfigureAwait(false);
+            PublishResult(requestId, OperationOutcome.Failed, "InternalError");
+            throw;
+        }
+    }
+
+    private void PublishChanged(ChessboardTilesView before, ChessboardTilesView state, ChessboardMergeResult merge)
     {
         if (Context is null)
+        {
             return;
+        }
 
         this.SendEvent(ChannelConstants.Gameplay, new ChessboardChangedEvent
         {
-            View = ChessboardView.From(state.Tiles, state.Rows, state.Cols, state.Remaining),
-            PreviousView = ChessboardView.From(before.Tiles, before.Rows, before.Cols, before.Remaining),
+            View = ChessboardView.From(state.Tiles, state.Rows, state.Cols, state.Remaining, state.StateVersion),
+            PreviousView = ChessboardView.From(
+                before.Tiles,
+                before.Rows,
+                before.Cols,
+                before.Remaining,
+                before.StateVersion),
             Movements = merge.Movements
         });
     }
+
+    private void PublishResult(string requestId, OperationOutcome outcome, string? reason)
+    {
+        if (Context is null)
+        {
+            return;
+        }
+
+        this.SendEvent(ChannelConstants.Gameplay, new ChessboardRequestResultEvent
+        {
+            RequestId = requestId,
+            Operation = nameof(MoveCommand),
+            Outcome = outcome,
+            Reason = reason
+        });
+    }
+
+    private static string ResolveRequestId(string? requestId) =>
+        !string.IsNullOrWhiteSpace(requestId)
+            ? requestId
+            : ExecutionTraceScope.CurrentRequestId ?? ExecutionTraceScope.NewRequestId();
 }

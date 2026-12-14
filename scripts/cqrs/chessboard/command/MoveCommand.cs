@@ -1,15 +1,27 @@
-using GFramework.Core.Command;
 using Bladesmith2048.scripts.cqrs.chessboard.command.input;
+using Bladesmith2048.scripts.framework.execution;
 using Bladesmith2048.scripts.system.chessboard;
+using GFramework.Core.Command;
 
 namespace Bladesmith2048.scripts.cqrs.chessboard.command;
 
 /// <summary>
-///     走一步：交给 <see cref="ChessboardMoveSystem" />，事件由系统广播。
+///     移动业务入口命令：纯路由转发至 <see cref="ChessboardMoveSystem" />。
 /// </summary>
-/// <remarks>必须是异步命令：Godot 侧禁止同步 CQRS 入口。</remarks>
-public sealed class MoveCommand(MoveCommandInput input) : AbstractAsyncCommand<MoveCommandInput>(input)
+public sealed class MoveCommand(MoveCommandInput input, string? requestId = null)
+    : AbstractAsyncCommand<MoveCommandInput>(input), IIdentifiableRequest, ITraceSummaryProvider
 {
+    private readonly MoveCommandInput _input = input;
+
+    public string RequestId { get; } = string.IsNullOrWhiteSpace(requestId)
+        ? ExecutionTraceScope.NewRequestId()
+        : requestId;
+
+    public IReadOnlyDictionary<string, object?> GetInputSummary() =>
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["direction"] = _input.Direction.ToString() };
+
     protected override async Task OnExecuteAsync(MoveCommandInput input) =>
-        await this.GetSystem<ChessboardMoveSystem>()!.TryMoveAsync(input.Direction).ConfigureAwait(false);
+        await this.GetSystem<ChessboardMoveSystem>()!
+            .TryMoveAsync(input.Direction, RequestId)
+            .ConfigureAwait(false);
 }

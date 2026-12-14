@@ -47,7 +47,7 @@ public class ChessboardModelTests
     }
 
     [Fact]
-    public void Configure_SameSize_KeepsCellsAndResetsBudget()
+    public void Configure_SameSize_KeepsCellsAndDoesNotImplicitlyResetBudget()
     {
         var model = new ChessboardModel();
         model.SetCell(0, new ChessboardTile(2));
@@ -56,6 +56,10 @@ public class ChessboardModelTests
         model.Configure(ChessboardProfile.Classic4Limited100);
 
         Assert.Equal(2, model[0].Tier);
+        Assert.Equal(-1, model.Remaining);
+        Assert.False(model.CanMove);
+
+        model.ResetBudget();
         Assert.Equal(100, model.Remaining);
         Assert.True(model.CanMove);
     }
@@ -115,19 +119,23 @@ public class ChessboardModelTests
     }
 
     [Fact]
-    public void Configure_同尺寸切换_保盘并重置预算()
+    public void Configure_同尺寸切换_保盘不隐式改预算_显式ResetBudget才重置()
     {
         var model = new ChessboardModel();
         model.Configure(ChessboardProfile.Classic4Limited100 with { InitialMoves = 5 });
+        model.ResetBudget();
         model.ConsumeMove();
         model.SetCell(0, new ChessboardTile(2).With(Elements.Fe, 10));
         var cellsBefore = model.Cells.ToArray();
 
-        // 同尺寸换预设：格子保留，次数回初始值
+        // 同尺寸换预设：只切配置与必要尺寸，不隐式重置剩余次数
         model.Configure(ChessboardProfile.Classic4Limited100);
 
-        Assert.Equal(100, model.Remaining);
+        Assert.Equal(4, model.Remaining);
         Assert.True(cellsBefore.AsSpan().SequenceEqual(model.Cells));
+
+        model.ResetBudget();
+        Assert.Equal(100, model.Remaining);
     }
 
     [Fact]
@@ -161,6 +169,7 @@ public class ChessboardModelTests
     {
         var model = new ChessboardModel();
         model.Configure(ChessboardProfile.Classic4Endless with { InitialMoves = 2 });
+        model.ResetBudget();
 
         model.ConsumeMove();
         model.ConsumeMove();
@@ -191,5 +200,41 @@ public class ChessboardModelTests
         Assert.Equal(3, model.Index(0, 3));
         Assert.Equal(4, model.Index(1, 0));
         Assert.Equal(15, model.Index(3, 3));
+    }
+
+    [Fact]
+    public void Memento_RestoresProfileCellsRemainingAndStateVersion()
+    {
+        var model = new ChessboardModel();
+        model.Configure(ChessboardProfile.Classic4Limited100);
+        model.ResetBudget();
+        model.SetCell(3, new ChessboardTile(4).With(Elements.Fe, 10));
+        model.AdvanceVersion();
+        var memento = model.CaptureMemento();
+
+        // 破坏性修改（包括改尺寸与推进版本）
+        model.Configure(ChessboardProfile.Classic4Endless with { Rows = 5, Cols = 5 });
+        model.SetRemaining(2);
+        model.AdvanceVersion();
+        model.AdvanceVersion();
+
+        model.RestoreMemento(memento);
+
+        Assert.Equal(ChessboardProfile.Classic4Limited100.Id, model.Profile.Id);
+        Assert.Equal(4, model.Rows);
+        Assert.Equal(4, model.Cols);
+        Assert.Equal(100, model.Remaining);
+        Assert.Equal(1, model.StateVersion);
+        Assert.Equal(4, model[3].Tier);
+        Assert.Equal(10, model[3][Elements.Fe]);
+    }
+
+    [Fact]
+    public void SetCell_RejectsOutOfRangeIndex()
+    {
+        var model = new ChessboardModel();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => model.SetCell(-1, new ChessboardTile(2)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => model.SetCell(16, new ChessboardTile(2)));
     }
 }

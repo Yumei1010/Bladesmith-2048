@@ -1,3 +1,4 @@
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.move_direction;
 using Bladesmith2048.scripts.enums.move_outcome;
 using Bladesmith2048.scripts.model.chessboard;
@@ -57,6 +58,7 @@ public class ChessboardTurnTests
             0, 0, 0, 0,
             0, 0, 0, 0);
         model.Configure(ChessboardProfile.Classic4Endless with { InitialMoves = 1 });
+        model.ResetBudget();
 
         var first = Turn(model, MoveDirection.Left);
         var second = Turn(model, MoveDirection.Left);
@@ -75,6 +77,7 @@ public class ChessboardTurnTests
             2, 4, 2, 4,
             4, 2, 4, 2);
         model.Configure(ChessboardProfile.Classic4Endless with { InitialMoves = 5 });
+        model.ResetBudget();
 
         var outcome = Turn(model, MoveDirection.Left);
 
@@ -110,10 +113,10 @@ public class ChessboardTurnTests
             return MoveOutcome.NoMovesLeft;
 
         var cells = Boards.Tiles(model);
-        if (!new ChessboardMergeSystem().Move(cells, Boards.Lines(model, direction)))
+        if (!ChessboardMerger.Move(cells, Boards.Lines(model, direction)))
             return MoveOutcome.Blocked;
 
-        Boards.SpawnSystem().TrySpawn(cells, model.Profile.TwoChance);
+        Boards.TrySpawn(cells, model.Profile.TwoChance);
 
         model.SetCells(cells);
         model.ConsumeMove();

@@ -1,7 +1,6 @@
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.element;
-using Bladesmith2048.scripts.framework.random;
 using Bladesmith2048.scripts.model.chessboard;
-using Bladesmith2048.scripts.system.chessboard;
 using GFramework.Game.Config.Generated;
 
 namespace Bladesmith2048.Tests;
@@ -196,15 +195,15 @@ public class TileRecipeTierFilterTests
     public void 满盘_返回false且不消耗随机数()
     {
         var counter = new CountingRandom(0, 0.0);
-        var spawn = Boards.SpawnSystem(counter, Catalog(DistinctConfigs));
+        var catalog = Catalog(DistinctConfigs);
         var cells = new ChessboardTile[16];
 
         for (var index = 0; index < cells.Length; index++)
             cells[index] = new ChessboardTile(2); // 铺满
 
-        var moved = spawn.TrySpawn(cells, 0.9);
+        var result = ChessboardTileSpawner.TrySpawn(cells, 0.9, counter, catalog);
 
-        Assert.False(moved);
+        Assert.False(result.Spawned);
         Assert.Equal(0, counter.Calls); // 满盘直接返回，一个随机数都不消耗
     }
 
@@ -213,20 +212,21 @@ public class TileRecipeTierFilterTests
     [Fact]
     public void TwoChance端点()
     {
-        var alwaysTwo = Boards.SpawnSystem(new FixedRandom(0, 0.5), Catalog(DistinctConfigs));
-        var alwaysFour = Boards.SpawnSystem(new FixedRandom(0, 0.0), Catalog(DistinctConfigs));
+        var catalog = Catalog(DistinctConfigs);
+        var alwaysTwo = new FixedRandom(0, 0.5);
+        var alwaysFour = new FixedRandom(0, 0.0);
 
         var twoCells = new ChessboardTile[16];
         for (var attempt = 0; attempt < 4; attempt++)
         {
-            Assert.True(alwaysTwo.TrySpawn(twoCells, 1.0));
+            Assert.True(ChessboardTileSpawner.TrySpawn(twoCells, 1.0, alwaysTwo, catalog).Spawned);
             Assert.All(twoCells, static tile => Assert.True(tile.IsEmpty || tile.Tier == ChessboardTile.SmallTier));
         }
 
         var fourCells = new ChessboardTile[16];
         for (var attempt = 0; attempt < 4; attempt++)
         {
-            Assert.True(alwaysFour.TrySpawn(fourCells, 0.0));
+            Assert.True(ChessboardTileSpawner.TrySpawn(fourCells, 0.0, alwaysFour, catalog).Spawned);
             Assert.All(fourCells, static tile => Assert.True(tile.IsEmpty || tile.Tier == ChessboardTile.MediumTier));
         }
     }

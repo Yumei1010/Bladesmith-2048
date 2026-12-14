@@ -1,14 +1,19 @@
-using GFramework.Core.Command;
+using Bladesmith2048.scripts.framework.execution;
 using Bladesmith2048.scripts.system.chessboard;
+using GFramework.Core.Command;
 
 namespace Bladesmith2048.scripts.cqrs.chessboard.command;
 
 /// <summary>
-///     开新局：交给 <see cref="ChessboardStartSystem" />，事件由系统广播。
+///     开新局业务入口命令：纯路由转发至 <see cref="ChessboardStartSystem" />。
 /// </summary>
-/// <remarks>必须是异步命令：Godot 侧禁止同步 CQRS 入口。</remarks>
-public sealed class NewGameCommand : AbstractAsyncCommand
+public sealed class NewGameCommand(string? requestId = null)
+    : AbstractAsyncCommand, IIdentifiableRequest
 {
-    protected override async Task OnExecuteAsync() =>
-        await this.GetSystem<ChessboardStartSystem>()!.StartAsync().ConfigureAwait(false);
+    public string RequestId { get; } = string.IsNullOrWhiteSpace(requestId)
+        ? ExecutionTraceScope.NewRequestId()
+        : requestId;
+
+    protected override Task OnExecuteAsync() =>
+        this.GetSystem<ChessboardStartSystem>()!.StartAsync(RequestId);
 }

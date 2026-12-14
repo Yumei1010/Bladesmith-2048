@@ -19,6 +19,10 @@ public partial class TestChessboardPage
     private ChessboardView? _displayedView;
     private ChessboardChangedEvent? _activeMove;
     private int _presentationGeneration;
+    private int _pageSessionId;
+    private long _lastAppliedVersion = -1;
+    private string? _pendingSnapshotRequestId;
+    private string? _pendingMoveRequestId;
     private bool _moveRequestPending;
     private MoveDirection? _queuedDirection;
     private Vector2? _dragStart;

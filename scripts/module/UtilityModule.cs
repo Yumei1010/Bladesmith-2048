@@ -8,6 +8,7 @@ using GFramework.Godot.UI;
 using Bladesmith2048.scripts.component.input_rebind;
 using Bladesmith2048.scripts.framework.input;
 using Bladesmith2048.scripts.framework.random;
+using Bladesmith2048.scripts.model.chessboard;
 
 namespace Bladesmith2048.scripts.module;
 
@@ -21,6 +22,9 @@ public class UtilityModule : IArchitectureModule
     {
         // 全局随机源：需要可复现时由调试命令 Reseed
         architecture.RegisterUtility(new GameRandom());
+
+        // 棋盘聚合执行门：先于业务 System 注册，确保移动/开局/切规则/快照共用同一串行门
+        architecture.RegisterUtility(new ChessboardOperationGate());
 
         var inputDeviceService = new InputDeviceService();
         architecture.RegisterUtility(inputDeviceService);

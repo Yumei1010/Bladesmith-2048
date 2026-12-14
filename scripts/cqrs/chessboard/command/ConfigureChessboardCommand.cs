@@ -1,14 +1,13 @@
-using GFramework.Core.Command;
 using Bladesmith2048.scripts.model.chessboard;
+using GFramework.Core.Command;
 
 namespace Bladesmith2048.scripts.cqrs.chessboard.command;
 
 /// <summary>
-///     原子切换规则预设：换预设 + 重置次数；尺寸变化时重建格子缓冲。
+///     原子切换规则预设并守护尺寸与格子数组不变量；预算重置由业务系统显式组合。
 /// </summary>
 public sealed class ConfigureChessboardCommand : AbstractAsyncCommand
 {
-    /// <summary>目标规则预设 id。</summary>
     public required string ProfileId { get; set; }
 
     protected override Task OnExecuteAsync()

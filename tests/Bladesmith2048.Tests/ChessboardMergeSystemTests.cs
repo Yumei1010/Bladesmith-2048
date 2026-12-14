@@ -1,6 +1,6 @@
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.move_direction;
 using Bladesmith2048.scripts.model.chessboard;
-using Bladesmith2048.scripts.system.chessboard;
 
 namespace Bladesmith2048.Tests;
 
@@ -212,11 +212,11 @@ public class ChessboardMergeSystemTests
         Assert.Equal(0, Boards.Cell(model, 2, 3));
     }
 
-    /// <summary>取线表后交给合并系统，结果写回模型（等价于命令里的编排）。</summary>
+    /// <summary>取线表后交给合并算法，结果写回模型（等价于命令里的编排）。</summary>
     private static bool Merge(ChessboardModel model, MoveDirection direction)
     {
         var cells = Boards.Tiles(model);
-        var moved = new ChessboardMergeSystem().Move(cells, Boards.Lines(model, direction));
+        var moved = ChessboardMerger.Move(cells, Boards.Lines(model, direction));
         model.SetCells(cells);
         return moved;
     }
@@ -224,11 +224,10 @@ public class ChessboardMergeSystemTests
     [Fact]
     public void MergeLine_TrailingCellsAreCleared()
     {
-        var merge = new ChessboardMergeSystem();
         var cells = new[] { ChessboardTile.Empty, new ChessboardTile(2), ChessboardTile.Empty, ChessboardTile.Empty };
         Span<int> line = [0, 1, 2, 3];
 
-        var moved = merge.MergeLine(cells, line);
+        var moved = ChessboardMerger.MergeLine(cells, line);
 
         Assert.True(moved);
         Assert.Equal(new[] { 2, 0, 0, 0 }, cells.Select(static tile => tile.Tier).ToArray());

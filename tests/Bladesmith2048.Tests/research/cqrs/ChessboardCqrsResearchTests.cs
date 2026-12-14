@@ -108,8 +108,8 @@ public sealed class ChessboardCqrsResearchTests
         Assert.Single(recorder.Events);
         Assert.Equal(2, view.Cells.Count(static tier => tier != 0));
         Assert.Equal(2, modelTiersAtEvent!.Count(static tier => tier != 0));
-        Assert.Equal(view.Cells, recorder.Events[0].View.Cells);
-        Assert.Equal(modelTiersAtEvent, recorder.Events[0].View.Cells);
+        Assert.Equal<int>(view.Cells, recorder.Events[0].View.Cells);
+        Assert.Equal<int>(modelTiersAtEvent, recorder.Events[0].View.Cells);
         Assert.Equal(view.Remaining, recorder.Events[0].View.Remaining);
         Assert.Null(recorder.Events[0].PreviousView);
         Assert.Empty(recorder.Events[0].Movements);
@@ -140,10 +140,10 @@ public sealed class ChessboardCqrsResearchTests
         Assert.Equal(99, view.Remaining);
         Assert.Equal(4, view.Cells[0]);
         Assert.Equal(2, view.Cells.Count(static tier => tier != 0));
-        Assert.Equal(view.Cells, recorder.Events[0].View.Cells);
-        Assert.Equal(modelTiersAtEvent, recorder.Events[0].View.Cells);
+        Assert.Equal<int>(view.Cells, recorder.Events[0].View.Cells);
+        Assert.Equal<int>(modelTiersAtEvent, recorder.Events[0].View.Cells);
         Assert.Equal(view.Remaining, recorder.Events[0].View.Remaining);
-        Assert.Equal(cells.Select(static tile => tile.Tier), recorder.Events[0].PreviousView!.Cells);
+        Assert.Equal<int>(cells.Select(static tile => tile.Tier), recorder.Events[0].PreviousView!.Cells);
         Assert.Equal(new[]
         {
             new ChessboardTileMovement(0, 0, false),
@@ -168,7 +168,7 @@ public sealed class ChessboardCqrsResearchTests
         var after = await fixture.Context.SendQueryAsync(new GetChessboardQuery());
 
         Assert.Equal(100, after.Remaining);
-        Assert.Equal(before.Cells, after.Cells);
+        Assert.Equal<int>(before.Cells, after.Cells);
         Assert.Empty(recorder.Events);
     }
 
@@ -182,6 +182,7 @@ public sealed class ChessboardCqrsResearchTests
 
         await fixture.Context.SendCommandAsync(
             new ConfigureChessboardCommand { ProfileId = ChessboardProfile.Classic4Limited100.Id });
+        await fixture.Context.SendCommandAsync(new ResetChessboardBudgetCommand());
         await fixture.Context.SendCommandAsync(new SetChessboardCellsCommand { Cells = oldCells });
 
         var newCells = new ChessboardTile[16];
@@ -274,10 +275,15 @@ public sealed class ChessboardCqrsResearchTests
         await fixture.Context.SendCommandAsync(new NewGameCommand());
         await fixture.Context.SendCommandAsync(
             new ConfigureChessboardCommand { ProfileId = ChessboardProfile.Classic4Limited100.Id });
+        await fixture.Context.SendCommandAsync(new ResetChessboardBudgetCommand());
         await fixture.Context.SendCommandAsync(new SetChessboardCellsCommand { Cells = cells });
     }
 
-    private static bool IsState(ChessboardTile[] cells, int remaining, int[] expectedCells, int expectedRemaining) =>
+    private static bool IsState(
+        ChessboardTile[] cells,
+        int remaining,
+        int[] expectedCells,
+        int expectedRemaining) =>
         remaining == expectedRemaining &&
         cells.Select(static tile => tile.Tier).SequenceEqual(expectedCells);
 }

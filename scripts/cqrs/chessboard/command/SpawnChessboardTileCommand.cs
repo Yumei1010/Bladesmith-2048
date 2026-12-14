@@ -1,25 +1,51 @@
-using GFramework.Core.Command;
 using Bladesmith2048.scripts.cqrs.chessboard.query;
-using Bladesmith2048.scripts.system.chessboard;
+using Bladesmith2048.scripts.domain.chessboard;
+using Bladesmith2048.scripts.framework.execution;
+using Bladesmith2048.scripts.framework.random;
+using Bladesmith2048.scripts.model.chessboard;
+using GFramework.Core.Command;
 
 namespace Bladesmith2048.scripts.cqrs.chessboard.command;
 
 /// <summary>
-///     原子生成一块：读盘 → 掷块 → 写回整盘（满盘时不动）。
+///     可组合生成操作：读盘 → 经纯领域算法掷出新块 → 单格原子写入，并在 Trace 记录确切生成位置与等级以便复现。
 /// </summary>
-/// <remarks>
-///     结果只留在 Model 里，调用方通过查询得知新盘。必须是异步命令：Godot 侧禁止同步 CQRS 入口。
-/// </remarks>
-public sealed class SpawnChessboardTileCommand : AbstractAsyncCommand
+public sealed class SpawnChessboardTileCommand()
+    : AbstractAsyncCommand<EmptyCommandInput, ChessboardSpawnResult>(new EmptyCommandInput()), ITraceSummaryProvider
 {
-    protected override async Task OnExecuteAsync()
+    public IReadOnlyDictionary<string, object?> GetResultSummary(object? result)
+    {
+        if (result is not ChessboardSpawnResult spawn)
+        {
+            return new Dictionary<string, object?>(StringComparer.Ordinal);
+        }
+
+        return new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["spawned"] = spawn.Spawned,
+            ["cellIndex"] = spawn.CellIndex,
+            ["tier"] = spawn.Tile.Tier
+        };
+    }
+
+    protected override async Task<ChessboardSpawnResult> OnExecuteAsync(EmptyCommandInput input)
     {
         var state = await this.SendQueryAsync(new GetChessboardTilesQuery()).ConfigureAwait(false);
-        var cells = state.Tiles.ToArray();
+        var random = this.GetUtility<GameRandom>()!.Random;
+        var recipes = this.GetUtility<TileRecipeCatalog>()!;
 
-        if (!this.GetSystem<ChessboardSpawnSystem>()!.TrySpawn(cells, state.Profile.TwoChance))
-            return;
+        var spawn = ChessboardTileSpawner.TryRoll(state.Tiles, state.Profile.TwoChance, random, recipes);
+        if (!spawn.Spawned)
+        {
+            return spawn;
+        }
 
-        await this.SendCommandAsync(new SetChessboardCellsCommand { Cells = cells }).ConfigureAwait(false);
+        await this.SendCommandAsync(new SetChessboardCellCommand
+        {
+            CellIndex = spawn.CellIndex,
+            Tile = spawn.Tile
+        }).ConfigureAwait(false);
+
+        return spawn;
     }
 }

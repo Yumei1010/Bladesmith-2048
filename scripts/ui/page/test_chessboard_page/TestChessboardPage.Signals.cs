@@ -1,7 +1,8 @@
 using Bladesmith2048.scripts.cqrs.chessboard.command;
 using Bladesmith2048.scripts.cqrs.chessboard.command.input;
-using Bladesmith2048.scripts.framework.command;
 using Bladesmith2048.scripts.enums.move_direction;
+using Bladesmith2048.scripts.framework.command;
+using Bladesmith2048.scripts.framework.execution;
 
 namespace Bladesmith2048.scripts.ui.page.test_chessboard_page;
 
@@ -33,20 +34,27 @@ public partial class TestChessboardPage
                 GetViewport().SetInputAsHandled();
             }
             else if (key.Keycode == Key.R)
+            {
                 OnNewGame();
+            }
             else if (key.Keycode is Key.Key1 or Key.Key2 or Key.Key3)
+            {
                 OnSwitchRules(key.Keycode);
+            }
+
             return;
         }
 
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left } button)
         {
             if (button.Pressed)
+            {
                 _dragStart = button.Position;
+            }
             else if (_dragStart is { } start)
             {
                 _dragStart = null;
-                // 松开仍交给 GUI，解除起点按钮的鼠标捕获。
+                // 松开仍交给 GUI，解除起点按钮的鼠标捕获
                 ResolveSwipe(start, button.Position);
             }
         }
@@ -54,46 +62,28 @@ public partial class TestChessboardPage
 
     private void TryMove(MoveDirection direction)
     {
+        // 单槽输入预缓存：请求等待回执或动画播动期仅保留最新 1 步
         if (_moveRequestPending || _activeMove is not null || _renderQueue.Count > 0)
         {
             _queuedDirection = direction;
             return;
         }
 
+        var requestId = ExecutionTraceScope.NewRequestId();
         _moveRequestPending = true;
-        _ = SendMoveAsync(direction);
-    }
-
-    private async Task SendMoveAsync(MoveDirection direction)
-    {
-        try
-        {
-            await this.SendCommandAsync(new MoveCommand(new MoveCommandInput { Direction = direction }));
-        }
-        catch (Exception exception)
-        {
-            _log.Error($"Chessboard move request failed. Direction={direction}", exception);
-        }
-        finally
-        {
-            Callable.From(CompleteMoveRequest).CallDeferred();
-        }
-    }
-
-    private void CompleteMoveRequest()
-    {
-        if (!IsInstanceValid(this) || !IsInsideTree())
-            return;
-
-        _moveRequestPending = false;
-        TrySendQueuedMove();
+        _pendingMoveRequestId = requestId;
+        this.SendCommandDetached(
+            new MoveCommand(new MoveCommandInput { Direction = direction }, requestId),
+            _log);
     }
 
     private void TrySendQueuedMove()
     {
-        if (_moveRequestPending || _activeMove is not null || _renderQueue.Count > 0
-            || _queuedDirection is not { } direction)
+        if (_moveRequestPending || _activeMove is not null || _renderQueue.Count > 0 ||
+            _queuedDirection is not { } direction)
+        {
             return;
+        }
 
         _queuedDirection = null;
         TryMove(direction);
@@ -104,7 +94,9 @@ public partial class TestChessboardPage
     {
         var delta = end - start;
         if (delta.Length() < SwipeThreshold)
+        {
             return;
+        }
 
         var horizontal = delta.X > 0 ? MoveDirection.Right : MoveDirection.Left;
         var vertical = delta.Y > 0 ? MoveDirection.Down : MoveDirection.Up;
@@ -140,8 +132,8 @@ public partial class TestChessboardPage
             _ => "eight_way_endless"
         };
 
-        SetActiveProfileIndicator(profileId);
         this.SendCommandDetached(
-            new SetChessboardRulesCommand(new SetChessboardRulesCommandInput { ProfileId = profileId }), _log);
+            new SetChessboardRulesCommand(new SetChessboardRulesCommandInput { ProfileId = profileId }),
+            _log);
     }
 }

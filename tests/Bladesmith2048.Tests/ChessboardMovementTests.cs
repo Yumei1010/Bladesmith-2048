@@ -1,6 +1,6 @@
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.move_direction;
 using Bladesmith2048.scripts.model.chessboard;
-using Bladesmith2048.scripts.system.chessboard;
 
 namespace Bladesmith2048.Tests;
 
@@ -26,7 +26,7 @@ public sealed class ChessboardMovementTests
         var after = before.ToArray();
         var movements = new List<ChessboardTileMovement>();
 
-        new ChessboardMergeSystem().Move(after, Boards.Lines(model, direction), movements);
+        ChessboardMerger.Move(after, Boards.Lines(model, direction), movements);
 
         Assert.Equal(Boards.FilledCount(model), movements.Count);
         Assert.Equal(movements.Count, movements.Select(static movement => movement.SourceIndex).Distinct().Count());
@@ -49,7 +49,7 @@ public sealed class ChessboardMovementTests
         var cells = Boards.Tiles(model);
         var movements = new List<ChessboardTileMovement>();
 
-        new ChessboardMergeSystem().Move(cells, Boards.Lines(model, MoveDirection.Left), movements);
+        ChessboardMerger.Move(cells, Boards.Lines(model, MoveDirection.Left), movements);
 
         Assert.Equal(new[]
         {

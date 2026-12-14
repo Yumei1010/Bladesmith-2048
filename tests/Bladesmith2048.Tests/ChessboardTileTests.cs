@@ -1,6 +1,6 @@
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.element;
 using Bladesmith2048.scripts.model.chessboard;
-using Bladesmith2048.scripts.system.chessboard;
 
 namespace Bladesmith2048.Tests;
 
@@ -264,7 +264,6 @@ public class ChessboardTileTests
     [Fact]
     public void MergeLine_保留双方成分并清空被并格()
     {
-        var merge = new ChessboardMergeSystem();
         var cells = new[]
         {
             new ChessboardTile(2).With(Elements.Ti, 1).With(Elements.Mn, 2),
@@ -274,7 +273,7 @@ public class ChessboardTileTests
         };
         Span<int> line = [0, 1, 2, 3];
 
-        var moved = merge.MergeLine(cells, line);
+        var moved = ChessboardMerger.MergeLine(cells, line);
 
         Assert.True(moved);
         Assert.Equal(4, cells[0].Tier);

@@ -1,18 +1,18 @@
+using System.Collections.Immutable;
 using System.IO;
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.move_direction;
 using Bladesmith2048.scripts.framework.config;
 using Bladesmith2048.scripts.model.chessboard;
-using Bladesmith2048.scripts.system.chessboard;
 using GFramework.Game.Config;
 using GFramework.Game.Config.Generated;
 
 namespace Bladesmith2048.Tests;
 
 /// <summary>
-///     棋盘测试助手：摆盘、读盘、以及给系统做最小装配。
+///     棋盘测试助手：摆盘、读盘、以及调用纯领域算法的便捷包装。
 /// </summary>
 /// <remarks>
-///     系统无参构造、依赖在 OnInit 里向容器索取；单测里用 internal 装配点补上同一份依赖。
 ///     配方表一律从 resource 真实配置加载，与运行时一致。
 /// </remarks>
 internal static class Boards
@@ -26,6 +26,7 @@ internal static class Boards
         var model = new ChessboardModel();
         model.Configure(ChessboardProfile.Classic4Endless with { Rows = rows, Cols = cols });
         model.ResetCells();
+        model.ResetBudget();
 
         Assert.Equal(model.CellCount, tiers.Length);
         for (var index = 0; index < tiers.Length; index++)
@@ -35,24 +36,20 @@ internal static class Boards
         return model;
     }
 
-    /// <summary>整盘块（副本），供系统/命令直接计算。</summary>
+    /// <summary>整盘块（副本），供纯领域算法/命令直接计算。</summary>
     public static ChessboardTile[] Tiles(ChessboardModel model) => model.Cells.ToArray();
 
-    /// <summary>按方向取线表。</summary>
-    public static int[][] Lines(ChessboardModel model, MoveDirection direction) =>
-        new ChessboardGeometrySystem().Lines(model.Rows, model.Cols, direction);
+    /// <summary>按方向取不可变线表。</summary>
+    public static ImmutableArray<ImmutableArray<int>> Lines(ChessboardModel model, MoveDirection direction) =>
+        ChessboardGeometry.Lines(model.Rows, model.Cols, direction);
 
-    /// <summary>拼一个已装配好的生成系统（配方走真实配置）。</summary>
-    public static ChessboardSpawnSystem SpawnSystem(Random? random = null) =>
-        SpawnSystem(random, CreateRecipeCatalog());
-
-    /// <summary>测试装配：指定随机源与配方目录（分级测试用隔离配置）。</summary>
-    public static ChessboardSpawnSystem SpawnSystem(Random? random, TileRecipeCatalog catalog)
-    {
-        var system = new ChessboardSpawnSystem();
-        system.UseDependencies(random ?? new Random(), catalog);
-        return system;
-    }
+    /// <summary>使用纯领域生成算法在工作缓冲中掷入一块（配方默认走真实配置）。</summary>
+    public static ChessboardSpawnResult TrySpawn(
+        Span<ChessboardTile> cells,
+        double twoChance,
+        Random? random = null,
+        TileRecipeCatalog? catalog = null) =>
+        ChessboardTileSpawner.TrySpawn(cells, twoChance, random ?? new Random(), catalog ?? CreateRecipeCatalog());
 
     /// <summary>从 resource 真实配置构建配方目录（与生产一致）。</summary>
     public static TileRecipeCatalog CreateRecipeCatalog() => new(LoadTileRegistry());

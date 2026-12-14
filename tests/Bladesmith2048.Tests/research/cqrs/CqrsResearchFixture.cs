@@ -1,10 +1,13 @@
 #pragma warning disable MA0048 // 研究夹具：一个文件承载同一条实验链路的多个最小类型
 using Bladesmith2048.scripts.framework.events;
+using Bladesmith2048.scripts.framework.execution;
 using Bladesmith2048.scripts.framework.random;
 using Bladesmith2048.scripts.model.chessboard;
 using Bladesmith2048.scripts.system.chessboard;
 using GFramework.Core.Abstractions.Architectures;
+using GFramework.Core.Abstractions.Environment;
 using GFramework.Core.Abstractions.Events;
+using GFramework.Core.Abstractions.Logging;
 using GFramework.Core.Architectures;
 using GFramework.Core.Command;
 using GFramework.Core.Environment;
@@ -39,9 +42,10 @@ internal sealed class ResearchArchitecture : Architecture
     private ResearchArchitecture(
         ArchitectureServices services,
         ArchitectureContext context,
+        IEnvironment environment,
         Action<ResearchArchitecture> configure,
         Action<IServiceCollection>? configurator)
-        : base(new ArchitectureConfiguration(), new DefaultEnvironment(), services, context)
+        : base(new ArchitectureConfiguration(), environment, services, context)
     {
         _configure = configure;
         _configurator = configurator;
@@ -56,11 +60,12 @@ internal sealed class ResearchArchitecture : Architecture
     /// <summary>创建并装配一个真实的 Core 架构（尚未初始化）。</summary>
     public static ResearchArchitecture Create(
         Action<ResearchArchitecture> configure,
-        Action<IServiceCollection>? configurator = null)
+        Action<IServiceCollection>? configurator = null,
+        IEnvironment? environment = null)
     {
         var services = new ArchitectureServices();
         var context = new ArchitectureContext(services.Container);
-        return new ResearchArchitecture(services, context, configure, configurator);
+        return new ResearchArchitecture(services, context, environment ?? new DefaultEnvironment(), configure, configurator);
     }
 }
 
@@ -259,31 +264,42 @@ internal sealed class CqrsResearchFixture : IAsyncDisposable
     }
 
     /// <summary>
-    ///     真实棋盘最小装配：Core 架构 + ChessboardModel + 五系统 + 真实配方目录 + GameRandom + 频段事件总线。
+    ///     真实棋盘最小装配：Core 架构 + ChessboardModel + ChessboardOperationGate + Move/Start 双业务系统 + 真实配方目录 + GameRandom + 频段事件总线。
     ///     不装 Godot / GameArchitecture / UI。
     /// </summary>
-    public static CqrsResearchFixture CreateChessboard()
+    public static CqrsResearchFixture CreateChessboard(
+        IEnvironment? environment = null,
+        Func<ILogger>? traceLoggerFactory = null,
+        bool enableExecutionPipeline = false,
+        TileRecipeCatalog? recipeCatalog = null,
+        GameRandom? gameRandom = null)
     {
         var bus = new ChannelEventBus();
         var architecture = ResearchArchitecture.Create(
-            static arch =>
+            arch =>
             {
-                arch.RegisterUtility(new GameRandom());
-                arch.RegisterUtility(Boards.CreateRecipeCatalog());
+                arch.RegisterUtility(gameRandom ?? new GameRandom());
+                arch.RegisterUtility(recipeCatalog ?? Boards.CreateRecipeCatalog());
+                arch.RegisterUtility(new ChessboardOperationGate());
 
                 arch.RegisterModel(new ChessboardModel());
 
-                arch.RegisterSystem(new ChessboardGeometrySystem());
-                arch.RegisterSystem(new ChessboardMergeSystem());
-                arch.RegisterSystem(new ChessboardSpawnSystem());
                 arch.RegisterSystem(new ChessboardMoveSystem());
                 arch.RegisterSystem(new ChessboardStartSystem());
             },
             services =>
             {
-                services.AddSingleton(bus);
-                services.AddSingleton(typeof(IEventBus), bus);
-            });
+                if (enableExecutionPipeline)
+                {
+                    services.AddExecutionPipeline(bus, traceLoggerFactory);
+                }
+                else
+                {
+                    services.AddSingleton(bus);
+                    services.AddSingleton(typeof(IEventBus), bus);
+                }
+            },
+            environment);
 
         architecture.Initialize();
         return new CqrsResearchFixture(architecture, bus);

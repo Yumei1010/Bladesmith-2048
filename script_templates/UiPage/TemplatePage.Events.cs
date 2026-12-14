@@ -2,12 +2,10 @@ namespace Bladesmith2048.scripts.ui.menu;
 
 public partial class TemplatePage
 {
-    /// <summary>
-    ///     注册 CQRS 事件订阅（模板用户在此处添加事件处理逻辑）
-    /// </summary>
-    private void RegisterEvents()
+    private void RegisterEvents(int session)
     {
-        // 示例：this.RegisterEvent<SomeEvent>(e => { ... })
+        // 示例：this.RegisterEvent(ChannelConstants.Ui, (SomeEvent e) =>
+        //     MainThread.PostIfValid(this, () => _pageSessionId == session, () => OnSomeEvent(e)))
         //     .UnRegisterWhenNodeExitTree(this);
     }
 }

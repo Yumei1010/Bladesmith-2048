@@ -5,15 +5,15 @@ namespace Bladesmith2048.scripts.enums.ui;
 /// </summary>
 public enum UiKey
 {
-    /// <summary>标题菜单（搬自 Template-Studio 的主菜单）。</summary>
+    /// <summary>标题菜单。</summary>
     TitleMenu,
 
-    /// <summary>设置弹窗（Overlay 层，搬自 Template-Studio）。</summary>
+    /// <summary>设置弹窗（Overlay 层）。</summary>
     OptionPanel,
 
     /// <summary>2048 棋盘页面。</summary>
     Chessboard,
 
-    /// <summary>主页面（以撒式大背景容器页，计划作为启动页面）。</summary>
+    /// <summary>主页面（大背景多房间容器页）。</summary>
     MainPage,
 }

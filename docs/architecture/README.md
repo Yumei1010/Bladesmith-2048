@@ -32,28 +32,28 @@
 | 诊断统一英文 | 项目自有运行日志、异常消息和开发诊断信息使用英文；玩家提示独立本地化 | [09](09-logging-and-errors.md) |
 | 日志与错误处理 | 写入 Command 记开始+终态、只读 Query 记终态；双端 Appender 过滤（控制台 Dev Debug/Release Info，文件常开 CQRS Trace）；20 会话/10 MB/100 MB；单点异常记录、UI 三级初始化失败与退出先收尾后 Flush/Dispose | [09](09-logging-and-errors.md) |
 
-截至 2026-12-14，全部 9 篇规范文档（`01`–`07`、`09`、`10`）均已确认为现行规范，按 [代码迁移清单](08-migration-plan.md) 推进实施。
+截至 2026-12-14，全部 9 篇规范文档（`01`–`07`、`09`、`10`）均已确认为现行规范，且 [代码迁移清单](08-migration-plan.md) 全部七个批次已落地并通过全量托管与原生测试验证。
 
 ## 主题索引
 
 后续议题与建议顺序见 [架构讨论清单](discussion-roadmap.md)。
 
-实施前按 [代码迁移清单](08-migration-plan.md) 核对代码差异、迁移批次与验收条件。
+已迁移范围、例外与验证数据汇总于 [代码迁移清单](08-migration-plan.md)。
 
 编号沿用讨论顺序，08 记录实施清单。
 
 | 编号 | 主题 | 状态 |
 | --- | --- | --- |
-| 01 | [UI 事件更新与 CQRS 交互链路](01-ui-event-cqrs.md) | 已确认规范，待按批次迁移 |
-| 02 | [Command 与 Query 的原子化和组合](02-command-query-granularity.md) | 已确认规范，待按批次迁移 |
-| 03 | [命名与缩进规范](03-naming-and-formatting.md) | 已确认规范，待实施 `.editorconfig` 与模板/格式迁移 |
-| 04 | [Model 的定位与拆分](04-model-responsibility-and-boundaries.md) | 已确认规范，待按批次迁移 |
-| 05 | [素材资产与 Godot 资源命名](05-asset-and-resource-naming.md) | 已确认规范，待按批次整理目录与资源命名 |
-| 06 | [UI 表现逻辑、动效与样式装配](06-ui-presentation-and-style-ownership.md) | 已确认规范，待按批次迁移 |
-| 07 | [注释规范](07-comments.md) | 已确认规范，待随所属批次清理存量注释与模板 |
-| 08 | [代码迁移清单](08-migration-plan.md) | 规范契约全部收敛，进入分批代码迁移阶段 |
-| 09 | [运行日志与错误处理](09-logging-and-errors.md) | 已确认规范，待实施迁移 |
-| 10 | [领域计算与 System 的边界](10-domain-calculation-and-system-boundaries.md) | 已确认规范（含执行门、并发与回滚策略），待按批次迁移 |
+| 01 | [UI 事件更新与 CQRS 交互链路](01-ui-event-cqrs.md) | 已确认并落地实施（棋盘、主页面导航与设置闭环） |
+| 02 | [Command 与 Query 的原子化和组合](02-command-query-granularity.md) | 已确认并落地实施（三层边界 + 静态守卫） |
+| 03 | [命名与缩进规范](03-naming-and-formatting.md) | 已确认并落地实施（`.editorconfig` + 模板与命令语义统一） |
+| 04 | [Model 的定位与拆分](04-model-responsibility-and-boundaries.md) | 已确认并落地实施（`StateVersion`、`ChessboardMemento`、移除空壳 Model） |
+| 05 | [素材资产与 Godot 资源命名](05-asset-and-resource-naming.md) | 已确认并落地实施（目录拆分、完整角色后缀与静态守卫） |
+| 06 | [UI 表现逻辑、动效与样式装配](06-ui-presentation-and-style-ownership.md) | 已确认并落地实施（`Tile` 主题刷新、`OptionPanel` 分部拆分、空分部清理） |
+| 07 | [注释规范](07-comments.md) | 已确认并落地实施（失效注释清理与模板收口） |
+| 08 | [代码迁移清单](08-migration-plan.md) | 全部七个批次已完成并通过全量验证 |
+| 09 | [运行日志与错误处理](09-logging-and-errors.md) | 已确认并落地实施（`IPipelineBehavior<,>` 追踪、双端过滤日志与退出收尾） |
+| 10 | [领域计算与 System 的边界](10-domain-calculation-and-system-boundaries.md) | 已确认并落地实施（`scripts/domain/` 纯算法 + `OperationGate` 串行与回滚） |
 
 ## 相关资料
 

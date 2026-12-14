@@ -84,8 +84,9 @@ internal sealed class ChessboardEventRecorder : IDisposable
 ///     真实棋盘最小装配 + 真实 NewGame/Move 命令的研究测试。
 /// </summary>
 /// <remarks>
-///     结论边界：GFramework.Core 进程内行为；不装 Godot / GameArchitecture / UI，
-///     因此不覆盖主线程保护、节点生命周期或原生 UI。
+///     历史研究用例（保留回归）：验证 Core 进程内棋盘读写时序与非门控拆分写入的中间态观测。
+///     现行棋盘生产契约（执行门串行、StateVersion 单调、Memento 故障回滚、快照与结果事件）详见 <c>ChessboardClosedLoopTests</c>。
+///     结论边界：不装 Godot / GameArchitecture / UI，因此不覆盖主线程保护、节点生命周期或原生 UI。
 /// </remarks>
 [Collection(CqrsResearchCollection.CollectionName)]
 public sealed class ChessboardCqrsResearchTests

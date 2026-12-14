@@ -4,7 +4,7 @@
 
 更新日期：2026-12-14。
 
-状态：迁移准备。各主题记录决策状态，本清单组织契约收敛、代码迁移与验收；勾选项按条目说明区分规范确认和代码实施。
+状态：全部七批已完成并通过验证（2026-12-14）。本清单完整记录迁移范围、验证数据及已知保留例外。
 
 核对基线：下列差异保留原迁移准备时的记录。2026-12-07 补充 Ore 视图脚本与遗留场景移除情况。
 
@@ -46,19 +46,19 @@
 
 | 位置 | 当前行为 | 迁移事项 |
 | --- | --- | --- |
-| [棋盘页 Dependencies](../../scripts/ui/page/test_chessboard_page/TestChessboardPage.Dependencies.cs) | 初始化直接发送 `GetChessboardQuery`，取得结果后调用 `Render` | 改为请求快照命令，由系统查询并发送快照就绪事件，页面统一在事件侧接收 |
-| [棋盘页 Events](../../scripts/ui/page/test_chessboard_page/TestChessboardPage.Events.cs) | 订阅后暂存 `_pending` 并延迟渲染，没有页面会话或状态版本判定 | 补展示资源就绪、主线程投递、退出与重开保护；明确跨线程暂存和新旧快照规则 |
-| [棋盘视图](../../scripts/cqrs/chessboard/query/result/ChessboardView.cs)与[变化事件](../../scripts/cqrs/chessboard/events/ChessboardChangedEvent.cs) | 事件共用的 `Cells` 是可修改的 `int[]` | 保护事件载荷；复制出 Model 仅隔离状态源，仍需防止订阅者之间相互改写 |
+| [棋盘页 Dependencies](../../scripts/ui/page/test_chessboard_page/TestChessboardPage.Dependencies.cs) | 原初始化直接发送 `GetChessboardQuery` 做首帧渲染 | **已完成（2026-12-14）**：改为 `RequestChessboardSnapshotCommand` → `ChessboardSnapshotReadyEvent` 事件闭环 |
+| [棋盘页 Events](../../scripts/ui/page/test_chessboard_page/TestChessboardPage.Events.cs) | 原订阅无页面会话或状态版本判定 | **已完成（2026-12-14）**：补 `pageSessionId`、`MainThread.PostIfValid` 与 `StateVersion` 防旧快照倒退 |
+| [棋盘视图](../../scripts/cqrs/chessboard/query/result/ChessboardView.cs)与[变化事件](../../scripts/cqrs/chessboard/events/ChessboardChangedEvent.cs) | 原事件共用的 `Cells` 是可变 `int[]` | **已完成（2026-12-14）**：`Cells` 与 `Movements` 改用 `ImmutableArray<T>` 并加静态守卫 |
 | [标题菜单 Signals](../../scripts/ui/menu/title_menu/TitleMenu.Signals.cs)与[主页 Events](../../scripts/ui/page/main_page/MainPage.Events.cs) | 原菜单发布三个 CLR 请求事件，主页用匿名委托订阅并移动镜头 | **已完成（2026-12-14）**：已迁至 `NavigateMainPageSectionCommand` → `MainPageNavigationSystem` → `MainPageSectionChangedEvent`（`ChannelConstants.Ui`），`MainPage` 接入会话令牌与退树自动解绑，静态守卫临时白名单已清零 |
 | [主音量命令](../../scripts/cqrs/audio/command/ChangeMasterVolumeCommand.cs)等设置命令 | 原同一命令直接改 Model 并调用 `ISettingsSystem.Apply`（内部吞应用异常） | **已完成（2026-12-14）**：全部 8 个设置入口命令转为纯路由；新建 `SettingsOperationGate`、`SettingsOrchestrationSystem`、细粒度原子写/Apply/持久化命令与快照/变更/结果事件，显式区分模型已更新与引擎应用成败 |
 | [全屏命令](../../scripts/cqrs/graphics/command/SetFullscreenCommand.cs) | 原名为 `ToggleFullscreenCommand`，接收目标布尔值实际执行 Set | **已完成（2026-12-14）**：已改名为 `SetFullscreenCommand` / `SetFullscreenCommandInput` 并同步调用方 |
-| [棋盘 Model](../../scripts/model/chessboard/ChessboardModel.cs) | `Configure` 同时设置 Profile、重置预算和按需重建格子 | 区分数据约束与业务策略后再拆，保留尺寸与格子数量的一致性 |
+| [棋盘 Model](../../scripts/model/chessboard/ChessboardModel.cs) | 原 `Configure` 同时设置 Profile、重置预算和按需重建格子 | **已完成（2026-12-14）**：剥离预算重置至 `ChessboardStartSystem` 显式组合，新增 `StateVersion` 与 `ChessboardMemento` |
 | [几何计算](../../scripts/domain/chessboard/ChessboardGeometry.cs)、[合并计算](../../scripts/domain/chessboard/ChessboardMerger.cs)、[生成计算](../../scripts/domain/chessboard/ChessboardTileSpawner.cs)与[合并命令](../../scripts/cqrs/chessboard/command/MergeChessboardCommand.cs) | 原三个纯计算类注册为 System 且带 `System` 后缀；几何缓存直接返回可变 `int[][]`，生成依赖后门方法注入 | **已完成（2026-12-14）**：已迁至 `scripts/domain/chessboard/` 并去 `System` 后缀，返回不可变线表与 `ChessboardSpawnResult`，Utility 由调用方显式传入 |
 | [Tile](../../scripts/ui/chessboard/tile/Tile.cs)、[OptionPanel](../../scripts/ui/panel/option_panel/OptionPanel.cs) | 原主文件混有样式和动画实现；Tile 缺主题失效刷新，OptionPanel 退出未中止补间且无悬停句柄管理 | **已完成（2026-12-14）**：`OptionPanel` 动画全部迁入 `OptionPanel.Animations.cs`（退场幂等、单按钮悬停独占句柄、退出全清理）；`Tile` 补齐 `NotificationThemeChanged` 缓存失效防重入与退出清理；移除 21 个空占位分部 |
 | [Tile 场景](../../scenes/ui/chessboard/tile/tile.tscn) | Ore 视图已暂时移除，目前使用 Tile 的 AnimationPlayer 与悬停动画 | 复用已有场景动画，核对输入、播放替换与退出处理；整体表现职责按第五批继续核对 |
 | [.editorconfig](../../.editorconfig)、节点依赖分部和模板 | 原未配置完整缩进与大括号规则；模板使用 `_camelCase` 节点字段 | **已完成（2026-12-14）**：已补全 `.editorconfig` 分文件类型格式规则（保留 Godot 分析器抑制与 `addons/**` 排除），全部 8 个模板 `[GetNode]` 已统一 `PascalCase`、生产代码 `private static readonly` 已统一 `_camelCase` |
 | `resource/theme/`、`resource/font/`、`resource/animation/`、`assets/audio/`、[菜单装饰](../../assets/texture/ui/menu/title_menu/title_menu_knife_decoration.png) | 原混在 `resource/style/`、缺主体前缀/完整角色后缀、`knife_0.png` 用途不清、空音频目录为 `music`/`sound` | **已完成（2026-12-14）**：已拆分为 `resource/theme/` 与 `resource/font/`，全部 26 项 `.tres`/`.res` 补齐主体前缀与完整角色后缀，`assets/audio/{bgm,sfx,ambience}` 已归位，`knife_0.png` 改名为 `title_menu_knife_decoration.png` 并通过 Godot 重新导入与静态守卫 |
-| 生产代码与模板注释 | 存在名称翻译、迁移过程描述、整段教程和空分部中的占位示例 | 保留契约和原因，操作说明归 README；随所属批次清理 |
+| 生产代码与模板注释 | 原存在搬迁过程记录、失效首帧说明、整段教程与空分部占位示例 | **已完成（2026-12-14）**：清理全部 21 个空占位分部、失效首帧与搬迁注释，收口 `UiPage` 模板并明确研究测试边界 |
 
 ## 3 推荐迁移顺序
 
@@ -136,20 +136,22 @@
 
 验收：全量构建及仓库一致性检查通过；真实场景中的节点注入、信号绑定与资源加载正确；改名后重新导入成功。
 
-### 第七批：注释与规范守卫收尾
+### 第七批：注释与规范守卫收尾（已完成）
 
-- [ ] 随前述修改删除失效注释，再分模块清理名称翻译、重复教程、装饰分隔与过程记录。
-- [ ] 保留数值单位、特殊值、快照所有权、执行顺序和兼容原因；不按注释行数或覆盖率自动删改。
-- [ ] 模板用法集中到 README，保留 Godot `meta-*` 元数据和必要的最小示例。
-- [x] 将可稳定判断的规则加入仓库检查（`RepositoryConsistencyTests` 已新增 9 项静态守卫：查询与输入 `sealed class`、共享事件载荷不可变、`scripts/domain/` 纯洁性、`Model` 禁反向依赖、业务 `System` 禁互引、UI 越权拦截含局部/异步状态机变量、UI 禁自定义 CLR 事件且零临时白名单、`res://` 引用全存在及资源完整角色后缀校验）；配合 `ChessboardClosedLoopTests`、`MainPageNavigationTests` 与 `GodotTests` 验证真实行为契约。
-- [ ] 更新规范的实施状态，列明已迁移范围、例外和验证结果；研究测试中的历史观察与新契约明确区分。
+- [x] 随所属批次及本批收尾清理失效注释（[GetChessboardQuery.cs](../../scripts/cqrs/chessboard/query/GetChessboardQuery.cs) 首帧说明、[UiKey.cs](../../scripts/enums/ui/UiKey.cs) 搬迁记录、`Grid`/`GridCell` 废弃注释与 21 个空分部占位示例）。
+- [x] 保留数值单位、特殊值、快照所有权、执行顺序和兼容原因；未按注释行数做机械删改。
+- [x] `script_templates/UiPage/` 模板收口为带 `pageSessionId` 与 `PascalCase` `[GetNode]` 的最小骨架并指向 `script_templates/Node/README.md`，保留 `Node` 模板 `meta-*` 元数据。
+- [x] 将可稳定判断的规则加入仓库检查（`RepositoryConsistencyTests` 已新增 9 项静态守卫：查询与输入 `sealed class`、共享事件载荷不可变、`scripts/domain/` 纯洁性、`Model` 禁反向依赖、业务 `System` 禁互引、UI 越权拦截含局部/异步状态机变量、UI 禁自定义 CLR 事件且零临时白名单、`res://` 引用全存在及资源完整角色后缀校验）；配合 `ChessboardClosedLoopTests`、`MainPageNavigationTests`、`SettingsClosedLoopTests` 与 `GodotTests` 验证真实行为契约。
+- [x] 更新 [架构规范总览](README.md) 与本清单的实施状态，列明已迁移范围、保留例外与验证结果；在 [CqrsDispatchResearchTests.cs](../../tests/Bladesmith2048.Tests/research/cqrs/CqrsDispatchResearchTests.cs)、[ChessboardCqrsResearchTests.cs](../../tests/Bladesmith2048.Tests/research/cqrs/ChessboardCqrsResearchTests.cs) 与 [SettingsCqrsResearchTests.cs](../../tests/Bladesmith2048.Tests/research/cqrs/SettingsCqrsResearchTests.cs) 明确区分历史框架观测与现行生产契约。
 
-## 4 迁移前需登记的问题
+## 4 已登记的保留例外与后续事项
 
 - 原 `tile.tscn` 与 `ore/ore.tscn` 的重复场景 UID 问题已随旧 Ore 场景移除解决（2026-12-07）。
-- `Tile` 的旧注释称页面复用方块实例，但当前 `Render` 会释放并重建。注释清理应以真实行为为准；是否引入复用另作性能决策。
-- 候选能力和类型名在对应批次确定，完成状态附实施范围与验证记录。
+- `Tile` 当前按 `Render` 释放并重建；是否引入对象池复用留待后续性能实测决定，相关注释已与真实行为保持一致。
+- `Grid` 4×4↔5×5 动态扩缩暂缓至引入 5×5 玩法时按 [主题 06](06-ui-presentation-and-style-ownership.md) 预建 25 格方案实施。
+- Godot 音频/图形/本地化应用器（`GodotAudioSettings`/`GodotGraphicsSettings`/`GodotLocalizationSettings`）在无头托管测试中以记录型应用器验证契约，实际音频总线与窗口切换效果在完整引擎运行时另行手测验收。
+- 此前暂存的克莱因蓝技术蓝图风 UI 探索（`83b6965`）与架构迁移互不冲突，可按需继续收口或推广至主页面。
 
-## 5 当前推进顺序
+## 5 完成结论
 
-第一批至第六批（契约收敛、棋盘完整闭环、菜单导航、设置闭环、组件表现拆分、命名/资源/格式统一）及全部 9 项新增静态架构守卫均已通过实测验证。仅余第七批少量历史注释收尾。
+全部七个迁移批次已于 2026-12-14 实施完毕并通过全量回归（主工程与原生宿主均 0 警告 0 错误、Godot `--headless --import` 0 报错、托管测试 388/388 通过、Godot 4.7.2 无头原生测试 12/12 通过）。

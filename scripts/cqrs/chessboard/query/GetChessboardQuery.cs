@@ -5,7 +5,7 @@ using Bladesmith2048.scripts.model.chessboard;
 namespace Bladesmith2048.scripts.cqrs.chessboard.query;
 
 /// <summary>
-///     读当前棋盘视图：页面进场时用它做首帧渲染（事件只覆盖进场之后的变化）。
+///     读取当前棋盘只读视图：供调试控制台与诊断查询使用；页面首帧展示应走 <c>RequestChessboardSnapshotCommand</c>。
 /// </summary>
 /// <remarks>
 ///     必须是异步查询：Godot 侧禁止同步 CQRS 入口（<c>GodotArchitectureContext</c> 会抛

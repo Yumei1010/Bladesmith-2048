@@ -4,8 +4,9 @@ namespace Bladesmith2048.Tests.research.cqrs;
 ///     高度原子化 CQRS 的进程内行为实验（GFramework.Core 0.7.1）。
 /// </summary>
 /// <remarks>
-///     全部命令/查询都通过真实 <c>Architecture.Context.SendCommandAsync</c> /
-///     <c>SendQueryAsync</c> 进入框架 dispatcher；这里没有自建 dispatcher。
+///     历史框架基础观测（GFramework.Core 0.7.1）：验证原生 dispatcher 不提供跨顶层命令自动串行化与自动回滚。
+///     现行生产契约已在业务层通过 <c>OperationGate</c> 与写前 Memento 补齐并发串行与异常自动回滚
+///     （详见 <c>ExecutionKernelTests</c>、<c>ChessboardClosedLoopTests</c> 与 <c>SettingsClosedLoopTests</c>）。
 ///     结论边界：只描述 Core 进程内行为，不覆盖 Godot 主线程保护或原生 UI。
 /// </remarks>
 [Collection(CqrsResearchCollection.CollectionName)]

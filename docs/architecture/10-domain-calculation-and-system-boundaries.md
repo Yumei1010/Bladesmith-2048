@@ -54,9 +54,9 @@ Model 持有权威业务状态，Command / Query 提供状态读写能力，Syst
 
 | 位置 | 当前实现 | 确认迁移方向 |
 | --- | --- | --- |
-| [ChessboardGeometrySystem](../../scripts/system/chessboard/ChessboardGeometrySystem.cs) | 按尺寸缓存可变 `int[][]`，注册为 System | 迁至 `scripts/domain/chessboard/ChessboardGeometry.cs`，取消 System 注册，返回不可变只读线表 |
-| [ChessboardMergeSystem](../../scripts/system/chessboard/ChessboardMergeSystem.cs) | 无状态合并推演，注册为 System | 迁至 `scripts/domain/chessboard/ChessboardMerger.cs`，取消 System 注册，保持合并规则与轨迹语义 |
-| [ChessboardSpawnSystem](../../scripts/system/chessboard/ChessboardSpawnSystem.cs) | 依赖随机源与配方表的选格掷块，注册为 System | 迁至 `scripts/domain/chessboard/ChessboardTileSpawner.cs`，取消 System 注册，由调用方传入 `Random` 与 `TileRecipeCatalog`，返回 `ChessboardSpawnResult` 供单格写入与复现 Trace |
+| [ChessboardGeometry](../../scripts/domain/chessboard/ChessboardGeometry.cs)（原 `ChessboardGeometrySystem`） | 原按尺寸缓存可变 `int[][]`，注册为 System | **已迁移**：位于 `scripts/domain/chessboard/ChessboardGeometry.cs`，取消 System 注册，返回不可变只读线表 |
+| [ChessboardMerger](../../scripts/domain/chessboard/ChessboardMerger.cs)（原 `ChessboardMergeSystem`） | 原无状态合并推演，注册为 System | **已迁移**：位于 `scripts/domain/chessboard/ChessboardMerger.cs`，取消 System 注册，保持合并规则与轨迹语义 |
+| [ChessboardTileSpawner](../../scripts/domain/chessboard/ChessboardTileSpawner.cs)（原 `ChessboardSpawnSystem`） | 原依赖随机源与配方表的选格掷块，注册为 System | **已迁移**：位于 `scripts/domain/chessboard/ChessboardTileSpawner.cs`，取消 System 注册，由调用方传入 `Random` 与 `TileRecipeCatalog`，返回 `ChessboardSpawnResult` 供单格写入与复现 Trace |
 | [MergeChessboardCommand](../../scripts/cqrs/chessboard/command/MergeChessboardCommand.cs) | 经 `GetSystem` 取几何与合并系统，算完写回 | 改为直接调用 `ChessboardGeometry` 与 `ChessboardMerger`，保留可组合操作语义 |
 | [ChessboardMoveSystem](../../scripts/system/chessboard/ChessboardMoveSystem.cs) / [ChessboardStartSystem](../../scripts/system/chessboard/ChessboardStartSystem.cs) | 无并发门与回滚保护，`ApplyProfileAsync` 直接嵌套 `StartAsync` | 接入 `ChessboardOperationGate`、`ChessboardMemento` 回滚、内部无门步骤拆分与 `StateVersion` 提交 |
 

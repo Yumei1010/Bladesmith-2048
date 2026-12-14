@@ -3,9 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://dvs32iehxlrey" path="res://scenes/ui/chessboard/grid/grid.tscn" id="1_m0yih"]
 [ext_resource type="Script" uid="uid://df5r166dm1vp5" path="res://scripts/ui/page/test_chessboard_page/TestChessboardPage.cs" id="1_page"]
 [ext_resource type="Shader" path="res://assets/shaders/klein_blueprint_bg.gdshader" id="2_bg_shader"]
-[ext_resource type="FontVariation" path="res://resource/style/fonts/space_grotesk_bold.tres" id="3_grotesk_bold"]
-[ext_resource type="FontVariation" path="res://resource/style/fonts/jetbrains_mono_bold.tres" id="4_mono_bold"]
-[ext_resource type="FontVariation" path="res://resource/style/fonts/jetbrains_mono_medium.tres" id="5_mono_med"]
+[ext_resource type="FontVariation" path="res://resource/font/space_grotesk_bold_font_variation.tres" id="3_grotesk_bold"]
+[ext_resource type="FontVariation" path="res://resource/font/jetbrains_mono_bold_font_variation.tres" id="4_mono_bold"]
+[ext_resource type="FontVariation" path="res://resource/font/jetbrains_mono_medium_font_variation.tres" id="5_mono_med"]
 [ext_resource type="Script" uid="uid://c0qmbtijg1ttg" path="res://scripts/ui/page/test_chessboard_page/BlueprintVectorWidget.cs" id="6_vector_widget"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]

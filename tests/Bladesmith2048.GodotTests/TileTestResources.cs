@@ -25,7 +25,7 @@ internal static class TileTestResources
         foreach (var (folder, name) in new[]
                  { ("hover", "tile_hover_h"), ("hover", "tile_hover_v"), ("generate", "tile_generate") })
         {
-            var path = Path.Combine(repository, "resource/animation/tile", folder, name + ".res");
+            var path = Path.Combine(repository, "resource/animation/tile", folder, name + "_animation.res");
             var animation = ResourceLoader.Load<Animation>(path.Replace('\\', '/'))
                 ?? throw new InvalidOperationException($"Failed to load tile animation: {path}");
             library.AddAnimation(name, animation);

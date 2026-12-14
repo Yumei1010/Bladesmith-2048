@@ -2,7 +2,7 @@
 
 [ext_resource type="Shader" path="res://assets/shaders/soft_world_canvas.gdshader" id="1_world_shader"]
 [ext_resource type="Script" uid="uid://btjg7t7ottqra" path="res://scripts/ui/page/main_page/MainPage.cs" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://b6jxqsmsnukl7" path="res://assets/texture/ui/menu/title_menu/knife_0.png" id="2_fc43p"]
+[ext_resource type="Texture2D" uid="uid://b6jxqsmsnukl7" path="res://assets/texture/ui/menu/title_menu/title_menu_knife_decoration.png" id="2_fc43p"]
 [ext_resource type="FontFile" uid="uid://hwj348jlw1x3" path="res://assets/fonts/ark-pixel-12px-proportional-zh_hans.ttf" id="3_font"]
 [ext_resource type="PackedScene" uid="uid://cr02wn6mmoiep" path="res://scenes/ui/menu/title_menu/title_menu.tscn" id="4_3thft"]
 [ext_resource type="PackedScene" uid="uid://cnp1mhp57tc0p" path="res://scenes/ui/menu/collection_menu/collection_menu.tscn" id="5_b7ieq"]

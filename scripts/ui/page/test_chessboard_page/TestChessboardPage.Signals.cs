@@ -140,6 +140,7 @@ public partial class TestChessboardPage
             _ => "eight_way_endless"
         };
 
+        SetActiveProfileIndicator(profileId);
         this.SendCommandDetached(
             new SetChessboardRulesCommand(new SetChessboardRulesCommandInput { ProfileId = profileId }), _log);
     }

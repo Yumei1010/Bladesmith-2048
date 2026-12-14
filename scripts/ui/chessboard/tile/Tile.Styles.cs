@@ -5,26 +5,39 @@ namespace Bladesmith2048.scripts.ui.chessboard.tile;
 public partial class Tile
 {
     private static readonly StringName TileSizeParam = new("tile_size");
-    private static readonly StringName ShimmerStrengthParam = new("shimmer_strength");
-    private static readonly StringName GlowStrengthParam = new("glow_strength");
-    private static readonly StringName GlowColorParam = new("glow_color");
+    private static readonly StringName HatchSpacingParam = new("hatch_spacing");
+    private static readonly StringName HatchOpacityParam = new("hatch_opacity");
+    private static readonly StringName CrossHatchParam = new("cross_hatch");
+    private static readonly StringName KnockoutStrengthParam = new("knockout_strength");
+    private static readonly StringName KnockoutHalfSizeParam = new("knockout_half_size");
+    private static readonly StringName InnerFrameOpacityParam = new("inner_frame_opacity");
+    private static readonly StringName TopBarOpacityParam = new("top_bar_opacity");
+    private static readonly StringName SweepStrengthParam = new("sweep_strength");
+    private static readonly StringName BaseFillColorParam = new("base_fill_color");
+    private static readonly StringName HatchColorParam = new("hatch_color");
 
     private StyleBoxFlat? _normalStyleCache;
     private StyleBoxFlat? _hoverStyleCache;
     private StyleBoxFlat? _pressedStyleCache;
     private StyleBoxFlat? _disabledStyleCache;
 
-    private readonly record struct TileVisualSpec(
-        Color BaseColor,
-        Color LipColor,
+    private readonly record struct TileBlueprintSpec(
+        Color FillColor,
+        Color BorderColor,
+        int BorderWidth,
         Color TextColor,
-        Color GlowColor,
-        float ShimmerStrength,
-        float GlowStrength);
+        Color HatchColor,
+        float HatchSpacing,
+        float HatchOpacity,
+        bool CrossHatch,
+        float InnerFrameOpacity,
+        float TopBarOpacity,
+        float SweepStrength,
+        string IndexCode);
 
     private void ApplyValueStyle(int value)
     {
-        var spec = VisualSpecFor(value);
+        var spec = SpecFor(value);
         var fontSize = FontSizeFor(value);
 
         AddThemeFontSizeOverride("font_size", fontSize);
@@ -36,43 +49,60 @@ public partial class Tile
         AddThemeConstantOverride("outline_size", 0);
 
         ApplyStateStyleBoxes(spec);
-        ApplySurfaceOverlay(spec);
+        ApplySurfaceOverlay(value, spec);
+        ApplyTierBadge(spec);
     }
 
-    private void ApplyStateStyleBoxes(TileVisualSpec spec)
+    private void ApplyStateStyleBoxes(TileBlueprintSpec spec)
     {
         _normalStyleCache ??= DuplicateStateStyle("normal");
         _hoverStyleCache ??= DuplicateStateStyle("hover");
         _pressedStyleCache ??= DuplicateStateStyle("pressed");
         _disabledStyleCache ??= DuplicateStateStyle("disabled");
 
+        var cyan = Color.FromHtml("3cebff");
+
         if (_normalStyleCache is not null)
         {
-            _normalStyleCache.BgColor = spec.BaseColor;
-            _normalStyleCache.BorderColor = spec.LipColor;
+            _normalStyleCache.BgColor = spec.FillColor;
+            _normalStyleCache.BorderColor = spec.BorderColor;
+            SetUniformBorder(_normalStyleCache, spec.BorderWidth);
             AddThemeStyleboxOverride("normal", _normalStyleCache);
         }
 
         if (_hoverStyleCache is not null)
         {
-            _hoverStyleCache.BgColor = spec.BaseColor.Lightened(0.06f);
-            _hoverStyleCache.BorderColor = spec.LipColor.Lightened(0.06f);
+            _hoverStyleCache.BgColor = spec.FillColor.Luminance > 0.7f
+                ? spec.FillColor
+                : spec.FillColor.Lightened(0.08f);
+            _hoverStyleCache.BorderColor = cyan;
+            SetUniformBorder(_hoverStyleCache, Mathf.Max(spec.BorderWidth, 2));
             AddThemeStyleboxOverride("hover", _hoverStyleCache);
         }
 
         if (_pressedStyleCache is not null)
         {
-            _pressedStyleCache.BgColor = spec.BaseColor.Darkened(0.05f);
-            _pressedStyleCache.BorderColor = spec.LipColor.Darkened(0.05f);
+            _pressedStyleCache.BgColor = spec.FillColor.Darkened(0.08f);
+            _pressedStyleCache.BorderColor = cyan;
+            SetUniformBorder(_pressedStyleCache, 3);
             AddThemeStyleboxOverride("pressed", _pressedStyleCache);
         }
 
         if (_disabledStyleCache is not null)
         {
-            _disabledStyleCache.BgColor = spec.BaseColor.Lerp(Color.FromHtml("d9d2c7"), 0.55f);
-            _disabledStyleCache.BorderColor = spec.LipColor.Lerp(Color.FromHtml("c8bfb2"), 0.55f);
+            _disabledStyleCache.BgColor = Color.FromHtml("122f97");
+            _disabledStyleCache.BorderColor = new Color(1f, 1f, 1f, 0.30f);
+            SetUniformBorder(_disabledStyleCache, 1);
             AddThemeStyleboxOverride("disabled", _disabledStyleCache);
         }
+    }
+
+    private static void SetUniformBorder(StyleBoxFlat style, int width)
+    {
+        style.BorderWidthLeft = width;
+        style.BorderWidthTop = width;
+        style.BorderWidthRight = width;
+        style.BorderWidthBottom = width;
     }
 
     private StyleBoxFlat? DuplicateStateStyle(string slot)
@@ -82,69 +112,73 @@ public partial class Tile
         return source?.Duplicate() as StyleBoxFlat;
     }
 
-    private void ApplySurfaceOverlay(TileVisualSpec spec)
+    private void ApplySurfaceOverlay(int value, TileBlueprintSpec spec)
     {
         if (GetNodeOrNull<ColorRect>("SurfaceOverlay")?.Material is not ShaderMaterial shaderMaterial)
             return;
 
+        var knockoutHalf = value switch
+        {
+            >= 1000 => new Vector2(44f, 20f),
+            >= 100 => new Vector2(36f, 22f),
+            _ => new Vector2(26f, 22f)
+        };
+
         shaderMaterial.SetShaderParameter(TileSizeParam, Size.IsZeroApprox() ? CustomMinimumSize : Size);
-        shaderMaterial.SetShaderParameter(ShimmerStrengthParam, spec.ShimmerStrength);
-        shaderMaterial.SetShaderParameter(GlowStrengthParam, spec.GlowStrength);
-        shaderMaterial.SetShaderParameter(GlowColorParam, spec.GlowColor);
+        shaderMaterial.SetShaderParameter(HatchSpacingParam, spec.HatchSpacing);
+        shaderMaterial.SetShaderParameter(HatchOpacityParam, spec.HatchOpacity);
+        shaderMaterial.SetShaderParameter(CrossHatchParam, spec.CrossHatch ? 1.0f : 0.0f);
+        shaderMaterial.SetShaderParameter(KnockoutStrengthParam, spec.HatchOpacity > 0.01f ? 1.0f : 0.0f);
+        shaderMaterial.SetShaderParameter(KnockoutHalfSizeParam, knockoutHalf);
+        shaderMaterial.SetShaderParameter(InnerFrameOpacityParam, spec.InnerFrameOpacity);
+        shaderMaterial.SetShaderParameter(TopBarOpacityParam, spec.TopBarOpacity);
+        shaderMaterial.SetShaderParameter(SweepStrengthParam, spec.SweepStrength);
+        shaderMaterial.SetShaderParameter(BaseFillColorParam, spec.FillColor);
+        shaderMaterial.SetShaderParameter(HatchColorParam, spec.HatchColor);
+    }
+
+    private void ApplyTierBadge(TileBlueprintSpec spec)
+    {
+        var badge = GetNodeOrNull<Label>("TierBadge");
+        if (badge is null)
+            return;
+
+        badge.Text = spec.IndexCode;
+        badge.AddThemeColorOverride("font_color", new Color(spec.TextColor.R, spec.TextColor.G, spec.TextColor.B, 0.78f));
     }
 
     private static int FontSizeFor(int value) => value switch
     {
-        >= 10000 => 24,
-        >= 128 => 36,
-        _ => 48
+        >= 10000 => 26,
+        >= 1024 => 34,
+        >= 128 => 42,
+        _ => 50
     };
 
-    /// <summary>柔和莫兰迪陶釉色谱：低饱和温润过渡，久看不累眼且等级清晰可辨。</summary>
-    private static TileVisualSpec VisualSpecFor(int value)
+    /// <summary>克莱因蓝三色工程制图阶梯：纯白线框 → 白斜线剖面 → 电光青剖面 → 反白/电光青实心。</summary>
+    private static TileBlueprintSpec SpecFor(int value)
     {
-        var darkInk = Color.FromHtml("474139");
-        var goldInk = Color.FromHtml("423724");
-        var warmWhite = Color.FromHtml("fffdf9");
+        var kleinBlue = Color.FromHtml("1941cb");
+        var midBlue = Color.FromHtml("1538b5");
+        var deepBlue = Color.FromHtml("112f9e");
+        var abyssBlue = Color.FromHtml("0c2482");
+        var pureWhite = Colors.White;
+        var cyan = Color.FromHtml("3cebff");
 
         return value switch
         {
-            2 => new(
-                Color.FromHtml("efe9df"), Color.FromHtml("d9d0c1"),
-                darkInk, Color.FromHtml("ffffff"), 0.0f, 0.0f),
-            4 => new(
-                Color.FromHtml("e7dac5"), Color.FromHtml("cfc0a7"),
-                darkInk, Color.FromHtml("ffffff"), 0.0f, 0.0f),
-            8 => new(
-                Color.FromHtml("e8b288"), Color.FromHtml("cf966b"),
-                warmWhite, Color.FromHtml("fff1e0"), 0.0f, 0.0f),
-            16 => new(
-                Color.FromHtml("e39272"), Color.FromHtml("c97758"),
-                warmWhite, Color.FromHtml("ffe8db"), 0.0f, 0.0f),
-            32 => new(
-                Color.FromHtml("da766a"), Color.FromHtml("bf5d52"),
-                warmWhite, Color.FromHtml("ffe0dc"), 0.15f, 0.0f),
-            64 => new(
-                Color.FromHtml("cd6477"), Color.FromHtml("b04c5f"),
-                warmWhite, Color.FromHtml("ffdce3"), 0.25f, 0.0f),
-            128 => new(
-                Color.FromHtml("e8c46b"), Color.FromHtml("cca64e"),
-                goldInk, Color.FromHtml("fff6d4"), 0.42f, 0.12f),
-            256 => new(
-                Color.FromHtml("eab454"), Color.FromHtml("cf983a"),
-                goldInk, Color.FromHtml("fff2c6"), 0.56f, 0.22f),
-            512 => new(
-                Color.FromHtml("f1ca52"), Color.FromHtml("d4ac37"),
-                goldInk, Color.FromHtml("fff8cf"), 0.70f, 0.34f),
-            1024 => new(
-                Color.FromHtml("6ab8a5"), Color.FromHtml("519c8a"),
-                warmWhite, Color.FromHtml("dffcf4"), 0.84f, 0.58f),
-            2048 => new(
-                Color.FromHtml("5ba8c8"), Color.FromHtml("428dab"),
-                warmWhite, Color.FromHtml("dcf7ff"), 0.96f, 0.80f),
-            _ => new(
-                Color.FromHtml("9b83c7"), Color.FromHtml("7e67ab"),
-                warmWhite, Color.FromHtml("efe6ff"), 1.0f, 0.92f)
+            2 => new(kleinBlue, pureWhite, 2, pureWhite, pureWhite, 12f, 0.0f, false, 0.0f, 0.0f, 0.0f, "01"),
+            4 => new(kleinBlue, pureWhite, 2, pureWhite, pureWhite, 13f, 0.24f, false, 0.0f, 0.0f, 0.0f, "02"),
+            8 => new(midBlue, pureWhite, 2, pureWhite, pureWhite, 9.5f, 0.36f, false, 0.0f, 0.0f, 0.0f, "03"),
+            16 => new(midBlue, pureWhite, 2, pureWhite, pureWhite, 6.5f, 0.46f, false, 0.0f, 0.85f, 0.0f, "04"),
+            32 => new(deepBlue, pureWhite, 2, pureWhite, pureWhite, 9.0f, 0.42f, true, 0.0f, 0.90f, 0.0f, "05"),
+            64 => new(deepBlue, pureWhite, 3, pureWhite, pureWhite, 6.0f, 0.54f, false, 0.55f, 0.0f, 0.0f, "06"),
+            128 => new(midBlue, cyan, 2, pureWhite, cyan, 9.0f, 0.46f, false, 0.0f, 0.0f, 0.25f, "07"),
+            256 => new(deepBlue, cyan, 3, pureWhite, cyan, 6.5f, 0.56f, false, 0.0f, 0.0f, 0.45f, "08"),
+            512 => new(abyssBlue, cyan, 3, cyan, cyan, 8.5f, 0.52f, true, 0.72f, 0.0f, 0.65f, "09"),
+            1024 => new(pureWhite, pureWhite, 2, kleinBlue, kleinBlue, 10.0f, 0.16f, false, 0.0f, 0.0f, 0.35f, "10"),
+            2048 => new(cyan, pureWhite, 2, abyssBlue, pureWhite, 9.0f, 0.26f, false, 0.0f, 0.0f, 0.80f, "11"),
+            _ => new(pureWhite, cyan, 3, abyssBlue, cyan, 8.5f, 0.34f, true, 0.55f, 0.0f, 0.95f, "12")
         };
     }
 }

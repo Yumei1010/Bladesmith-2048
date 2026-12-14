@@ -37,6 +37,7 @@ public partial class TestChessboardPage : Control, IController, IUiPageBehaviorP
         // 窗口尺寸变了要把格子坐标重算一遍，否则方块会错位
         Resized += OnResized;
         SyncBlueprintBackground();
+        BindBlueprintToolbar();
 
         RegisterEvents();
 
@@ -45,6 +46,7 @@ public partial class TestChessboardPage : Control, IController, IUiPageBehaviorP
 
     public override void _ExitTree()
     {
+        UnbindBlueprintToolbar();
         if (IsConnected(SignalName.Resized, Callable.From(OnResized)))
             Resized -= OnResized;
         _renderQueue.Clear();

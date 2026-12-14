@@ -100,7 +100,7 @@ public sealed class ChessboardClosedLoopTests
         var versionBefore = fixture.Context.GetModel<ChessboardModel>()!.StateVersion;
 
         await fixture.Context.SendCommandAsync(
-            new MoveCommand(new MoveCommandInput { Direction = MoveDirection.Left }, "req-move-77"));
+            new MoveChessboardCommand(new MoveChessboardCommandInput { Direction = MoveDirection.Left }, "req-move-77"));
 
         Assert.Equal(["changed", "result"], timeline);
         Assert.NotNull(changed);
@@ -129,16 +129,16 @@ public sealed class ChessboardClosedLoopTests
 
         // 1. 4 向规则下走斜向 -> Rejected(DirectionNotAllowed)
         await fixture.Context.SendCommandAsync(
-            new MoveCommand(new MoveCommandInput { Direction = MoveDirection.LeftUp }, "req-dir"));
+            new MoveChessboardCommand(new MoveChessboardCommandInput { Direction = MoveDirection.LeftUp }, "req-dir"));
 
         // 2. 单块贴左边再左滑 -> NoChange(Blocked)
         await fixture.Context.SendCommandAsync(
-            new MoveCommand(new MoveCommandInput { Direction = MoveDirection.Left }, "req-blocked"));
+            new MoveChessboardCommand(new MoveChessboardCommandInput { Direction = MoveDirection.Left }, "req-blocked"));
 
         // 3. 步数耗尽后移动 -> Rejected(NoMovesLeft)
         await fixture.Context.SendCommandAsync(new SetChessboardRemainingCommand { Remaining = 0 });
         await fixture.Context.SendCommandAsync(
-            new MoveCommand(new MoveCommandInput { Direction = MoveDirection.Right }, "req-empty-budget"));
+            new MoveChessboardCommand(new MoveChessboardCommandInput { Direction = MoveDirection.Right }, "req-empty-budget"));
 
         Assert.Empty(changed);
         Assert.Equal(version, fixture.Context.GetModel<ChessboardModel>()!.StateVersion);
@@ -260,7 +260,7 @@ public sealed class ChessboardClosedLoopTests
             tasks.Add(Task.Run(() => index % 5 == 0
                 ? fixture.Context.SendCommandAsync(new NewGameCommand(requestId))
                 : fixture.Context.SendCommandAsync(
-                    new MoveCommand(new MoveCommandInput { Direction = directions[index % directions.Length] }, requestId))));
+                    new MoveChessboardCommand(new MoveChessboardCommandInput { Direction = directions[index % directions.Length] }, requestId))));
         }
 
         await Task.WhenAll(tasks);
@@ -320,7 +320,7 @@ public sealed class ChessboardClosedLoopTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             fixture.Context.SendCommandAsync(
-                new MoveCommand(new MoveCommandInput { Direction = MoveDirection.Left }, "req-rollback-1")));
+                new MoveChessboardCommand(new MoveChessboardCommandInput { Direction = MoveDirection.Left }, "req-rollback-1")));
 
         // 权威状态必须完全恢复到写前快照（包括合并前格子与元素成分、剩余次数与版本号）
         Assert.True(expectedCells.AsSpan().SequenceEqual(model.Cells));
@@ -374,7 +374,7 @@ public sealed class ChessboardClosedLoopTests
         });
 
         var rootStarted = entries.First(static e =>
-            Equals(e.GetAllProperties()["operation"], nameof(MoveCommand)) &&
+            Equals(e.GetAllProperties()["operation"], nameof(MoveChessboardCommand)) &&
             Equals(e.GetAllProperties()["phase"], "started"));
         var rootStepId = (string)rootStarted.GetAllProperties()["stepId"]!;
         Assert.Equal("Left", rootStarted.GetAllProperties()["direction"]);

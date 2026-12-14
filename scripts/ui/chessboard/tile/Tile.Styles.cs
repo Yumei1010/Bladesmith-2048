@@ -4,17 +4,17 @@ namespace Bladesmith2048.scripts.ui.chessboard.tile;
 
 public partial class Tile
 {
-    private static readonly StringName TileSizeParam = new("tile_size");
-    private static readonly StringName HatchSpacingParam = new("hatch_spacing");
-    private static readonly StringName HatchOpacityParam = new("hatch_opacity");
-    private static readonly StringName CrossHatchParam = new("cross_hatch");
-    private static readonly StringName KnockoutStrengthParam = new("knockout_strength");
-    private static readonly StringName KnockoutHalfSizeParam = new("knockout_half_size");
-    private static readonly StringName InnerFrameOpacityParam = new("inner_frame_opacity");
-    private static readonly StringName TopBarOpacityParam = new("top_bar_opacity");
-    private static readonly StringName SweepStrengthParam = new("sweep_strength");
-    private static readonly StringName BaseFillColorParam = new("base_fill_color");
-    private static readonly StringName HatchColorParam = new("hatch_color");
+    private static readonly StringName _tileSizeParam = new("tile_size");
+    private static readonly StringName _hatchSpacingParam = new("hatch_spacing");
+    private static readonly StringName _hatchOpacityParam = new("hatch_opacity");
+    private static readonly StringName _crossHatchParam = new("cross_hatch");
+    private static readonly StringName _knockoutStrengthParam = new("knockout_strength");
+    private static readonly StringName _knockoutHalfSizeParam = new("knockout_half_size");
+    private static readonly StringName _innerFrameOpacityParam = new("inner_frame_opacity");
+    private static readonly StringName _topBarOpacityParam = new("top_bar_opacity");
+    private static readonly StringName _sweepStrengthParam = new("sweep_strength");
+    private static readonly StringName _baseFillColorParam = new("base_fill_color");
+    private static readonly StringName _hatchColorParam = new("hatch_color");
 
     private StyleBoxFlat? _normalStyleCache;
     private StyleBoxFlat? _hoverStyleCache;
@@ -124,17 +124,17 @@ public partial class Tile
             _ => new Vector2(26f, 22f)
         };
 
-        shaderMaterial.SetShaderParameter(TileSizeParam, Size.IsZeroApprox() ? CustomMinimumSize : Size);
-        shaderMaterial.SetShaderParameter(HatchSpacingParam, spec.HatchSpacing);
-        shaderMaterial.SetShaderParameter(HatchOpacityParam, spec.HatchOpacity);
-        shaderMaterial.SetShaderParameter(CrossHatchParam, spec.CrossHatch ? 1.0f : 0.0f);
-        shaderMaterial.SetShaderParameter(KnockoutStrengthParam, spec.HatchOpacity > 0.01f ? 1.0f : 0.0f);
-        shaderMaterial.SetShaderParameter(KnockoutHalfSizeParam, knockoutHalf);
-        shaderMaterial.SetShaderParameter(InnerFrameOpacityParam, spec.InnerFrameOpacity);
-        shaderMaterial.SetShaderParameter(TopBarOpacityParam, spec.TopBarOpacity);
-        shaderMaterial.SetShaderParameter(SweepStrengthParam, spec.SweepStrength);
-        shaderMaterial.SetShaderParameter(BaseFillColorParam, spec.FillColor);
-        shaderMaterial.SetShaderParameter(HatchColorParam, spec.HatchColor);
+        shaderMaterial.SetShaderParameter(_tileSizeParam, Size.IsZeroApprox() ? CustomMinimumSize : Size);
+        shaderMaterial.SetShaderParameter(_hatchSpacingParam, spec.HatchSpacing);
+        shaderMaterial.SetShaderParameter(_hatchOpacityParam, spec.HatchOpacity);
+        shaderMaterial.SetShaderParameter(_crossHatchParam, spec.CrossHatch ? 1.0f : 0.0f);
+        shaderMaterial.SetShaderParameter(_knockoutStrengthParam, spec.HatchOpacity > 0.01f ? 1.0f : 0.0f);
+        shaderMaterial.SetShaderParameter(_knockoutHalfSizeParam, knockoutHalf);
+        shaderMaterial.SetShaderParameter(_innerFrameOpacityParam, spec.InnerFrameOpacity);
+        shaderMaterial.SetShaderParameter(_topBarOpacityParam, spec.TopBarOpacity);
+        shaderMaterial.SetShaderParameter(_sweepStrengthParam, spec.SweepStrength);
+        shaderMaterial.SetShaderParameter(_baseFillColorParam, spec.FillColor);
+        shaderMaterial.SetShaderParameter(_hatchColorParam, spec.HatchColor);
     }
 
     private void ApplyTierBadge(TileBlueprintSpec spec)

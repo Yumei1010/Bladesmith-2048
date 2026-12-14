@@ -7,12 +7,12 @@ using Bladesmith2048.scripts.cqrs.graphics.command.input;
 namespace Bladesmith2048.scripts.cqrs.graphics.command;
 
 /// <summary>
-///     切换全屏并立即应用。
+///     设置全屏状态并立即应用。
 /// </summary>
-public sealed class ToggleFullscreenCommand(ToggleFullscreenCommandInput input)
-    : AbstractAsyncCommand<ToggleFullscreenCommandInput>(input)
+public sealed class SetFullscreenCommand(SetFullscreenCommandInput input)
+    : AbstractAsyncCommand<SetFullscreenCommandInput>(input)
 {
-    protected override async Task OnExecuteAsync(ToggleFullscreenCommandInput input)
+    protected override async Task OnExecuteAsync(SetFullscreenCommandInput input)
     {
         var model = this.GetModel<ISettingsModel>()!;
         model.GetData<GraphicsSettings>().Fullscreen = input.Fullscreen;

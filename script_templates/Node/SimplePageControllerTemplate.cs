@@ -26,11 +26,11 @@ public partial class _CLASS_ : _BASE_, IController, IUiPageBehaviorProvider, ISi
 {
     // 补齐六种分部：选中挂有本脚本的节点，运行 CreateNodePartials，详见本目录 README.md。
     // 需要节点/系统时取消注释：
-    // [GetNode]   private Button _startButton = null!;
+    // [GetNode]   private Button StartButton = null!;
     // [GetSystem] private IUiRouter _uiRouter = null!;
 
-    // [BindNodeSignal(nameof(_startButton), nameof(Button.Pressed))]
-    // private void OnStartPressed() { }
+    // [BindNodeSignal(nameof(StartButton), nameof(Button.Pressed))]
+    // private void OnStartButtonPressed() { }
 
     public override void _Ready()
     {

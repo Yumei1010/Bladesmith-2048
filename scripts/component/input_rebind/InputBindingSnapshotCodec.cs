@@ -15,7 +15,7 @@ namespace Bladesmith2048.scripts.component.input_rebind;
 /// </remarks>
 public static class InputBindingSnapshotCodec
 {
-    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions _options = new() { WriteIndented = true };
 
     /// <summary>解析结果。</summary>
     /// <param name="Snapshot">校验通过的快照（Version=0 已投影到受管理动作）。</param>
@@ -41,7 +41,7 @@ public static class InputBindingSnapshotCodec
                 StringComparer.Ordinal),
         };
 
-        return JsonSerializer.Serialize(dto, Options);
+        return JsonSerializer.Serialize(dto, _options);
     }
 
     /// <summary>

@@ -19,7 +19,7 @@ public partial class Tile
         var tween = CreateTween();
         _slideTween = tween;
         tween.SetTrans(SlideTransition).SetEase(SlideEase);
-        tween.TweenProperty(this, PositionPath, target, SlideDuration);
+        tween.TweenProperty(this, _positionPath, target, SlideDuration);
         tween.Finished += () =>
         {
             if (_slideTween != tween)
@@ -33,7 +33,7 @@ public partial class Tile
         return completion.Task;
     }
 
-    private static readonly NodePath PositionPath = new("position");
+    private static readonly NodePath _positionPath = new("position");
 
     public void StopSlide()
     {

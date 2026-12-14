@@ -109,7 +109,7 @@ public sealed class TileRecipeCatalog : IUtility
     /// </remarks>
     private sealed class TileRecipe
     {
-        private static readonly int ElementCount = Enum.GetValues<Elements>().Length;
+        private static readonly int _elementCount = Enum.GetValues<Elements>().Length;
 
         private TileRecipe(
             string id,
@@ -158,7 +158,7 @@ public sealed class TileRecipeCatalog : IUtility
         /// <exception cref="ArgumentException">枚举名无法解析时抛出。</exception>
         public static TileRecipe From(ChessboardTileConfig config)
         {
-            var baseAmounts = new int[ElementCount];
+            var baseAmounts = new int[_elementCount];
 
             if (config.Iron > 0)
                 baseAmounts[(int)Elements.Fe] = config.Iron;
@@ -188,7 +188,7 @@ public sealed class TileRecipeCatalog : IUtility
         /// <param name="tier">块等级（由生成系统按 twoChance 决定）。</param>
         public ChessboardTile RollTile(Random random, int tier)
         {
-            var buffer = new int[ElementCount];
+            var buffer = new int[_elementCount];
             if (_baseAmounts is not null)
                 _baseAmounts.AsSpan().CopyTo(buffer);
 

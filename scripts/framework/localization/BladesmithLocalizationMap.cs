@@ -15,7 +15,7 @@ namespace Bladesmith2048.scripts.framework.localization;
 public static class BladesmithLocalizationMap
 {
     /// <summary>展示名 → Godot locale（兼容框架默认值，重置后仍正确）。</summary>
-    private static readonly IReadOnlyDictionary<string, string> GodotLocaleMap = new Dictionary<string, string>(StringComparer.Ordinal)
+    private static readonly IReadOnlyDictionary<string, string> _godotLocaleMap = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["简体中文"] = "zh_CN",
         ["zhs"] = "zh_CN",
@@ -23,7 +23,7 @@ public static class BladesmithLocalizationMap
     };
 
     /// <summary>展示名 → 框架语言码（兼容框架默认值，重置后仍正确）。</summary>
-    private static readonly IReadOnlyDictionary<string, string> FrameworkLanguageMap = new Dictionary<string, string>(StringComparer.Ordinal)
+    private static readonly IReadOnlyDictionary<string, string> _frameworkLanguageMap = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["简体中文"] = "zhs",
         ["zhs"] = "zhs",
@@ -31,5 +31,5 @@ public static class BladesmithLocalizationMap
     };
 
     /// <summary>供 ModelModule 注册的项目语言映射。</summary>
-    public static LocalizationMap Create() => new(GodotLocaleMap, FrameworkLanguageMap);
+    public static LocalizationMap Create() => new(_godotLocaleMap, _frameworkLanguageMap);
 }

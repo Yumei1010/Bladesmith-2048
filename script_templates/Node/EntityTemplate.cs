@@ -16,8 +16,8 @@ public partial class _CLASS_ : _BASE_
 {
     // 补齐六种分部：选中挂有本脚本的节点，运行 CreateNodePartials，详见本目录 README.md。
     // 需要子节点/系统时取消注释：
-    // [GetNode]   private Panel _visual = null!;
-    // [GetSystem] private SomePool _pool = null!;
+    // [GetNode]   private Panel Visual = null!;
+    // [GetSystem] private IUiRouter _uiRouter = null!;
 
     public override void _Ready()
     {

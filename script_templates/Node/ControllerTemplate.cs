@@ -22,7 +22,7 @@ public partial class _CLASS_ : _BASE_, IController
     // Dependencies / Properties / Signals / Events / Styles / Animations，详见本目录 README.md。
     // 需要架构组件时取消注释（用哪个开哪个）：
     // [GetSystem] private IUiRouter _uiRouter = null!;
-    // [GetNode]   private Label _statusLabel = null!;
+    // [GetNode]   private Label StatusLabel = null!;
 
     public override void _Ready()
     {

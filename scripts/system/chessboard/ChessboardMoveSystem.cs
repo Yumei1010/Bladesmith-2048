@@ -78,7 +78,7 @@ public sealed class ChessboardMoveSystem : AbstractSystem
         try
         {
             var merge = await this.SendCommandAsync(
-                new MergeChessboardCommand(new MoveCommandInput { Direction = direction })).ConfigureAwait(false);
+                new MergeChessboardCommand(new MoveChessboardCommandInput { Direction = direction })).ConfigureAwait(false);
             if (!merge.Moved)
             {
                 PublishResult(requestId, OperationOutcome.NoChange, "Blocked");
@@ -132,7 +132,7 @@ public sealed class ChessboardMoveSystem : AbstractSystem
         this.SendEvent(ChannelConstants.Gameplay, new ChessboardRequestResultEvent
         {
             RequestId = requestId,
-            Operation = nameof(MoveCommand),
+            Operation = nameof(MoveChessboardCommand),
             Outcome = outcome,
             Reason = reason
         });

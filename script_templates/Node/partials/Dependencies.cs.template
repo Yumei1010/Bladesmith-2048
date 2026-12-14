@@ -4,9 +4,9 @@ using GFramework.Godot.SourceGenerators.Abstractions;
 _NAMESPACE_
 partial class _CLASS_
 {
-    // 节点与展示依赖；普通私有字段使用 _camelCase。
+    // 节点与展示依赖：[GetNode] 节点字段使用 PascalCase，普通私有字段与注入服务字段使用 _camelCase。
     // [GetNode]
-    // private Button _startButton = null!;
+    // private Button StartButton = null!;
 
     // 启用 [GetNode] 后，在主文件 _Ready 调用 __InjectGetNodes_Generated()。
     // 框架注入按需使用；业务状态不直接注入 Model 或业务 System。

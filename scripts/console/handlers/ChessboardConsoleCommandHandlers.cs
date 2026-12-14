@@ -112,7 +112,7 @@ public sealed class NewConsoleCommandHandler : ConsoleCommandHandler
 /// <summary>移动一步。</summary>
 public sealed class MoveConsoleCommandHandler : ConsoleCommandHandler
 {
-    private static readonly IReadOnlyDictionary<string, MoveDirection> Directions =
+    private static readonly IReadOnlyDictionary<string, MoveDirection> _directions =
         new Dictionary<string, MoveDirection>(StringComparer.OrdinalIgnoreCase)
         {
             ["up"] = MoveDirection.Up,
@@ -133,13 +133,13 @@ public sealed class MoveConsoleCommandHandler : ConsoleCommandHandler
         ConsoleCommandContext context,
         IReadOnlyList<string> args)
     {
-        if (args.Count != 1 || !Directions.TryGetValue(args[0], out var direction))
+        if (args.Count != 1 || !_directions.TryGetValue(args[0], out var direction))
         {
             return ConsoleCommandResult.Fail("用法: move <up|down|left|right|left_up|...>");
         }
 
-        await context.Architecture.SendCommandAsync(new MoveCommand(
-            new MoveCommandInput { Direction = direction }));
+        await context.Architecture.SendCommandAsync(new MoveChessboardCommand(
+            new MoveChessboardCommandInput { Direction = direction }));
         context.Output.WriteLine($"已尝试移动: {args[0]}");
         return ConsoleCommandResult.Ok();
     }
@@ -152,7 +152,7 @@ public sealed class MoveConsoleCommandHandler : ConsoleCommandHandler
         if (args.Count > 0)
             return [];
 
-        return Directions.Keys
+        return _directions.Keys
             .Where(name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             .OrderBy(static name => name, StringComparer.Ordinal)
             .ToArray();

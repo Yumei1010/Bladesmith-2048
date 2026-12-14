@@ -132,7 +132,7 @@ public sealed class ChessboardCqrsResearchTests
             _ => modelTiersAtEvent = model.Cells.ToArray().Select(static tile => tile.Tier).ToArray());
 
         await fixture.Context.SendCommandAsync(
-            new MoveCommand(new MoveCommandInput { Direction = MoveDirection.Left }));
+            new MoveChessboardCommand(new MoveChessboardCommandInput { Direction = MoveDirection.Left }));
 
         var view = await fixture.Context.SendQueryAsync(new GetChessboardQuery());
 
@@ -164,7 +164,7 @@ public sealed class ChessboardCqrsResearchTests
 
         var before = await fixture.Context.SendQueryAsync(new GetChessboardQuery());
         await fixture.Context.SendCommandAsync(
-            new MoveCommand(new MoveCommandInput { Direction = MoveDirection.Left }));
+            new MoveChessboardCommand(new MoveChessboardCommandInput { Direction = MoveDirection.Left }));
         var after = await fixture.Context.SendQueryAsync(new GetChessboardQuery());
 
         Assert.Equal(100, after.Remaining);

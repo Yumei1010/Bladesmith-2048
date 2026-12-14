@@ -73,7 +73,7 @@ public sealed class ChessboardSwipeNativeTest : INativeTest
             new ChessboardRequestResultEvent
             {
                 RequestId = requestId,
-                Operation = nameof(MoveCommand),
+                Operation = nameof(MoveChessboardCommand),
                 Outcome = outcome
             }
         ]);
@@ -114,7 +114,7 @@ public sealed class ChessboardSwipeNativeTest : INativeTest
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
             if (string.Equals(targetMethod?.Name, nameof(IArchitectureContext.SendCommandAsync), StringComparison.Ordinal)
-                && args?[0] is MoveCommand moveCommand)
+                && args?[0] is MoveChessboardCommand moveCommand)
             {
                 MoveCount++;
                 LastMoveRequestId = moveCommand.RequestId;

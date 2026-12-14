@@ -16,7 +16,7 @@ namespace Bladesmith2048.scripts.model.chessboard;
 /// </remarks>
 public readonly struct ChessboardTile : IEquatable<ChessboardTile>
 {
-    private static readonly int ElementCount = Enum.GetValues<Elements>().Length;
+    private static readonly int _elementCount = Enum.GetValues<Elements>().Length;
 
     private readonly int _tier;
     private readonly int[]? _amounts;
@@ -56,8 +56,8 @@ public readonly struct ChessboardTile : IEquatable<ChessboardTile>
         if (tier < 0)
             throw new ArgumentOutOfRangeException(nameof(tier), tier, "Tier cannot be negative");
 
-        if (amounts.Length != ElementCount)
-            throw new ArgumentException($"Amount buffer length {amounts.Length} does not match {ElementCount} elements", nameof(amounts));
+        if (amounts.Length != _elementCount)
+            throw new ArgumentException($"Amount buffer length {amounts.Length} does not match {_elementCount} elements", nameof(amounts));
 
         foreach (var amount in amounts)
             if (amount < 0)
@@ -130,7 +130,7 @@ public readonly struct ChessboardTile : IEquatable<ChessboardTile>
         if (_tier <= 0 && amount > 0)
             throw new InvalidOperationException("An empty tile cannot carry element composition; composition belongs to a tile");
 
-        var copy = _amounts is null ? new int[ElementCount] : (int[])_amounts.Clone();
+        var copy = _amounts is null ? new int[_elementCount] : (int[])_amounts.Clone();
         copy[(int)element] = amount;
         return copy.IndexOfAnyExcept(0) < 0 ? new ChessboardTile(_tier, null) : new ChessboardTile(_tier, copy);
     }
@@ -148,8 +148,8 @@ public readonly struct ChessboardTile : IEquatable<ChessboardTile>
         if (other.Tier != Tier)
             throw new ArgumentException($"Tier mismatch: {Tier} cannot merge with {other.Tier}", nameof(other));
 
-        var sum = new int[ElementCount];
-        for (var index = 0; index < ElementCount; index++)
+        var sum = new int[_elementCount];
+        for (var index = 0; index < _elementCount; index++)
             sum[index] = (_amounts?[index] ?? 0) + (other._amounts?[index] ?? 0);
 
         return sum.IndexOfAnyExcept(0) < 0 ? new ChessboardTile(_tier * 2, null) : new ChessboardTile(_tier * 2, sum);

@@ -5,11 +5,11 @@ namespace Bladesmith2048.scripts.ui.page.test_chessboard_page;
 
 public partial class TestChessboardPage
 {
-    private static readonly StringName PanelSizeParam = new("panel_size");
+    private static readonly StringName _panelSizeParam = new("panel_size");
 
-    private static readonly Color KleinBlueColor = Color.FromHtml("1941cb");
-    private static readonly Color ElectricCyanColor = Color.FromHtml("3cebff");
-    private static readonly Color PureWhiteColor = Colors.White;
+    private static readonly Color _kleinBlueColor = Color.FromHtml("1941cb");
+    private static readonly Color _electricCyanColor = Color.FromHtml("3cebff");
+    private static readonly Color _pureWhiteColor = Colors.White;
 
     private StyleBoxFlat? _segmentActiveStyle;
     private StyleBoxFlat? _segmentIdleStyle;
@@ -23,7 +23,7 @@ public partial class TestChessboardPage
 
         var panelSize = background.Size.IsZeroApprox() ? Size : background.Size;
         if (!panelSize.IsZeroApprox())
-            shaderMaterial.SetShaderParameter(PanelSizeParam, panelSize);
+            shaderMaterial.SetShaderParameter(_panelSizeParam, panelSize);
     }
 
     private void BindBlueprintToolbar()
@@ -64,9 +64,9 @@ public partial class TestChessboardPage
 
     private void ApplyProfileSwitchStyle()
     {
-        _segmentActiveStyle ??= CreateSegmentStyle(PureWhiteColor, PureWhiteColor);
-        _segmentIdleStyle ??= CreateSegmentStyle(KleinBlueColor, PureWhiteColor);
-        _segmentHoverStyle ??= CreateSegmentStyle(Color.FromHtml("2252e6"), ElectricCyanColor);
+        _segmentActiveStyle ??= CreateSegmentStyle(_pureWhiteColor, _pureWhiteColor);
+        _segmentIdleStyle ??= CreateSegmentStyle(_kleinBlueColor, _pureWhiteColor);
+        _segmentHoverStyle ??= CreateSegmentStyle(Color.FromHtml("2252e6"), _electricCyanColor);
 
         StyleProfileButton("%ProfileBtn1", string.Equals(_activeProfileId, "classic4_endless", StringComparison.Ordinal));
         StyleProfileButton("%ProfileBtn2", string.Equals(_activeProfileId, "classic4_100", StringComparison.Ordinal));
@@ -83,20 +83,20 @@ public partial class TestChessboardPage
             button.AddThemeStyleboxOverride("normal", _segmentActiveStyle!);
             button.AddThemeStyleboxOverride("hover", _segmentActiveStyle!);
             button.AddThemeStyleboxOverride("pressed", _segmentActiveStyle!);
-            button.AddThemeColorOverride("font_color", KleinBlueColor);
-            button.AddThemeColorOverride("font_hover_color", KleinBlueColor);
-            button.AddThemeColorOverride("font_focus_color", KleinBlueColor);
-            button.AddThemeColorOverride("font_pressed_color", KleinBlueColor);
+            button.AddThemeColorOverride("font_color", _kleinBlueColor);
+            button.AddThemeColorOverride("font_hover_color", _kleinBlueColor);
+            button.AddThemeColorOverride("font_focus_color", _kleinBlueColor);
+            button.AddThemeColorOverride("font_pressed_color", _kleinBlueColor);
         }
         else
         {
             button.AddThemeStyleboxOverride("normal", _segmentIdleStyle!);
             button.AddThemeStyleboxOverride("hover", _segmentHoverStyle!);
             button.AddThemeStyleboxOverride("pressed", _segmentActiveStyle!);
-            button.AddThemeColorOverride("font_color", PureWhiteColor);
-            button.AddThemeColorOverride("font_hover_color", ElectricCyanColor);
-            button.AddThemeColorOverride("font_focus_color", PureWhiteColor);
-            button.AddThemeColorOverride("font_pressed_color", KleinBlueColor);
+            button.AddThemeColorOverride("font_color", _pureWhiteColor);
+            button.AddThemeColorOverride("font_hover_color", _electricCyanColor);
+            button.AddThemeColorOverride("font_focus_color", _pureWhiteColor);
+            button.AddThemeColorOverride("font_pressed_color", _kleinBlueColor);
         }
     }
 
@@ -162,14 +162,14 @@ public partial class TestChessboardPage
         if (GetNodeOrNull<Label>("%MaxTierValue") is { } maxTierLabel)
         {
             maxTierLabel.Text = peakTier.ToString(CultureInfo.InvariantCulture);
-            maxTierLabel.AddThemeColorOverride("font_color", peakTier >= 2048 ? ElectricCyanColor : PureWhiteColor);
+            maxTierLabel.AddThemeColorOverride("font_color", peakTier >= 2048 ? _electricCyanColor : _pureWhiteColor);
         }
 
         if (GetNodeOrNull<Label>("%MovesValue") is { } movesLabel)
         {
             movesLabel.Text = view.Remaining < 0 ? "INF" : view.Remaining.ToString(CultureInfo.InvariantCulture);
             movesLabel.AddThemeColorOverride("font_color",
-                view.Remaining is >= 0 and <= 10 ? ElectricCyanColor : PureWhiteColor);
+                view.Remaining is >= 0 and <= 10 ? _electricCyanColor : _pureWhiteColor);
         }
 
         if (GetNodeOrNull<Label>("%SlotsValue") is { } slotsLabel)

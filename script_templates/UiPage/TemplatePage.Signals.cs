@@ -10,14 +10,14 @@ public partial class TemplatePage
     ///     第一个参数是节点字段（来自 .Dependencies.cs 的 [GetNode]），第二个是信号名。
     ///     回调里可桥接 CQRS 事件：this.SendEvent(new SomeEvent { ... })
     /// </summary>
-    [BindNodeSignal(nameof(_startButton), nameof(Button.Pressed))]
-    private void OnStartPressed()
+    [BindNodeSignal(nameof(StartButton), nameof(Button.Pressed))]
+    private void OnStartButtonPressed()
     {
-        // this.SendEvent(new StartButtonPressedEvent { ... });
+        // this.SendCommandDetached(new StartGameCommand(), _log);
     }
 
-    [BindNodeSignal(nameof(_startButton), nameof(Button.MouseEntered))]
-    private void OnStartHovered()
+    [BindNodeSignal(nameof(StartButton), nameof(Button.MouseEntered))]
+    private void OnStartButtonMouseEntered()
     {
     }
 }

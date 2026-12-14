@@ -73,7 +73,7 @@ public partial class TestChessboardPage
         _moveRequestPending = true;
         _pendingMoveRequestId = requestId;
         this.SendCommandDetached(
-            new MoveCommand(new MoveCommandInput { Direction = direction }, requestId),
+            new MoveChessboardCommand(new MoveChessboardCommandInput { Direction = direction }, requestId),
             _log);
     }
 

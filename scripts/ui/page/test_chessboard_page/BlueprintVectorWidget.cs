@@ -23,15 +23,15 @@ public partial class BlueprintVectorWidget : Control
         BeatBars
     }
 
-    private static readonly Color KleinBlue = Color.FromHtml("1941cb");
-    private static readonly Color PureWhite = Colors.White;
-    private static readonly Color SoftWhite = new(1f, 1f, 1f, 0.42f);
-    private static readonly Color FaintWhite = new(1f, 1f, 1f, 0.28f);
-    private static readonly Color ElectricCyan = Color.FromHtml("3cebff");
+    private static readonly Color _kleinBlue = Color.FromHtml("1941cb");
+    private static readonly Color _pureWhite = Colors.White;
+    private static readonly Color _softWhite = new(1f, 1f, 1f, 0.42f);
+    private static readonly Color _faintWhite = new(1f, 1f, 1f, 0.28f);
+    private static readonly Color _electricCyan = Color.FromHtml("3cebff");
 
-    private static readonly int[] TierValues = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096];
+    private static readonly int[] _tierValues = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096];
 
-    private static readonly Vector3[] CubeVertices =
+    private static readonly Vector3[] _cubeVertices =
     [
         new(-1f, -1f, -1f),
         new(1f, -1f, -1f),
@@ -43,14 +43,14 @@ public partial class BlueprintVectorWidget : Control
         new(-1f, 1f, 1f)
     ];
 
-    private static readonly (int A, int B)[] CubeEdges =
+    private static readonly (int A, int B)[] _cubeEdges =
     [
         (0, 1), (1, 2), (2, 3), (3, 0),
         (4, 5), (5, 6), (6, 7), (7, 4),
         (0, 4), (1, 5), (2, 6), (3, 7)
     ];
 
-    private static readonly int[][] CubeFaces =
+    private static readonly int[][] _cubeFaces =
     [
         [0, 1, 2, 3],
         [4, 7, 6, 5],
@@ -161,15 +161,15 @@ public partial class BlueprintVectorWidget : Control
             new Vector2(w * 0.72f, cy),
             new Vector2(w - 2f, cy)
         };
-        DrawPolyline(pts, ElectricCyan, 2f, antialiased: true);
+        DrawPolyline(pts, _electricCyan, 2f, antialiased: true);
     }
 
     private void DrawDiamondIcon()
     {
         var c = Size * 0.5f;
         var r = Mathf.Min(Size.X, Size.Y) * 0.44f;
-        DrawDiamondOutline(c, r, ElectricCyan, 2f);
-        DrawDiamondOutline(c, r * 0.42f, ElectricCyan, 1.5f);
+        DrawDiamondOutline(c, r, _electricCyan, 2f);
+        DrawDiamondOutline(c, r * 0.42f, _electricCyan, 1.5f);
     }
 
     private void DrawReticleIcon()
@@ -178,18 +178,18 @@ public partial class BlueprintVectorWidget : Control
         var h = Size.Y;
         var m = 2f;
         var arm = Mathf.Min(w, h) * 0.28f;
-        DrawLine(new Vector2(m, m), new Vector2(m + arm, m), ElectricCyan, 2f, true);
-        DrawLine(new Vector2(m, m), new Vector2(m, m + arm), ElectricCyan, 2f, true);
-        DrawLine(new Vector2(w - m, m), new Vector2(w - m - arm, m), ElectricCyan, 2f, true);
-        DrawLine(new Vector2(w - m, m), new Vector2(w - m, m + arm), ElectricCyan, 2f, true);
-        DrawLine(new Vector2(m, h - m), new Vector2(m + arm, h - m), ElectricCyan, 2f, true);
-        DrawLine(new Vector2(m, h - m), new Vector2(m, h - m - arm), ElectricCyan, 2f, true);
-        DrawLine(new Vector2(w - m, h - m), new Vector2(w - m - arm, h - m), ElectricCyan, 2f, true);
-        DrawLine(new Vector2(w - m, h - m), new Vector2(w - m, h - m - arm), ElectricCyan, 2f, true);
+        DrawLine(new Vector2(m, m), new Vector2(m + arm, m), _electricCyan, 2f, true);
+        DrawLine(new Vector2(m, m), new Vector2(m, m + arm), _electricCyan, 2f, true);
+        DrawLine(new Vector2(w - m, m), new Vector2(w - m - arm, m), _electricCyan, 2f, true);
+        DrawLine(new Vector2(w - m, m), new Vector2(w - m, m + arm), _electricCyan, 2f, true);
+        DrawLine(new Vector2(m, h - m), new Vector2(m + arm, h - m), _electricCyan, 2f, true);
+        DrawLine(new Vector2(m, h - m), new Vector2(m, h - m - arm), _electricCyan, 2f, true);
+        DrawLine(new Vector2(w - m, h - m), new Vector2(w - m - arm, h - m), _electricCyan, 2f, true);
+        DrawLine(new Vector2(w - m, h - m), new Vector2(w - m, h - m - arm), _electricCyan, 2f, true);
 
         var c = Size * 0.5f;
-        DrawLine(c + new Vector2(-4f, 0f), c + new Vector2(4f, 0f), ElectricCyan, 1.6f, true);
-        DrawLine(c + new Vector2(0f, -4f), c + new Vector2(0f, 4f), ElectricCyan, 1.6f, true);
+        DrawLine(c + new Vector2(-4f, 0f), c + new Vector2(4f, 0f), _electricCyan, 1.6f, true);
+        DrawLine(c + new Vector2(0f, -4f), c + new Vector2(0f, 4f), _electricCyan, 1.6f, true);
     }
 
     private void DrawInfinityIcon()
@@ -208,7 +208,7 @@ public partial class BlueprintVectorWidget : Control
             pts[i] = c + new Vector2(x, y);
         }
 
-        DrawPolyline(pts, ElectricCyan, 2f, antialiased: true);
+        DrawPolyline(pts, _electricCyan, 2f, antialiased: true);
     }
 
     private void DrawEmblemIcon()
@@ -218,13 +218,13 @@ public partial class BlueprintVectorWidget : Control
         var rInner = rOuter * 0.48f;
         var rot = _elapsed * 0.35f;
 
-        DrawArc(c, rOuter, 0f, Mathf.Tau, 24, PureWhite, 1.8f, true);
-        DrawArc(c, rInner, 0f, Mathf.Tau, 18, ElectricCyan, 1.4f, true);
+        DrawArc(c, rOuter, 0f, Mathf.Tau, 24, _pureWhite, 1.8f, true);
+        DrawArc(c, rInner, 0f, Mathf.Tau, 18, _electricCyan, 1.4f, true);
         for (var i = 0; i < 6; i++)
         {
             var a = rot + i * Mathf.Tau / 6f;
             var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            DrawLine(c + dir * rInner, c + dir * rOuter, PureWhite, 1.5f, true);
+            DrawLine(c + dir * rInner, c + dir * rOuter, _pureWhite, 1.5f, true);
         }
     }
 
@@ -241,7 +241,7 @@ public partial class BlueprintVectorWidget : Control
             var x = i * step;
             var tall = i % 4 == 0 ? 1f : (i % 2 == 0 ? 0.68f : 0.42f);
             var barH = h * tall;
-            var color = i < activeCount ? ElectricCyan : PureWhite;
+            var color = i < activeCount ? _electricCyan : _pureWhite;
             var width = i < activeCount ? 2.2f : 1.6f;
             DrawLine(new Vector2(x, h), new Vector2(x, h - barH), color, width, true);
         }
@@ -261,7 +261,7 @@ public partial class BlueprintVectorWidget : Control
             var occupied = (_occupiedMask & (1 << i)) != 0;
             var barH = occupied ? h : h * 0.38f;
             var rect = new Rect2(x, h - barH, cellW, barH);
-            DrawRect(rect, occupied ? ElectricCyan : FaintWhite, filled: true);
+            DrawRect(rect, occupied ? _electricCyan : _faintWhite, filled: true);
         }
     }
 
@@ -269,9 +269,9 @@ public partial class BlueprintVectorWidget : Control
     {
         var cy = Size.Y * 0.5f;
         var pad = 6f;
-        DrawLine(new Vector2(pad + 5f, cy), new Vector2(Size.X - pad - 5f, cy), ElectricCyan, 1.8f, true);
-        DrawDiamondOutline(new Vector2(pad, cy), 4.5f, ElectricCyan, 1.8f);
-        DrawDiamondOutline(new Vector2(Size.X - pad, cy), 4.5f, ElectricCyan, 1.8f);
+        DrawLine(new Vector2(pad + 5f, cy), new Vector2(Size.X - pad - 5f, cy), _electricCyan, 1.8f, true);
+        DrawDiamondOutline(new Vector2(pad, cy), 4.5f, _electricCyan, 1.8f);
+        DrawDiamondOutline(new Vector2(Size.X - pad, cy), 4.5f, _electricCyan, 1.8f);
     }
 
     private void DrawTierTimeline()
@@ -279,46 +279,46 @@ public partial class BlueprintVectorWidget : Control
         var w = Size.X;
         var h = Size.Y;
         var axisY = h * 0.34f;
-        var segCount = TierValues.Length;
+        var segCount = _tierValues.Length;
         var segW = w / segCount;
 
         // 水平主轴线
-        DrawLine(new Vector2(0f, axisY), new Vector2(w, axisY), PureWhite, 1.8f, true);
+        DrawLine(new Vector2(0f, axisY), new Vector2(w, axisY), _pureWhite, 1.8f, true);
 
         var font = LabelFont ?? ThemeDB.FallbackFont;
         for (var i = 0; i < segCount; i++)
         {
             var x0 = i * segW;
             var cx = x0 + segW * 0.5f;
-            var tier = TierValues[i];
+            var tier = _tierValues[i];
             var unlocked = _peakTier >= tier;
             var present = (_activeTierMask & (1 << i)) != 0;
 
             // 分隔竖线（首尾除外）
             if (i > 0)
-                DrawLine(new Vector2(x0, axisY + 10f), new Vector2(x0, h - 8f), SoftWhite, 1.2f, true);
+                DrawLine(new Vector2(x0, axisY + 10f), new Vector2(x0, h - 8f), _softWhite, 1.2f, true);
 
             // 菱形节点（图 3 底部菱形时间轴特征）
             var center = new Vector2(cx, axisY);
             if (present)
             {
-                DrawDiamondFilled(center, 6.5f, ElectricCyan);
-                DrawDiamondOutline(center, 6.5f, PureWhite, 1.4f);
+                DrawDiamondFilled(center, 6.5f, _electricCyan);
+                DrawDiamondOutline(center, 6.5f, _pureWhite, 1.4f);
             }
             else if (unlocked)
             {
-                DrawDiamondFilled(center, 6f, KleinBlue);
-                DrawDiamondOutline(center, 6f, ElectricCyan, 2f);
+                DrawDiamondFilled(center, 6f, _kleinBlue);
+                DrawDiamondOutline(center, 6f, _electricCyan, 2f);
             }
             else
             {
-                DrawDiamondFilled(center, 5.5f, KleinBlue);
-                DrawDiamondOutline(center, 5.5f, PureWhite, 1.6f);
+                DrawDiamondFilled(center, 5.5f, _kleinBlue);
+                DrawDiamondOutline(center, 5.5f, _pureWhite, 1.6f);
             }
 
             // 刻度数值标签
             var label = tier < 10 ? $"0{tier}" : tier.ToString(CultureInfo.InvariantCulture);
-            var textColor = present ? ElectricCyan : (unlocked ? PureWhite : SoftWhite);
+            var textColor = present ? _electricCyan : (unlocked ? _pureWhite : _softWhite);
             DrawString(font, new Vector2(x0, h - 14f), label, HorizontalAlignment.Center, segW, 14, textColor);
         }
     }
@@ -350,9 +350,9 @@ public partial class BlueprintVectorWidget : Control
         var calloutStart = g1 + new Vector2(-r1 * 0.68f, -r1 * 0.80f);
         var calloutKnee = calloutStart + new Vector2(-12f, -16f);
         var calloutEnd = calloutKnee + new Vector2(-34f, 0f);
-        DrawPolyline([calloutStart, calloutKnee, calloutEnd], ElectricCyan, 1.4f, true);
-        DrawCircle(calloutStart, 2.5f, ElectricCyan);
-        DrawString(font, calloutEnd + new Vector2(0f, -5f), "12T", HorizontalAlignment.Left, 40f, 11, PureWhite);
+        DrawPolyline([calloutStart, calloutKnee, calloutEnd], _electricCyan, 1.4f, true);
+        DrawCircle(calloutStart, 2.5f, _electricCyan);
+        DrawString(font, calloutEnd + new Vector2(0f, -5f), "12T", HorizontalAlignment.Left, 40f, 11, _pureWhite);
 
         // 右侧旋转 3D 线框立方体（图 1：实线可见棱 + 虚线背棱 + 斜线剖面顶/侧面）
         var cubeCenter = new Vector2(w * 0.79f, h * 0.52f);
@@ -386,30 +386,30 @@ public partial class BlueprintVectorWidget : Control
         pts[^1] = pts[0];
 
         // 节圆虚线（电光青弱透明）
-        DrawDashedCircle(center, pitchRadius, new Color(ElectricCyan.R, ElectricCyan.G, ElectricCyan.B, 0.55f), 1.1f);
+        DrawDashedCircle(center, pitchRadius, new Color(_electricCyan.R, _electricCyan.G, _electricCyan.B, 0.55f), 1.1f);
         // 齿轮外轮廓
-        DrawPolyline(pts, PureWhite, 1.6f, antialiased: true);
+        DrawPolyline(pts, _pureWhite, 1.6f, antialiased: true);
         // 内轮缘与轴心
-        DrawArc(center, ringR, 0f, Mathf.Tau, 28, PureWhite, 1.3f, true);
-        DrawArc(center, hubR, 0f, Mathf.Tau, 20, PureWhite, 1.4f, true);
+        DrawArc(center, ringR, 0f, Mathf.Tau, 28, _pureWhite, 1.3f, true);
+        DrawArc(center, hubR, 0f, Mathf.Tau, 20, _pureWhite, 1.4f, true);
         // 轮辐线条 + 中心小十字
         for (var i = 0; i < 4; i++)
         {
             var a = angle + i * Mathf.Pi * 0.5f;
-            DrawLine(center + Polar(hubR, a), center + Polar(ringR, a), SoftWhite, 1.4f, true);
+            DrawLine(center + Polar(hubR, a), center + Polar(ringR, a), _softWhite, 1.4f, true);
         }
 
-        DrawLine(center + new Vector2(-4f, 0f), center + new Vector2(4f, 0f), ElectricCyan, 1.3f, true);
-        DrawLine(center + new Vector2(0f, -4f), center + new Vector2(0f, 4f), ElectricCyan, 1.3f, true);
+        DrawLine(center + new Vector2(-4f, 0f), center + new Vector2(4f, 0f), _electricCyan, 1.3f, true);
+        DrawLine(center + new Vector2(0f, -4f), center + new Vector2(0f, 4f), _electricCyan, 1.3f, true);
     }
 
     private void DrawWireframeCube(Vector2 center, float scale, float yaw)
     {
-        ProjectCubeVertices(center, scale, yaw, out var transformed, out var projected);
+        Project_cubeVertices(center, scale, yaw, out var transformed, out var projected);
 
-        var edgeVisible = new bool[CubeEdges.Length];
+        var edgeVisible = new bool[_cubeEdges.Length];
         var hatchedFaces = 0;
-        foreach (var face in CubeFaces)
+        foreach (var face in _cubeFaces)
         {
             var normal = (transformed[face[1]] - transformed[face[0]])
                 .Cross(transformed[face[2]] - transformed[face[0]]);
@@ -419,24 +419,24 @@ public partial class BlueprintVectorWidget : Control
             if (hatchedFaces < 2)
             {
                 var poly = new[] { projected[face[0]], projected[face[1]], projected[face[2]], projected[face[3]] };
-                DrawHatchedQuad(poly, hatchedFaces == 0 ? ElectricCyan : new Color(1f, 1f, 1f, 0.55f), 5.5f);
+                DrawHatchedQuad(poly, hatchedFaces == 0 ? _electricCyan : new Color(1f, 1f, 1f, 0.55f), 5.5f);
                 hatchedFaces++;
             }
 
             MarkVisibleEdges(face, edgeVisible);
         }
 
-        for (var e = 0; e < CubeEdges.Length; e++)
+        for (var e = 0; e < _cubeEdges.Length; e++)
         {
-            var (a, b) = CubeEdges[e];
+            var (a, b) = _cubeEdges[e];
             if (edgeVisible[e])
-                DrawLine(projected[a], projected[b], PureWhite, 1.8f, true);
+                DrawLine(projected[a], projected[b], _pureWhite, 1.8f, true);
             else
-                DrawDashedLine(projected[a], projected[b], SoftWhite, 1.2f, 4f, aligned: true, antialiased: true);
+                DrawDashedLine(projected[a], projected[b], _softWhite, 1.2f, 4f, aligned: true, antialiased: true);
         }
     }
 
-    private static void ProjectCubeVertices(
+    private static void Project_cubeVertices(
         Vector2 center, float scale, float yaw, out Vector3[] transformed, out Vector2[] projected)
     {
         const float pitch = 0.52f;
@@ -445,11 +445,11 @@ public partial class BlueprintVectorWidget : Control
         var cosP = Mathf.Cos(pitch);
         var sinP = Mathf.Sin(pitch);
 
-        transformed = new Vector3[CubeVertices.Length];
-        projected = new Vector2[CubeVertices.Length];
-        for (var i = 0; i < CubeVertices.Length; i++)
+        transformed = new Vector3[_cubeVertices.Length];
+        projected = new Vector2[_cubeVertices.Length];
+        for (var i = 0; i < _cubeVertices.Length; i++)
         {
-            var v = CubeVertices[i];
+            var v = _cubeVertices[i];
             var rx = v.X * cosY - v.Z * sinY;
             var rz = v.X * sinY + v.Z * cosY;
             var ry = v.Y * cosP - rz * sinP;
@@ -463,9 +463,9 @@ public partial class BlueprintVectorWidget : Control
 
     private static void MarkVisibleEdges(int[] face, bool[] edgeVisible)
     {
-        for (var e = 0; e < CubeEdges.Length; e++)
+        for (var e = 0; e < _cubeEdges.Length; e++)
         {
-            var (ea, eb) = CubeEdges[e];
+            var (ea, eb) = _cubeEdges[e];
             if (Array.IndexOf(face, ea) >= 0 && Array.IndexOf(face, eb) >= 0)
                 edgeVisible[e] = true;
         }
@@ -526,7 +526,7 @@ public partial class BlueprintVectorWidget : Control
             var phase = 0.45f + 0.55f * Mathf.Abs(Mathf.Sin(_elapsed * 3.2f + i * 0.9f));
             var barH = h * (0.35f + 0.65f * phase);
             var y0 = (h - barH) * 0.5f;
-            var color = i == 2 ? ElectricCyan : SoftWhite;
+            var color = i == 2 ? _electricCyan : _softWhite;
             DrawLine(new Vector2(i * step, y0), new Vector2(i * step, y0 + barH), color, 2f, true);
         }
     }

@@ -177,8 +177,8 @@ public sealed class SettingsFullscreenConsoleCommandHandler : ConsoleCommandHand
             var before = (await context.Architecture.SendQueryAsync(new GetCurrentSettingsQuery())).Fullscreen;
             var target = toggle ?? !before;
 
-            await context.Architecture.SendCommandAsync(new ToggleFullscreenCommand(
-                new ToggleFullscreenCommandInput { Fullscreen = target }));
+            await context.Architecture.SendCommandAsync(new SetFullscreenCommand(
+                new SetFullscreenCommandInput { Fullscreen = target }));
             context.Output.WriteLine($"fullscreen -> {target}");
             return ConsoleCommandResult.Ok();
         }
@@ -193,7 +193,7 @@ public sealed class SettingsFullscreenConsoleCommandHandler : ConsoleCommandHand
 public sealed class SettingsLanguageConsoleCommandHandler : ConsoleCommandHandler
 {
     /// <summary>支持的语言（与 resource/localization 目录一致）。</summary>
-    private static readonly string[] Languages = ["zhs", "eng"];
+    private static readonly string[] _languages = ["zhs", "eng"];
 
     public override async ValueTask<ConsoleCommandResult> ExecuteAsync(
         ConsoleCommandContext context,
@@ -203,7 +203,7 @@ public sealed class SettingsLanguageConsoleCommandHandler : ConsoleCommandHandle
             return ConsoleCommandResult.Fail("用法: settings language <zhs|eng>");
 
         var language = args[0].ToLowerInvariant();
-        if (!Languages.Contains(language))
+        if (!_languages.Contains(language))
             return ConsoleCommandResult.Fail($"未知语言: {args[0]}（可选 zhs/eng）");
 
         try
@@ -226,7 +226,7 @@ public sealed class SettingsLanguageConsoleCommandHandler : ConsoleCommandHandle
     {
         return args.Count > 0
             ? []
-            : Languages.Where(name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).ToArray();
+            : _languages.Where(name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)).ToArray();
     }
 }
 

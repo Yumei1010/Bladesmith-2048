@@ -10,9 +10,11 @@
 
 2026-12-11 补充：[主题 10](10-domain-calculation-and-system-boundaries.md) 已确认纯算法无需强制注册为 System，以及 System 聚焦业务编排的方向；几何 / 合并计算的相关注册和调用已重新核对，尚未迁移。其他代码差异仍沿用各自原基线。
 
-2026-12-14 补充：全部 9 篇规范文档（`01`–`07`、`09`、`10`）均已全篇确认为现行规范，第一批契约收敛全部达成，后续按第二至第七批逐批实施与验收。
+2026-12-14 补充：全部 9 篇规范文档（`01`–`07`、`09`、`10`）及可复用通用框架规范体系（`docs/framework/`）已确认定案；**核心验证闭环（第一批工程核对 + 可复用执行内核/双端日志/模块单调装配 + 第二批棋盘完整链路 + 第七批核心静态架构守卫）** 已实装并通过全量托管测试与 Godot 4.7.2 无头原生测试验证。
 
-## 1 历史验证基线
+## 1 验证记录
+
+### 历史基线（迁移前）
 
 | 检查 | 结果 |
 | --- | --- |
@@ -20,7 +22,14 @@
 | Godot 原生测试宿主构建 | 通过，0 警告、0 错误 |
 | Godot 原生测试 | 7/7 组通过，进程退出码 0 |
 
-上述结果来自原迁移准备阶段。原生宿主覆盖组件用例，菜单、棋盘和设置界面另做交互验收。
+### 核心验证闭环结果（2026-12-14，第一批收尾 + 第二批棋盘链路 + 静态守卫）
+
+| 检查 | 结果 |
+| --- | --- |
+| 主工程构建（`Bladesmith2048.csproj`） | 通过，0 警告、0 错误 |
+| 托管测试（`Bladesmith2048.Tests`） | 379/379 通过（含执行内核、双端日志、7 项棋盘闭环契约、7 项新增静态架构守卫） |
+| Godot 原生测试宿主构建（`Bladesmith2048.GodotTests`） | 通过，0 警告、0 错误 |
+| Godot 4.7.2 无头原生测试 | 12/12 组通过（含旧版本快照防倒退、事件等待解除与滑块表现回归），进程退出码 0 |
 
 构建与测试命令统一维护在 [开发说明](../development.md)。每批记录实际执行的验证与结果。
 
@@ -35,7 +44,7 @@
 | [主音量命令](../../scripts/cqrs/audio/command/ChangeMasterVolumeCommand.cs)等设置命令 | 同一命令直接改 Model 并调用设置系统应用到引擎 | 按业务入口、系统编排、原子写与引擎应用分开职责，再补设置事件闭环 |
 | [全屏命令](../../scripts/cqrs/graphics/command/ToggleFullscreenCommand.cs) | 接收目标布尔值，实际执行 Set | 与输入类型、引用及测试一起改为表达设置目标的名称 |
 | [棋盘 Model](../../scripts/model/chessboard/ChessboardModel.cs) | `Configure` 同时设置 Profile、重置预算和按需重建格子 | 区分数据约束与业务策略后再拆，保留尺寸与格子数量的一致性 |
-| [几何计算](../../scripts/system/chessboard/ChessboardGeometrySystem.cs)、[合并计算](../../scripts/system/chessboard/ChessboardMergeSystem.cs)、[生成计算](../../scripts/system/chessboard/ChessboardSpawnSystem.cs)与[合并命令](../../scripts/cqrs/chessboard/command/MergeChessboardCommand.cs) | 三个纯计算类仍注册为 System 且带 `System` 后缀；几何缓存直接返回可变 `int[][]`，生成依赖后门方法注入 | 按主题 10 迁至 `scripts/domain/chessboard/` 并去掉 `System` 后缀（`ChessboardGeometry`、`ChessboardMerger`、`ChessboardTileSpawner`）；几何返回不可变线表，生成返回 `ChessboardSpawnResult` 并由调用方传入 Utility |
+| [几何计算](../../scripts/domain/chessboard/ChessboardGeometry.cs)、[合并计算](../../scripts/domain/chessboard/ChessboardMerger.cs)、[生成计算](../../scripts/domain/chessboard/ChessboardTileSpawner.cs)与[合并命令](../../scripts/cqrs/chessboard/command/MergeChessboardCommand.cs) | 原三个纯计算类注册为 System 且带 `System` 后缀；几何缓存直接返回可变 `int[][]`，生成依赖后门方法注入 | **已完成（2026-12-14）**：已迁至 `scripts/domain/chessboard/` 并去 `System` 后缀，返回不可变线表与 `ChessboardSpawnResult`，Utility 由调用方显式传入 |
 | [Tile](../../scripts/ui/chessboard/tile/Tile.cs)、[OptionPanel](../../scripts/ui/panel/option_panel/OptionPanel.cs) | 主文件混有样式和动画实现；Tile 持有样式副本，退出钩子目前只解绑信号 | 按实际职责拆 Styles / Animations / Properties，明确播放替换、退出清理和缓存生命周期 |
 | [Tile 场景](../../scenes/ui/chessboard/tile/tile.tscn) | Ore 视图已暂时移除，目前使用 Tile 的 AnimationPlayer 与悬停动画 | 复用已有场景动画，核对输入、播放替换与退出处理；整体表现职责按第五批继续核对 |
 | [.editorconfig](../../.editorconfig)、节点依赖分部和模板 | 未配置完整缩进与大括号规则；`UiPage` 模板使用 `_camelCase` 节点字段，生产代码使用 `PascalCase` | 配置格式规则，将模板及少数不一致的 `[GetNode]` 节点字段统一为 `PascalCase` 并验证生成代码与节点路径；模板单独检查 |
@@ -54,21 +63,21 @@
 - [x] 确认日志与错误处理策略（[主题 09](09-logging-and-errors.md)）：三分法与单点异常记录、双端 Appender 过滤（控制台 Dev Debug/Release Info，文件常开 CQRS Trace）、`yyyyMMdd_HHmmss_fff_<pid>.log` 与 20 会话/10 MB/100 MB 容量、Command 双记录 + Query 单记录、UI 三级初始化失败、控制台边界及退出先收尾后 Flush/Dispose。
 - [x] 确认业务事实 vs 本地展示状态边界、首次快照与三标识分工、载荷不可变及统一请求结果事件（[主题 01](01-ui-event-cqrs.md)）：`pageSessionId` 拦截旧会话回调、`requestId` 匹配回执、`stateVersion` 防旧快照倒退；完整快照优先且共享集合用 `ImmutableArray<T>`；所有顶层入口统一发轻量请求结果事件（方案 A）。
 - [x] 确认 UI 主线程投递、初始化中途退出防呆、展示导航、动画期单槽输入预缓存及 Grid 扩缩方案（[主题 01](01-ui-event-cqrs.md) / [主题 06](06-ui-presentation-and-style-ownership.md)）。
-- [ ] 实施前工程核对：确认框架 CQRS 公共执行入口/基类扩展点，落实主题 09 的嵌套步骤追踪与 `requestId`/`stepId`/`parentStepId` 传播。
+- [x] 实施前工程核对（已实测验证）：GFramework 0.7.1 中 `ArchitectureServices` 在 `Configurator` 前缓存 `ICommandExecutor`/`IAsyncQueryExecutor`，但二者自动经 `CqrsRuntime` 的 `Legacy*DispatchRequest` 桥接调度；通过开放泛型 `IPipelineBehavior<TRequest, TResponse>`（`ExecutionTracingBehavior<,>`）配合 `ExecutionTraceScope`（`AsyncLocal`）与 `ITraceSummaryProvider` 已无侵入贯通全部顶层与嵌套 Command/Query 追踪（Command 双记、Query 单记），并同步落地双端过滤日志、文件容量上限、`OperationGate`、`InfrastructureModule` 与退出顺序修复。
 
-产物：全部规范文档已确认定案；完成上述框架追踪扩展点核对后，即刻进入第二批实施。
+产物：全部规范文档定案，执行内核与日志基础设施已落地并通过 `ExecutionKernelTests` / `SessionLoggingTests` 实测。
 
-### 第二批：迁移棋盘完整链路
+### 第二批：迁移棋盘完整链路（已完成核心验证闭环）
 
-- [ ] 增加 `RequestChessboardSnapshotCommand`、系统交付入口、`ChessboardSnapshotReadyEvent` 与轻量 `ChessboardRequestResultEvent`（覆盖 `Applied`/`NoChange`/`Rejected`/`Canceled`/`Failed`）。
-- [ ] 页面进场严格按「递增 `pageSessionId` → 订阅 → 等架构与展示资源就绪 → 请求快照」顺序执行；初始化中途退出或迟到主线程回调按 `IsInstanceValid && IsInsideTree && session == _pageSessionId` 拦截；旧版本快照不覆盖高版本状态。
-- [ ] 移除页面主动查询 `GetChessboardQuery` 与 `SendMoveAsync` 的 `try/finally CompleteMoveRequest` 等待逻辑，统一通过快照就绪、变化事件与请求结果事件闭环驱动，并保持单槽输入预缓存与重置立即打断清空。
-- [ ] 保护公共事件快照的集合所有权（`ChessboardView.Cells`、`Movements` 改用 `ImmutableArray<T>` 等不可变集合），区分域内计算缓冲与共享事件快照。
-- [ ] 落实 `ChessboardOperationGate` 串行排队、`AsyncLocal` 上下文、内部无门步骤拆分（如 `ApplyProfileAsync` 不重入顶层 `StartAsync`）、写前 `ChessboardMemento` 自动回滚与 Gate 内按序发布事件，覆盖移动、重开、规则切换、快照请求及控制台入口。
-- [ ] 将 `SetChessboardRulesCommand` 的开发环境准入判定移入业务 System，使入口命令保持纯粹路由并统一产出拒绝结果。
-- [ ] 按实际组合需求补剩余次数、单格写入（配合 `ChessboardSpawnResult`）等细粒度 Command / Query；保留整盘操作，派生属性不增加独立可写副本。
-- [ ] 按主题 10 将 `ChessboardGeometrySystem`、`ChessboardMergeSystem`、`ChessboardSpawnSystem` 迁至 `scripts/domain/chessboard/` 并去掉 `System` 后缀（`ChessboardGeometry`、`ChessboardMerger`、`ChessboardTileSpawner`），几何缓存改为不可变只读线表，Utility 由调用方传入，移除测试注入后门并同步更新命令与测试。
-- [ ] 在 `ChessboardModel` 中新增按顶层有效变更递增 1 的 `StateVersion` 与轻量 `ChessboardMemento`；将 `Configure` 中的预算重置剥离至 `ChessboardStartSystem` 显式组合；移除未注册的空壳 `GridCellsModel` 与 `TilesModel`。
+- [x] 增加 `RequestChessboardSnapshotCommand`、系统交付入口、`ChessboardSnapshotReadyEvent` 与轻量 `ChessboardRequestResultEvent`（覆盖 `Applied`/`NoChange`/`Rejected`/`Canceled`/`Failed`）。
+- [x] 页面进场严格按「递增 `pageSessionId` → 屏蔽输入 → 订阅 → 等架构与展示资源就绪 → 请求快照」顺序执行；初始化中途退出或迟到主线程回调按 `MainThread.PostIfValid`（`IsInstanceValid && IsInsideTree && session == _pageSessionId`）拦截；旧版本快照不覆盖高版本状态。
+- [x] 移除页面主动查询 `GetChessboardQuery` 与 `SendMoveAsync` 的 `try/finally CompleteMoveRequest` 等待逻辑，统一通过快照就绪、变化事件与请求结果事件闭环驱动，并保持单槽输入预缓存与重置立即打断清空。
+- [x] 保护公共事件快照的集合所有权（`ChessboardView.Cells`、`Movements` 改用 `ImmutableArray<T>`），区分域内计算缓冲与共享事件快照。
+- [x] 落实 `ChessboardOperationGate`（位于 `scripts/model/chessboard/` 并由 `UtilityModule` 注册）串行排队、`AsyncLocal` 上下文、内部无门步骤拆分（`ResetBoardAndSpawnInsideGateAsync` 使 `ApplyProfileAsync` 不重入顶层门）、写前 `ChessboardMemento` 自动回滚与门内按序发布事件，覆盖移动、重开、规则切换、快照请求及控制台入口。
+- [x] 将 `SetChessboardRulesCommand` 的开发环境准入判定移入 `ChessboardStartSystem`，使入口命令保持纯粹路由并统一产出 `Rejected("EnvironmentNotAllowed")` 结果事件。
+- [x] 补齐 `SetChessboardCellCommand`、`SetChessboardRemainingCommand`、`AdvanceChessboardVersionCommand`、`RestoreChessboardMementoCommand`、`GetChessboardRemainingQuery`、`CaptureChessboardMementoQuery`；保留整盘操作，派生属性不增加独立可写副本。
+- [x] 按主题 10 将 `ChessboardGeometrySystem`、`ChessboardMergeSystem`、`ChessboardSpawnSystem` 迁至 `scripts/domain/chessboard/` 并去掉 `System` 后缀（`ChessboardGeometry`、`ChessboardMerger`、`ChessboardTileSpawner`），几何缓存改为 `ImmutableArray<ImmutableArray<int>>`，Utility 由调用方传入，移除测试注入后门并同步更新命令与测试。
+- [x] 在 `ChessboardModel` 中新增按顶层有效变更递增 1 的 `StateVersion` 与轻量 `ChessboardMemento`；将 `Configure` 中的预算重置剥离至 `ChessboardStartSystem` 显式组合；移除未注册的空壳 `GridCellsModel` 与 `TilesModel`。
 
 验收：真实分发链路中的写入先于通知；无效移动不生成、不扣次数、不伪报变化但产出拒绝结果事件；首帧无需视图查询；旧快照和退出后的回调不更新新会话；共享载荷不能被订阅者改写；中途异常自动回滚无残留。
 
@@ -123,7 +132,7 @@
 - [ ] 随前述修改删除失效注释，再分模块清理名称翻译、重复教程、装饰分隔与过程记录。
 - [ ] 保留数值单位、特殊值、快照所有权、执行顺序和兼容原因；不按注释行数或覆盖率自动删改。
 - [ ] 模板用法集中到 README，保留 Godot `meta-*` 元数据和必要的最小示例。
-- [ ] 将可稳定判断的规则加入格式配置或仓库检查；用真实行为测试验证事件时点、载荷隔离与生命周期，避免靠字符串扫描证明整条业务链正确。
+- [x] 将可稳定判断的规则加入仓库检查（`RepositoryConsistencyTests` 已新增 7 项静态架构守卫：查询与输入 `sealed class`、共享事件载荷不可变、`scripts/domain/` 纯洁性、`Model` 禁反向依赖、业务 `System` 禁互引、UI 越权拦截含局部/异步状态机变量、UI 禁自定义 CLR 事件并附 `TitleMenu` 3 项 Batch 3 临时白名单自检）；配合 `ChessboardClosedLoopTests` 与 `GodotTests` 验证真实行为契约。
 - [ ] 更新规范的实施状态，列明已迁移范围、例外和验证结果；研究测试中的历史观察与新契约明确区分。
 
 ## 4 迁移前需登记的问题
@@ -134,4 +143,4 @@
 
 ## 5 当前推进顺序
 
-全部规范契约已确认完毕；先完成第一批最后一项框架 CQRS 追踪扩展点核对，随后即可从第二批棋盘完整链路开始实施（或先提交本轮架构规范确认记录）。
+核心验证闭环（第一批收尾 + 第二批棋盘完整链路 + 核心静态架构守卫）已全部通过实测验证。下一步按需推进第三批（菜单导航去 CLR 事件）、第四批（设置链路）、第五批（组件表现拆分）、第六批（命名/资源后缀/格式统一）及第七批剩余注释收尾。

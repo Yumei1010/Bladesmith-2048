@@ -5,9 +5,19 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Bladesmith2048.scripts.console;
 using GFramework.Core.Abstractions.Command;
+using GFramework.Core.Abstractions.Events;
+using GFramework.Core.Abstractions.Localization;
+using GFramework.Core.Abstractions.Model;
+using GFramework.Core.Abstractions.State;
+using GFramework.Core.Abstractions.Systems;
+using GFramework.Core.Model;
 using GFramework.Core.SourceGenerators.Abstractions.Logging;
 using GFramework.Core.SourceGenerators.Abstractions.Rule;
+using GFramework.Game.Abstractions.Scene;
+using GFramework.Game.Abstractions.Setting;
+using GFramework.Game.Abstractions.UI;
 
 namespace Bladesmith2048.Tests;
 
@@ -89,6 +99,417 @@ public class RepositoryConsistencyTests
         // 基线里没有事件类（事件随演示域一并移除），因此不能断言非空：
         // 新项目新增事件后，循环仍会强制它们 sealed
         Assert.All(eventTypes, static t => Assert.True(t.IsSealed, $"事件类 {t.Name} 必须声明为 sealed"));
+    }
+
+    [Fact]
+    public void 查询类与查询输入_必须全部为_sealed_class()
+    {
+        var queryTypes = TemplateAssembly.GetTypes()
+            .Where(static t => !t.IsAbstract && !t.IsInterface)
+            .Where(IsQueryOrQueryInputType)
+            .ToArray();
+
+        Assert.NotEmpty(queryTypes);
+        Assert.All(queryTypes, static t =>
+        {
+            Assert.False(t.IsValueType, $"查询或查询输入 {t.Name} 禁止用 struct");
+            Assert.True(t.IsSealed, $"查询或查询输入 {t.Name} 必须声明为 sealed");
+        });
+    }
+
+    [Fact]
+    public void 共享事件_禁止暴露可变集合属性()
+    {
+        var eventTypes = TemplateAssembly.GetTypes()
+            .Where(static t => t is { IsClass: true, IsAbstract: false, IsPublic: true })
+            .Where(static t => t.Namespace is not null &&
+                               t.Namespace.Contains(".cqrs.", StringComparison.Ordinal) &&
+                               t.Namespace.EndsWith(".events", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.NotEmpty(eventTypes);
+
+        var violations = new List<string>();
+        var visited = new HashSet<Type>();
+        foreach (var eventType in eventTypes)
+        {
+            CollectMutableEventProperties(eventType, eventType.Name, visited, violations);
+        }
+
+        Assert.True(violations.Count == 0,
+            $"共享事件及其内嵌视图禁止暴露可变集合（T[] / List<T> / Dictionary<,>）：{Environment.NewLine}{string.Join(Environment.NewLine, violations)}");
+    }
+
+    [Fact]
+    public void 领域算法目录_不继承AbstractSystem_无System后缀_零引用Godot与Model()
+    {
+        var domainTypes = TemplateAssembly.GetTypes()
+            .Where(static t => t.Namespace is not null &&
+                               t.Namespace.StartsWith("Bladesmith2048.scripts.domain", StringComparison.Ordinal))
+            .Where(static t => !t.Name.StartsWith("<", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.NotEmpty(domainTypes);
+
+        var violations = new List<string>();
+        foreach (var type in domainTypes)
+        {
+            if (typeof(ISystem).IsAssignableFrom(type))
+            {
+                violations.Add($"{type.FullName}: 禁止继承 AbstractSystem / ISystem");
+            }
+
+            if (type.Name.EndsWith("System", StringComparison.Ordinal))
+            {
+                violations.Add($"{type.FullName}: 非 System 领域类型禁止以 System 结尾");
+            }
+
+            foreach (var referenced in EnumerateReferencedTypes(type))
+            {
+                if (IsGodotType(referenced))
+                {
+                    violations.Add($"{type.FullName}: 领域算法禁止引用 Godot 类型 {referenced.FullName}");
+                }
+
+                if (typeof(IModel).IsAssignableFrom(referenced))
+                {
+                    violations.Add($"{type.FullName}: 领域算法禁止引用 Model 类型 {referenced.FullName}");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0,
+            $"scripts/domain 必须保持纯领域算法边界：{Environment.NewLine}{string.Join(Environment.NewLine, violations)}");
+    }
+
+    [Fact]
+    public void Model子类_禁止持有Godot节点_System_Command或EventBus()
+    {
+        var modelTypes = TemplateAssembly.GetTypes()
+            .Where(static t => t is { IsClass: true, IsAbstract: false })
+            .Where(static t => typeof(AbstractModel).IsAssignableFrom(t))
+            .ToArray();
+
+        Assert.NotEmpty(modelTypes);
+
+        var violations = new List<string>();
+        foreach (var modelType in modelTypes)
+        {
+            foreach (var referenced in EnumerateMemberTypes(modelType))
+            {
+                if (typeof(global::Godot.Node).IsAssignableFrom(referenced) || IsGodotType(referenced))
+                {
+                    violations.Add($"{modelType.FullName}: Model 禁止持有 Godot 类型 {referenced.FullName}");
+                }
+
+                if (typeof(ISystem).IsAssignableFrom(referenced))
+                {
+                    violations.Add($"{modelType.FullName}: Model 禁止持有 System 类型 {referenced.FullName}");
+                }
+
+                if (IsCommandType(referenced))
+                {
+                    violations.Add($"{modelType.FullName}: Model 禁止持有 Command 类型 {referenced.FullName}");
+                }
+
+                if (typeof(IEventBus).IsAssignableFrom(referenced))
+                {
+                    violations.Add($"{modelType.FullName}: Model 禁止持有 EventBus 类型 {referenced.FullName}");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0,
+            $"AbstractModel 子类不得反向依赖引擎节点/System/Command/EventBus：{Environment.NewLine}{string.Join(Environment.NewLine, violations)}");
+    }
+
+    [Fact]
+    public void 业务System_禁止通过字段或属性直接引用其他业务System()
+    {
+        var systemTypes = TemplateAssembly.GetTypes()
+            .Where(static t => t is { IsClass: true, IsAbstract: false })
+            .Where(static t => t.Namespace is not null &&
+                               t.Namespace.StartsWith("Bladesmith2048.scripts.system", StringComparison.Ordinal))
+            .Where(static t => typeof(ISystem).IsAssignableFrom(t))
+            .ToArray();
+
+        Assert.NotEmpty(systemTypes);
+
+        var violations = new List<string>();
+        foreach (var systemType in systemTypes)
+        {
+            foreach (var referenced in EnumerateMemberTypes(systemType))
+            {
+                if (referenced != systemType &&
+                    typeof(ISystem).IsAssignableFrom(referenced) &&
+                    referenced.Namespace is not null &&
+                    referenced.Namespace.StartsWith("Bladesmith2048.scripts.system", StringComparison.Ordinal))
+                {
+                    violations.Add($"{systemType.FullName}: 禁止直接引用同层业务 System {referenced.FullName}");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0,
+            $"业务 System 间必须经由 CQRS 或共享领域算法协作：{Environment.NewLine}{string.Join(Environment.NewLine, violations)}");
+    }
+
+    [Fact]
+    public void Ui层_禁止直接引用Model或业务System()
+    {
+        var allowedInfraInterfaces = new HashSet<Type>
+        {
+            typeof(IUiRouter),
+            typeof(ISceneRouter),
+            typeof(ILocalizationManager),
+            typeof(ISettingsSystem),
+            typeof(IConsoleCommandService),
+            typeof(IStateMachineSystem)
+        };
+
+        var uiTypes = TemplateAssembly.GetTypes()
+            .Where(static t => t.Namespace is not null &&
+                               t.Namespace.StartsWith("Bladesmith2048.scripts.ui", StringComparison.Ordinal))
+            .Where(static t => !t.Name.StartsWith("<", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.NotEmpty(uiTypes);
+
+        var violations = new List<string>();
+        foreach (var uiType in uiTypes)
+        {
+            foreach (var referenced in EnumerateReferencedTypes(uiType))
+            {
+                if (typeof(IModel).IsAssignableFrom(referenced))
+                {
+                    violations.Add($"{uiType.FullName}: UI 层禁止直接引用 Model {referenced.FullName}");
+                }
+
+                if (typeof(ISystem).IsAssignableFrom(referenced) && !allowedInfraInterfaces.Contains(referenced))
+                {
+                    violations.Add($"{uiType.FullName}: UI 层禁止直接引用非白名单 System {referenced.FullName}");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0,
+            $"UI 层仅允许经由 CQRS/事件与 L6 基础设施白名单接口交互：{Environment.NewLine}{string.Join(Environment.NewLine, violations)}");
+    }
+
+    [Fact]
+    public void Ui层_禁止声明自定义CLR事件()
+    {
+        // 暂留迁移清单（见 docs/architecture/08-migration-plan.md Batch 3）：
+        // 待 TitleMenu 迁出自定义 CLR event 后须同步删除此白名单。
+        var temporaryBatch3Allowlist = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "TitleMenu.ContinueViewRequested",
+            "TitleMenu.CollectionViewRequested",
+            "TitleMenu.OptionViewRequested"
+        };
+
+        var uiTypes = TemplateAssembly.GetTypes()
+            .Where(static t => t.Namespace is not null &&
+                               t.Namespace.StartsWith("Bladesmith2048.scripts.ui", StringComparison.Ordinal))
+            .Where(static t => !t.Name.StartsWith("<", StringComparison.Ordinal))
+            .ToArray();
+
+        var foundAllowlisted = new HashSet<string>(StringComparer.Ordinal);
+        var violations = new List<string>();
+        const BindingFlags declaredFlags = BindingFlags.DeclaredOnly | BindingFlags.Instance |
+                                           BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        foreach (var uiType in uiTypes)
+        {
+            foreach (var evt in uiType.GetEvents(declaredFlags))
+            {
+                var key = $"{uiType.Name}.{evt.Name}";
+                if (temporaryBatch3Allowlist.Contains(key))
+                {
+                    foundAllowlisted.Add(key);
+                    continue;
+                }
+
+                // Godot [Signal] 生成的桥接事件其委托带有 SignalAttribute，不属于自定义 CLR event
+                if (evt.EventHandlerType?.GetCustomAttribute<global::Godot.SignalAttribute>() is not null)
+                {
+                    continue;
+                }
+
+                violations.Add($"{uiType.FullName}.{evt.Name}");
+            }
+        }
+
+        Assert.True(violations.Count == 0,
+            $"UI 层禁止声明自定义 CLR event（跨页/跨层请走框架事件总线，纯父子局部交互请用 Godot [Signal]）：{Environment.NewLine}{string.Join(Environment.NewLine, violations)}");
+
+        var staleAllowlist = temporaryBatch3Allowlist.Except(foundAllowlisted, StringComparer.Ordinal).ToArray();
+        Assert.True(staleAllowlist.Length == 0,
+            $"以下临时白名单项已移除，请同步清理 temporaryBatch3Allowlist：{string.Join(", ", staleAllowlist)}");
+    }
+
+    private static bool IsCommandType(Type type) =>
+        typeof(ICommand).IsAssignableFrom(type) ||
+        typeof(IAsyncCommand).IsAssignableFrom(type) ||
+        type.GetInterfaces().Any(static i =>
+            i.IsGenericType &&
+            (i.GetGenericTypeDefinition() == typeof(ICommand<>) ||
+             i.GetGenericTypeDefinition() == typeof(IAsyncCommand<>)));
+
+    private static bool IsQueryOrQueryInputType(Type type) =>
+        typeof(global::GFramework.Cqrs.Abstractions.Cqrs.Query.IQueryInput).IsAssignableFrom(type) ||
+        type.GetInterfaces().Any(static i =>
+            i.IsGenericType &&
+            (i.GetGenericTypeDefinition() == typeof(global::GFramework.Core.Abstractions.Query.IQuery<>) ||
+             i.GetGenericTypeDefinition() == typeof(global::GFramework.Core.Abstractions.Query.IAsyncQuery<>) ||
+             i.GetGenericTypeDefinition() == typeof(global::GFramework.Cqrs.Abstractions.Cqrs.Query.IQuery<>) ||
+             i.GetGenericTypeDefinition() == typeof(global::GFramework.Cqrs.Abstractions.Cqrs.Query.IStreamQuery<>)));
+
+    private static bool IsGodotType(Type type) =>
+        type.Namespace is not null &&
+        (string.Equals(type.Namespace, "Godot", StringComparison.Ordinal) ||
+         type.Namespace.StartsWith("Godot.", StringComparison.Ordinal));
+
+    private static void CollectMutableEventProperties(
+        Type type,
+        string path,
+        HashSet<Type> visited,
+        List<string> violations)
+    {
+        if (!visited.Add(type))
+        {
+            return;
+        }
+
+        foreach (var prop in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            var propType = prop.PropertyType;
+            var propPath = $"{path}.{prop.Name}";
+            if (IsMutableCollectionType(propType))
+            {
+                violations.Add($"{propPath}: 可变集合类型 {propType.Name}");
+                continue;
+            }
+
+            if (propType.Namespace is not null &&
+                propType.Namespace.StartsWith("Bladesmith2048.scripts.cqrs", StringComparison.Ordinal))
+            {
+                CollectMutableEventProperties(propType, propPath, visited, violations);
+            }
+        }
+    }
+
+    private static bool IsMutableCollectionType(Type type)
+    {
+        if (type.IsArray)
+        {
+            return true;
+        }
+
+        if (!type.IsGenericType)
+        {
+            return false;
+        }
+
+        var genericDef = type.GetGenericTypeDefinition();
+        return genericDef == typeof(List<>) || genericDef == typeof(Dictionary<,>);
+    }
+
+    private static IEnumerable<Type> EnumerateMemberTypes(Type type)
+    {
+        const BindingFlags flags = BindingFlags.DeclaredOnly | BindingFlags.Instance |
+                                   BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        foreach (var field in type.GetFields(flags))
+        {
+            foreach (var t in UnwrapTypeTree(field.FieldType))
+            {
+                yield return t;
+            }
+        }
+
+        foreach (var prop in type.GetProperties(flags))
+        {
+            foreach (var t in UnwrapTypeTree(prop.PropertyType))
+            {
+                yield return t;
+            }
+        }
+    }
+
+    private static IEnumerable<Type> EnumerateReferencedTypes(Type type)
+    {
+        foreach (var t in EnumerateMemberTypes(type))
+        {
+            yield return t;
+        }
+
+        const BindingFlags flags = BindingFlags.DeclaredOnly | BindingFlags.Instance |
+                                   BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        foreach (var method in type.GetMethods(flags))
+        {
+            foreach (var t in UnwrapTypeTree(method.ReturnType))
+            {
+                yield return t;
+            }
+
+            foreach (var param in method.GetParameters())
+            {
+                foreach (var t in UnwrapTypeTree(param.ParameterType))
+                {
+                    yield return t;
+                }
+            }
+
+            if (method.GetMethodBody() is { } body)
+            {
+                foreach (var local in body.LocalVariables)
+                {
+                    foreach (var t in UnwrapTypeTree(local.LocalType))
+                    {
+                        yield return t;
+                    }
+                }
+            }
+        }
+
+        // 同时扫编译器生成的异步状态机/闭包嵌套类型，防止局部 GetModel<T>() / GetSystem<T>() 绕过成员检查
+        foreach (var nested in type.GetNestedTypes(BindingFlags.NonPublic))
+        {
+            foreach (var t in EnumerateMemberTypes(nested))
+            {
+                yield return t;
+            }
+        }
+    }
+
+    private static IEnumerable<Type> UnwrapTypeTree(Type? type)
+    {
+        if (type is null)
+        {
+            yield break;
+        }
+
+        yield return type;
+
+        if (type.HasElementType)
+        {
+            foreach (var inner in UnwrapTypeTree(type.GetElementType()))
+            {
+                yield return inner;
+            }
+        }
+
+        if (type.IsGenericType)
+        {
+            foreach (var arg in type.GetGenericArguments())
+            {
+                foreach (var inner in UnwrapTypeTree(arg))
+                {
+                    yield return inner;
+                }
+            }
+        }
     }
 
     [Fact]

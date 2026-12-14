@@ -1,3 +1,5 @@
+using Bladesmith2048.scripts.domain.chessboard;
+
 namespace Bladesmith2048.scripts.model.chessboard;
 
 /// <summary>

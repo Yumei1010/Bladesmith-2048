@@ -3,8 +3,8 @@ using GFramework.Game.Abstractions.Config;
 using GFramework.Game.Config;
 using GFramework.Game.Config.Generated;
 using GFramework.Godot.Config;
+using Bladesmith2048.scripts.data.chessboard;
 using Bladesmith2048.scripts.framework.config;
-using Bladesmith2048.scripts.model.chessboard;
 
 namespace Bladesmith2048.scripts.module;
 

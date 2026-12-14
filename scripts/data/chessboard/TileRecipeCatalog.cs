@@ -1,3 +1,4 @@
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.element;
 using Bladesmith2048.scripts.enums.tile;
 using GFramework.Core.Abstractions.Utility;
@@ -7,7 +8,7 @@ using GFramework.Game.Config.Generated;
 // 配方与配方目录在一个文件：配方是目录的私有实现，对外只暴露目录级 API（RollTile）。
 #pragma warning disable MA0048
 
-namespace Bladesmith2048.scripts.model.chessboard;
+namespace Bladesmith2048.scripts.data.chessboard;
 
 /// <summary>
 ///     块配方目录：从配置加载全部块配方，对外只提供「按权重掷一块」。

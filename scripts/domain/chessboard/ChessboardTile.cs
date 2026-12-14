@@ -1,6 +1,6 @@
 using Bladesmith2048.scripts.enums.element;
 
-namespace Bladesmith2048.scripts.model.chessboard;
+namespace Bladesmith2048.scripts.domain.chessboard;
 
 /// <summary>
 ///     棋盘上的一块：等级（显示分与合并判定）加上隐藏的金属元素含量。

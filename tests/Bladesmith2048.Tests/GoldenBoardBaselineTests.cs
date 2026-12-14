@@ -1,6 +1,6 @@
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.element;
 using Bladesmith2048.scripts.framework.random;
-using Bladesmith2048.scripts.model.chessboard;
 
 namespace Bladesmith2048.Tests;
 

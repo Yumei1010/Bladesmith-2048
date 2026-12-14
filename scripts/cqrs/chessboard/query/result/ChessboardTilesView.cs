@@ -1,3 +1,4 @@
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.model.chessboard;
 
 namespace Bladesmith2048.scripts.cqrs.chessboard.query.result;

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.IO;
+using Bladesmith2048.scripts.data.chessboard;
 using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.move_direction;
 using Bladesmith2048.scripts.framework.config;

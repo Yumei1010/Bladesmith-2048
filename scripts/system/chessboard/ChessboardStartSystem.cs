@@ -4,10 +4,10 @@ using Bladesmith2048.scripts.cqrs.chessboard.command;
 using Bladesmith2048.scripts.cqrs.chessboard.events;
 using Bladesmith2048.scripts.cqrs.chessboard.query;
 using Bladesmith2048.scripts.cqrs.chessboard.query.result;
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.framework.events;
 using Bladesmith2048.scripts.framework.execution;
 using Bladesmith2048.scripts.gate;
-using Bladesmith2048.scripts.model.chessboard;
 using GFramework.Core.Abstractions.Environment;
 using GFramework.Core.Systems;
 

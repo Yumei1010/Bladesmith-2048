@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using Bladesmith2048.scripts.cqrs.chessboard.query.result;
-using Bladesmith2048.scripts.model.chessboard;
+using Bladesmith2048.scripts.domain.chessboard;
 
 namespace Bladesmith2048.scripts.cqrs.chessboard.events;
 

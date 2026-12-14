@@ -579,6 +579,28 @@ public class RepositoryConsistencyTests
     }
 
     [Fact]
+    public void 模型目录_只允许_IModel_与配对Memento()
+    {
+        var modelDirTypes = TemplateAssembly.GetTypes()
+            .Where(static t => t.Namespace is not null &&
+                               t.Namespace.StartsWith("Bladesmith2048.scripts.model", StringComparison.Ordinal))
+            .Where(static t => !t.Name.StartsWith("<", StringComparison.Ordinal))
+            .Where(static t => t.DeclaringType is null)
+            .ToArray();
+
+        Assert.NotEmpty(modelDirTypes);
+
+        var offenders = modelDirTypes
+            .Where(static t => !typeof(IModel).IsAssignableFrom(t) &&
+                               !t.Name.EndsWith("Memento", StringComparison.Ordinal))
+            .Select(static t => t.FullName!)
+            .ToArray();
+
+        Assert.True(offenders.Length == 0,
+            $"scripts/model 下只允许 IModel 及其配对 Memento（纯领域值对象放 scripts/domain，配置目录放 scripts/data，执行门放 scripts/gate）：{Environment.NewLine}{string.Join(Environment.NewLine, offenders)}");
+    }
+
+    [Fact]
     public void 命名空间_必须与目录一致()
     {
         var root = FindRepoRoot();

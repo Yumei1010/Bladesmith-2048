@@ -5,8 +5,8 @@ using Bladesmith2048.scripts.console;
 using Bladesmith2048.scripts.cqrs.chessboard.command;
 using Bladesmith2048.scripts.cqrs.chessboard.command.input;
 using Bladesmith2048.scripts.cqrs.chessboard.query;
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.move_direction;
-using Bladesmith2048.scripts.model.chessboard;
 using GFramework.Core.Abstractions.Architectures;
 
 namespace Bladesmith2048.scripts.console.handlers;

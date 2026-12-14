@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using Bladesmith2048.scripts.enums.move_direction;
 
-namespace Bladesmith2048.scripts.model.chessboard;
+namespace Bladesmith2048.scripts.domain.chessboard;
 
 /// <summary>
 ///     棋盘规则预设：尺寸、允许方向、初始移动次数与生成概率。

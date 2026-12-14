@@ -1,5 +1,6 @@
-using GFramework.Core.Command;
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.model.chessboard;
+using GFramework.Core.Command;
 
 namespace Bladesmith2048.scripts.cqrs.chessboard.command;
 

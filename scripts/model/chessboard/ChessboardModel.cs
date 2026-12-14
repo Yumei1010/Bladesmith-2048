@@ -1,3 +1,4 @@
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.move_direction;
 using GFramework.Core.Model;
 

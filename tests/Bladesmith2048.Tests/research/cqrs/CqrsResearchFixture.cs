@@ -1,4 +1,5 @@
 #pragma warning disable MA0048 // 研究夹具：一个文件承载同一条实验链路的多个最小类型
+using Bladesmith2048.scripts.data.chessboard;
 using Bladesmith2048.scripts.framework.events;
 using Bladesmith2048.scripts.framework.execution;
 using Bladesmith2048.scripts.framework.random;

@@ -1,4 +1,4 @@
-using Bladesmith2048.scripts.model.chessboard;
+using Bladesmith2048.scripts.data.chessboard;
 
 namespace Bladesmith2048.scripts.domain.chessboard;
 

@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using Bladesmith2048.scripts.enums.move_direction;
-using Bladesmith2048.scripts.model.chessboard;
 
 namespace Bladesmith2048.scripts.domain.chessboard;
 

@@ -1,6 +1,7 @@
+using Bladesmith2048.scripts.data.chessboard;
+using Bladesmith2048.scripts.domain.chessboard;
 using Bladesmith2048.scripts.enums.element;
 using Bladesmith2048.scripts.enums.tile;
-using Bladesmith2048.scripts.model.chessboard;
 using GFramework.Game.Config;
 using GFramework.Game.Config.Generated;
 

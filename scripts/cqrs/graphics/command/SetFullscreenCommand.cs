@@ -1,21 +1,25 @@
-﻿using GFramework.Core.Command;
-using GFramework.Game.Abstractions.Setting;
-using GFramework.Game.Abstractions.Setting.Data;
-using GFramework.Godot.Setting;
-using Bladesmith2048.scripts.cqrs.graphics.command.input;
+﻿using Bladesmith2048.scripts.cqrs.graphics.command.input;
+using Bladesmith2048.scripts.framework.execution;
+using Bladesmith2048.scripts.system.setting;
+using GFramework.Core.Command;
 
 namespace Bladesmith2048.scripts.cqrs.graphics.command;
 
 /// <summary>
-///     设置全屏状态并立即应用。
+///     设置全屏入口命令：纯路由转发至 <see cref="SettingsOrchestrationSystem" />。
 /// </summary>
-public sealed class SetFullscreenCommand(SetFullscreenCommandInput input)
-    : AbstractAsyncCommand<SetFullscreenCommandInput>(input)
+public sealed class SetFullscreenCommand(SetFullscreenCommandInput input, string? requestId = null)
+    : AbstractAsyncCommand<SetFullscreenCommandInput>(input), IIdentifiableRequest, ITraceSummaryProvider
 {
-    protected override async Task OnExecuteAsync(SetFullscreenCommandInput input)
-    {
-        var model = this.GetModel<ISettingsModel>()!;
-        model.GetData<GraphicsSettings>().Fullscreen = input.Fullscreen;
-        await this.GetSystem<ISettingsSystem>()!.Apply<GodotGraphicsSettings>().ConfigureAwait(false);
-    }
+    private readonly SetFullscreenCommandInput _input = input;
+
+    public string RequestId { get; } = string.IsNullOrWhiteSpace(requestId)
+        ? ExecutionTraceScope.NewRequestId()
+        : requestId;
+
+    public IReadOnlyDictionary<string, object?> GetInputSummary() =>
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["fullscreen"] = _input.Fullscreen };
+
+    protected override Task OnExecuteAsync(SetFullscreenCommandInput input) =>
+        this.GetSystem<SettingsOrchestrationSystem>()!.SetFullscreenAsync(input.Fullscreen, RequestId);
 }

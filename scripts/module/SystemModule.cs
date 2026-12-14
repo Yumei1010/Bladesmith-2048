@@ -1,5 +1,6 @@
 ﻿using Bladesmith2048.scripts.system.chessboard;
 using Bladesmith2048.scripts.system.console;
+using Bladesmith2048.scripts.system.setting;
 using Bladesmith2048.scripts.system.ui;
 using GFramework.Core.Abstractions.Architectures;
 
@@ -15,6 +16,7 @@ public class SystemModule : IArchitectureModule
     {
         architecture.RegisterSystem(new ConsoleCommandSystem());
         architecture.RegisterSystem(new MainPageNavigationSystem());
+        architecture.RegisterSystem(new SettingsOrchestrationSystem());
 
         architecture.RegisterSystem(new ChessboardMoveSystem());
         architecture.RegisterSystem(new ChessboardStartSystem());

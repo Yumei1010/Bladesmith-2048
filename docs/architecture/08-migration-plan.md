@@ -31,13 +31,13 @@
 | Godot 原生测试宿主构建（`Bladesmith2048.GodotTests`） | 通过，0 警告、0 错误 |
 | Godot 4.7.2 无头原生测试 | 12/12 组通过（含旧版本快照防倒退、事件等待解除与滑块表现回归），进程退出码 0 |
 
-### 第三、五、六批验证结果（2026-12-14，菜单导航 + 组件表现拆分 + 命名/资源/格式统一）
+### 第三、四、五、六批验证结果（2026-12-14，菜单导航 + 设置闭环 + 组件表现 + 命名/资源/格式统一）
 
 | 检查 | 结果 |
 | --- | --- |
 | Godot 4.7.2 无头导入（`--headless --import`） | 0 报错，全部 UID 与 `.import` 完整 |
 | 主工程构建（`Bladesmith2048.csproj`） | 通过，0 警告、0 错误 |
-| 托管测试（`Bladesmith2048.Tests`） | 383/383 通过（UI 零 CLR 事件守卫与 9 项新增静态架构守卫全量生效） |
+| 托管测试（`Bladesmith2048.Tests`） | 388/388 通过（新增 5 项设置闭环契约测试；9 项静态架构守卫全量生效） |
 | Godot 原生测试宿主构建与运行（`GodotTests`） | 0 警告、0 错误，12/12 组通过（含 `Tile` 双实例样式隔离与 `NotificationThemeChanged` 缓存刷新实测） |
 
 构建与测试命令统一维护在 [开发说明](../development.md)。每批记录实际执行的验证与结果。
@@ -50,7 +50,7 @@
 | [棋盘页 Events](../../scripts/ui/page/test_chessboard_page/TestChessboardPage.Events.cs) | 订阅后暂存 `_pending` 并延迟渲染，没有页面会话或状态版本判定 | 补展示资源就绪、主线程投递、退出与重开保护；明确跨线程暂存和新旧快照规则 |
 | [棋盘视图](../../scripts/cqrs/chessboard/query/result/ChessboardView.cs)与[变化事件](../../scripts/cqrs/chessboard/events/ChessboardChangedEvent.cs) | 事件共用的 `Cells` 是可修改的 `int[]` | 保护事件载荷；复制出 Model 仅隔离状态源，仍需防止订阅者之间相互改写 |
 | [标题菜单 Signals](../../scripts/ui/menu/title_menu/TitleMenu.Signals.cs)与[主页 Events](../../scripts/ui/page/main_page/MainPage.Events.cs) | 原菜单发布三个 CLR 请求事件，主页用匿名委托订阅并移动镜头 | **已完成（2026-12-14）**：已迁至 `NavigateMainPageSectionCommand` → `MainPageNavigationSystem` → `MainPageSectionChangedEvent`（`ChannelConstants.Ui`），`MainPage` 接入会话令牌与退树自动解绑，静态守卫临时白名单已清零 |
-| [主音量命令](../../scripts/cqrs/audio/command/ChangeMasterVolumeCommand.cs)等设置命令 | 同一命令直接改 Model 并调用设置系统应用到引擎 | 按业务入口、系统编排、原子写与引擎应用分开职责，再补设置事件闭环 |
+| [主音量命令](../../scripts/cqrs/audio/command/ChangeMasterVolumeCommand.cs)等设置命令 | 原同一命令直接改 Model 并调用 `ISettingsSystem.Apply`（内部吞应用异常） | **已完成（2026-12-14）**：全部 8 个设置入口命令转为纯路由；新建 `SettingsOperationGate`、`SettingsOrchestrationSystem`、细粒度原子写/Apply/持久化命令与快照/变更/结果事件，显式区分模型已更新与引擎应用成败 |
 | [全屏命令](../../scripts/cqrs/graphics/command/SetFullscreenCommand.cs) | 原名为 `ToggleFullscreenCommand`，接收目标布尔值实际执行 Set | **已完成（2026-12-14）**：已改名为 `SetFullscreenCommand` / `SetFullscreenCommandInput` 并同步调用方 |
 | [棋盘 Model](../../scripts/model/chessboard/ChessboardModel.cs) | `Configure` 同时设置 Profile、重置预算和按需重建格子 | 区分数据约束与业务策略后再拆，保留尺寸与格子数量的一致性 |
 | [几何计算](../../scripts/domain/chessboard/ChessboardGeometry.cs)、[合并计算](../../scripts/domain/chessboard/ChessboardMerger.cs)、[生成计算](../../scripts/domain/chessboard/ChessboardTileSpawner.cs)与[合并命令](../../scripts/cqrs/chessboard/command/MergeChessboardCommand.cs) | 原三个纯计算类注册为 System 且带 `System` 后缀；几何缓存直接返回可变 `int[][]`，生成依赖后门方法注入 | **已完成（2026-12-14）**：已迁至 `scripts/domain/chessboard/` 并去 `System` 后缀，返回不可变线表与 `ChessboardSpawnResult`，Utility 由调用方显式传入 |
@@ -100,14 +100,14 @@
 
 验收：继续、图鉴、选项、返回及打开棋盘均可用；UI 不发布自定义请求事件；反复打开、关闭页面不累积订阅。
 
-### 第四批：迁移设置链路
+### 第四批：迁移设置链路（已完成）
 
-- [ ] 将音量、分辨率、全屏、语言的业务入口交给对应编排能力，按需拆出原子读写与 Apply 操作。
-- [ ] 继续复用现有设置 Model、仓库和 Godot 应用器，保持唯一状态来源。
-- [ ] 明确“模型目标值已修改”与“引擎已成功应用”的区别，补快照、变化及必要的请求结果事件。
-- [ ] 核对框架 Apply 的失败传播与可观测结果，再决定项目适配方式。现有[设置研究测试](../../tests/Bladesmith2048.Tests/research/cqrs/SettingsCqrsResearchTests.cs)使用记录型应用器，观察到该链路吸收应用器异常且保留已写值；应用成功需要可观测结果，Godot 应用器另做真实环境验收。
-- [ ] 覆盖控制台与 UI 的共同入口，验证恢复默认、保存和下次读取的行为。
-- [ ] 本地化服务、UI 路由等展示依赖按其职责单独审查，不用“禁止出现任何 GetSystem”替代业务边界判断。
+- [x] 将音量（Master/BGM/SFX）、分辨率、全屏、语言、重置、保存及快照入口全部改为纯路由命令并交由 `SettingsOrchestrationSystem`（配 `SettingsOperationGate`）统一编排，拆出 `WriteAudioSettingsCommand`、`WriteGraphicsSettingsCommand`、`WriteLocalizationSettingsCommand`、`ResetSettingsDataCommand`、`ApplySettingsSectionCommand` 与 `PersistSettingsCommand`。
+- [x] 继续唯一复用现有 `SettingsModel<ISettingsDataRepository>`、存储仓库与三个 Godot 应用器，零第二套可写状态。
+- [x] 通过 `SettingsSnapshotReadyEvent`、`SettingsChangedEvent`（`EngineApplied` + `ApplyError`）与 `SettingsRequestResultEvent`（`ModelUpdated` + `EngineApplied`）明确区分“模型目标值已修改”与“引擎已成功应用”。
+- [x] 实测核对框架 `SettingsSystem.Apply<T>()` 吞异常后，由 `ApplySettingsSectionCommand` 经 `ISettingsModel.AllApplicators()` 直接触发匹配分组应用器并捕获真实异常返回 `SettingsApplyResult`；同时保留[设置研究测试](../../tests/Bladesmith2048.Tests/research/cqrs/SettingsCqrsResearchTests.cs)标注历史观测与现行生产契约的边界。
+- [x] 经 [SettingsClosedLoopTests.cs](../../tests/Bladesmith2048.Tests/SettingsClosedLoopTests.cs) 覆盖控制台与 UI 共用入口，验证恢复默认全组应用、保存与跨会话重载往返。
+- [x] 本地化服务（`ILocalizationManager`）与 UI 路由（`IUiRouter`）按 L6 基础设施白名单保留直入展示依赖，业务逻辑严格走命令与事件。
 
 验收：设置真实生效、失败有可观测结果；界面中的已生效事实以事件更新，输入草稿保持本地；不存在第二套可写设置状态。
 
@@ -152,4 +152,4 @@
 
 ## 5 当前推进顺序
 
-第一批、第二批（棋盘完整闭环）、第三批（菜单导航去 CLR 事件）、第五批（组件表现与样式装配）、第六批（命名、资源后缀与格式统一）及全部 9 项新增静态架构守卫均已通过实测验证。剩余仅两批：第四批（设置链路）与第七批剩余注释收尾。
+第一批至第六批（契约收敛、棋盘完整闭环、菜单导航、设置闭环、组件表现拆分、命名/资源/格式统一）及全部 9 项新增静态架构守卫均已通过实测验证。仅余第七批少量历史注释收尾。

@@ -1,21 +1,25 @@
-﻿using GFramework.Core.Command;
-using GFramework.Game.Abstractions.Setting;
-using GFramework.Game.Abstractions.Setting.Data;
-using GFramework.Godot.Setting;
-using Bladesmith2048.scripts.cqrs.audio.command.input;
+﻿using Bladesmith2048.scripts.cqrs.audio.command.input;
+using Bladesmith2048.scripts.framework.execution;
+using Bladesmith2048.scripts.system.setting;
+using GFramework.Core.Command;
 
 namespace Bladesmith2048.scripts.cqrs.audio.command;
 
 /// <summary>
-///     改 BGM 音量：写模型后立即应用到音频总线。
+///     改 BGM 音量入口命令：纯路由转发至 <see cref="SettingsOrchestrationSystem" />。
 /// </summary>
-public sealed class ChangeBgmVolumeCommand(ChangeBgmVolumeCommandInput input)
-    : AbstractAsyncCommand<ChangeBgmVolumeCommandInput>(input)
+public sealed class ChangeBgmVolumeCommand(ChangeBgmVolumeCommandInput input, string? requestId = null)
+    : AbstractAsyncCommand<ChangeBgmVolumeCommandInput>(input), IIdentifiableRequest, ITraceSummaryProvider
 {
-    protected override async Task OnExecuteAsync(ChangeBgmVolumeCommandInput input)
-    {
-        var model = this.GetModel<ISettingsModel>()!;
-        model.GetData<AudioSettings>().BgmVolume = input.Volume;
-        await this.GetSystem<ISettingsSystem>()!.Apply<GodotAudioSettings>().ConfigureAwait(false);
-    }
+    private readonly ChangeBgmVolumeCommandInput _input = input;
+
+    public string RequestId { get; } = string.IsNullOrWhiteSpace(requestId)
+        ? ExecutionTraceScope.NewRequestId()
+        : requestId;
+
+    public IReadOnlyDictionary<string, object?> GetInputSummary() =>
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["volume"] = _input.Volume };
+
+    protected override Task OnExecuteAsync(ChangeBgmVolumeCommandInput input) =>
+        this.GetSystem<SettingsOrchestrationSystem>()!.ChangeBgmVolumeAsync(input.Volume, RequestId);
 }

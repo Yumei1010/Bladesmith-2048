@@ -1,22 +1,25 @@
-﻿using GFramework.Core.Command;
-using GFramework.Game.Abstractions.Setting;
-using GFramework.Game.Abstractions.Setting.Data;
-using GFramework.Godot.Setting;
-using Bladesmith2048.scripts.cqrs.setting.command.input;
+﻿using Bladesmith2048.scripts.cqrs.setting.command.input;
+using Bladesmith2048.scripts.framework.execution;
+using Bladesmith2048.scripts.system.setting;
+using GFramework.Core.Command;
 
 namespace Bladesmith2048.scripts.cqrs.setting.command;
 
 /// <summary>
-///     切换语言并立即应用。
+///     切换语言入口命令：纯路由转发至 <see cref="SettingsOrchestrationSystem" />。
 /// </summary>
-public sealed class ChangeLanguageCommand(ChangeLanguageCommandInput input)
-    : AbstractAsyncCommand<ChangeLanguageCommandInput>(input)
+public sealed class ChangeLanguageCommand(ChangeLanguageCommandInput input, string? requestId = null)
+    : AbstractAsyncCommand<ChangeLanguageCommandInput>(input), IIdentifiableRequest, ITraceSummaryProvider
 {
-    protected override async Task OnExecuteAsync(ChangeLanguageCommandInput input)
-    {
-        var model = this.GetModel<ISettingsModel>()!;
-        var settings = model.GetData<LocalizationSettings>();
-        settings.Language = input.Language;
-        await this.GetSystem<ISettingsSystem>()!.Apply<GodotLocalizationSettings>().ConfigureAwait(false);
-    }
+    private readonly ChangeLanguageCommandInput _input = input;
+
+    public string RequestId { get; } = string.IsNullOrWhiteSpace(requestId)
+        ? ExecutionTraceScope.NewRequestId()
+        : requestId;
+
+    public IReadOnlyDictionary<string, object?> GetInputSummary() =>
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["language"] = _input.Language };
+
+    protected override Task OnExecuteAsync(ChangeLanguageCommandInput input) =>
+        this.GetSystem<SettingsOrchestrationSystem>()!.ChangeLanguageAsync(input.Language, RequestId);
 }

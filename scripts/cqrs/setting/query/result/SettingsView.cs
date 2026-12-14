@@ -17,11 +17,13 @@ public sealed record SettingsView(
     bool Fullscreen,
     int ResolutionWidth,
     int ResolutionHeight,
-    string Language)
+    string Language,
+    long StateVersion = 0)
 {
     /// <summary>从设置模型取一份快照。</summary>
     /// <param name="model">设置模型。</param>
-    public static SettingsView From(ISettingsModel model)
+    /// <param name="stateVersion">当前设置状态版本。</param>
+    public static SettingsView From(ISettingsModel model, long stateVersion = 0)
     {
         var audio = model.GetData<AudioSettings>();
         var graphics = model.GetData<GraphicsSettings>();
@@ -34,6 +36,7 @@ public sealed record SettingsView(
             graphics.Fullscreen,
             graphics.ResolutionWidth,
             graphics.ResolutionHeight,
-            localization.Language);
+            localization.Language,
+            stateVersion);
     }
 }

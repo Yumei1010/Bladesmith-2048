@@ -1,23 +1,29 @@
-﻿using GFramework.Core.Command;
-using GFramework.Game.Abstractions.Setting;
-using GFramework.Game.Abstractions.Setting.Data;
-using GFramework.Godot.Setting;
-using Bladesmith2048.scripts.cqrs.graphics.command.input;
+﻿using Bladesmith2048.scripts.cqrs.graphics.command.input;
+using Bladesmith2048.scripts.framework.execution;
+using Bladesmith2048.scripts.system.setting;
+using GFramework.Core.Command;
 
 namespace Bladesmith2048.scripts.cqrs.graphics.command;
 
 /// <summary>
-///     改分辨率：宽高以像素计，写模型后立即应用。
+///     改分辨率入口命令：纯路由转发至 <see cref="SettingsOrchestrationSystem" />。
 /// </summary>
-public sealed class ChangeResolutionCommand(ChangeResolutionCommandInput input)
-    : AbstractAsyncCommand<ChangeResolutionCommandInput>(input)
+public sealed class ChangeResolutionCommand(ChangeResolutionCommandInput input, string? requestId = null)
+    : AbstractAsyncCommand<ChangeResolutionCommandInput>(input), IIdentifiableRequest, ITraceSummaryProvider
 {
-    protected override async Task OnExecuteAsync(ChangeResolutionCommandInput input)
-    {
-        var model = this.GetModel<ISettingsModel>()!;
-        var settings = model.GetData<GraphicsSettings>();
-        settings.ResolutionWidth = input.Width;
-        settings.ResolutionHeight = input.Height;
-        await this.GetSystem<ISettingsSystem>()!.Apply<GodotGraphicsSettings>().ConfigureAwait(false);
-    }
+    private readonly ChangeResolutionCommandInput _input = input;
+
+    public string RequestId { get; } = string.IsNullOrWhiteSpace(requestId)
+        ? ExecutionTraceScope.NewRequestId()
+        : requestId;
+
+    public IReadOnlyDictionary<string, object?> GetInputSummary() =>
+        new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["width"] = _input.Width,
+            ["height"] = _input.Height
+        };
+
+    protected override Task OnExecuteAsync(ChangeResolutionCommandInput input) =>
+        this.GetSystem<SettingsOrchestrationSystem>()!.ChangeResolutionAsync(input.Width, input.Height, RequestId);
 }

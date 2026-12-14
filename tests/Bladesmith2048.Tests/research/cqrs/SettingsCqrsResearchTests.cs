@@ -26,9 +26,9 @@ namespace Bladesmith2048.Tests.research.cqrs;
 ///     研究链路：入口命令只调 <see cref="ResearchAudioSystem" />；系统经查询取写前值、
 ///     发原子写命令、发 Apply 命令、再查询取写后值，返回 <see cref="VolumeChangeReceipt" />；
 ///     系统自身不 GetModel、不 GetSystem 其它系统。
-///     生产命令 <c>ChangeMasterVolumeCommand</c> 是经 <c>GetSystem&lt;ISettingsSystem&gt;().Apply&lt;GodotAudioSettings&gt;()</c>
-///     解析已注册的 Godot 应用器，并非直接实例化它；此处用同构的研究命令组合把 Godot 应用器
-///     换成记录型应用器，不碰 Godot、不落盘。
+///     历史框架观测（GFramework 0.7.1）：记录 <c>Game.SettingsSystem.Apply&lt;T&gt;()</c> 吸收应用器异常的行为特征。
+///     现行生产契约已按第四批迁移为 <c>SettingsOrchestrationSystem</c> + <c>ApplySettingsSectionCommand</c>
+///     （见 <c>SettingsClosedLoopTests</c>），通过 <c>ISettingsModel.AllApplicators()</c> 提供可观测的应用结果与事件闭环。
 /// </remarks>
 [Collection(CqrsResearchCollection.CollectionName)]
 public sealed class SettingsCqrsResearchTests(ITestOutputHelper output)

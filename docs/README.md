@@ -1,23 +1,20 @@
 # 项目文档
 
-更新日期：2026-12-11。代码现状以原核对基线 `97e72d6` 为主，后续核对范围和日期见迁移清单。
+更新日期：2026-12-14。
 
 ## 阅读顺序与当前工作
 
-1. [开发说明](development.md)：环境、构建、测试、节点工具和本地导出模板。
-2. [架构规范](architecture/README.md)：先看已确认方向，再阅读对应主题的建议。
-3. [代码迁移清单](architecture/08-migration-plan.md)：核对差异，按批次收敛契约并实施。
-4. [控制台设计](design/console.md)：已有命令服务及待接入的 Host UI。
-
-已确认 UI / CQRS、消息原子化、注释精简、英文诊断与原子日志，以及 [领域计算与 System 的职责边界](architecture/10-domain-calculation-and-system-boundaries.md)。当前工作是收敛执行契约、准备架构迁移；棋盘首次展示、菜单请求事件和事件载荷等差异见迁移清单。
-
-历史组件方案的实施与审查记录保存在归档中，当前任务以迁移清单为入口。
+1. [通用客户端架构规范](framework/README.md)：面向 GFramework + Godot 的 4 大类 28 篇可复用通用框架规范套件（按单一职责细拆，可直接复制到新项目）。
+2. [Bladesmith-2048 项目选型卡](project/project-profile.md)：声明本项目在通用规范各选型矩阵中的具体档位与领域映射。
+3. [代码迁移清单](architecture/08-migration-plan.md)：核对现状差异、七批迁移计划与验收条件。
+4. [开发说明](development.md)：环境、构建、测试、节点工具和本地导出模板。
+5. [控制台设计](design/console.md)：已有命令服务及待接入的 Host UI。
 
 ## 规范与迁移
 
-- [架构规范索引](architecture/README.md)：各主题的确认状态与讨论稿。
-- [架构讨论清单](architecture/discussion-roadmap.md)：后续议题及尚待收敛的约束。
-- [代码迁移清单](architecture/08-migration-plan.md)：现状差异、迁移批次与验收条件。
+- [通用客户端架构规范（4 大类 28 篇）](framework/README.md)：领域无关的硬性不变量、分品类选型矩阵与验收清单。
+- [本项目架构选型卡](project/project-profile.md)：Bladesmith-2048 的档位勾选与组件映射。
+- [原单项目规范记录与迁移清单](architecture/README.md)：含前期讨论演进记录、[讨论清单](architecture/discussion-roadmap.md) 及 [代码迁移清单](architecture/08-migration-plan.md)。
 
 ## 历史资料
 
@@ -44,7 +41,9 @@
 | `scenes/`、`assets/`、`resource/` | 场景、原始素材与运行时配置资源 |
 | `tests/` | 托管测试与独立 Godot 原生测试宿主 |
 | `editor_tools/`、`script_templates/` | 编辑器辅助脚本与创建模板 |
-| `docs/architecture/` | 分主题规范、待讨论事项和迁移清单 |
+| `docs/framework/` | 可跨项目复用的通用客户端架构规范套件（4 大类 28 篇） |
+| `docs/project/` | 本项目的架构选型卡（`project-profile.md`） |
+| `docs/architecture/` | 原单项目规范讨论记录与代码迁移清单 |
 | `docs/design/` | 持续维护的功能设计与实施边界 |
 | `docs/archive/` | 保留原始基线的旧方案、研究和审查记录 |
 | `build/` | 当前只保留裁剪模板及必要配套文件，Git 忽略 |
